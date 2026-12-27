@@ -333,7 +333,8 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
         <label><input type="radio" name="adt" id="adt-n" value="n"><span>4–6 tháng</span></label>
         <label><input type="radio" name="adt" id="adt-d" value="d"><span>2–3 năm</span></label>
       </div></div>
-    <div class="f" id="f-bd" hidden><label for="bd" id="bdl">Ngày bắt đầu</label><input type="date" id="bd" value="2025-03-10" aria-describedby="bd-err"><p class="err" id="bd-err" role="alert"></p><p class="hint">Dùng để tính ngày hẹn. Để trống nếu chưa điều trị.</p></div>
+    <div class="f" id="f-bd" hidden><label for="bd" id="bdl">Ngày bắt đầu</label><input type="date" id="bd" value="2025-03-10" aria-describedby="bd-err"><p class="err" id="bd-err" role="alert"></p><p class="hint" id="bd-h">Dùng để tính ngày hẹn. Để trống nếu chưa điều trị.</p></div>
+    <div class="f" id="f-be" hidden><label for="be">Ngày kết thúc xạ trị</label><input type="date" id="be" value="" aria-describedby="be-err"><p class="err" id="be-err" role="alert"></p><p class="hint">Nhập khi đã xạ trị xong. Mốc 18 tháng của thất bại sinh hóa tính từ ngày này [51]; lịch tái khám cũng vậy.</p></div>
   </fieldset>
   </div>
   <div id="f-mo" style="display:grid;gap:28px">
@@ -559,14 +560,14 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
       <p>Nội dung NCCN lấy từ bản dành cho người bệnh, soạn theo bản chuyên môn 5.2026 [37] và 3.2026 [38]. Bản chuyên môn cần tài khoản nên chưa đối chiếu trực tiếp.</p></div>
     <div><h3>Khi người bệnh không mổ</h3>
       <p>Trang xếp bốn hướng theo nhóm nguy cơ, hạch, di căn và kỳ vọng sống, lấy khuyến cáo EAU 2026 [5]; người có kỳ vọng sống dưới 10 năm được đối chiếu thêm với NCCN [37]. Phần này không tính xác suất cho từng người bệnh.</p>
-      <p>Sau xạ trị, thất bại sinh hóa lấy theo Phoenix: PSA tăng từ 2 ng/mL trên mức thấp nhất trước đó, kể cả khi có ADT. Khi đang dùng ADT, PSA tiến triển là tăng ba lần liên tiếp cách nhau từ 1 tuần, hai lần cao hơn mức thấp nhất từ 50%, và trên 2 ng/mL [5]. PSA ghi dưới ngưỡng đo được tính là 0.</p></div>
+      <p>Sau xạ trị, thất bại sinh hóa lấy theo Phoenix: PSA tăng từ 2 ng/mL trên mức thấp nhất trước đó, kể cả khi có ADT. Số tháng tính từ ngày kết thúc xạ trị, vì khoảng thời gian tới thất bại sinh hóa được định nghĩa từ khi hoàn tất điều trị [51]; chưa có ngày này thì trang tạm tính từ ngày bắt đầu và ghi rõ. Khi đang dùng ADT, PSA tiến triển là tăng ba lần liên tiếp cách nhau từ 1 tuần, hai lần cao hơn mức thấp nhất từ 50%, và trên 2 ng/mL [5]. PSA ghi dưới ngưỡng đo được tính là 0.</p></div>
     <div><h3>Khi nào không nên dùng</h3>
       <p>Các xác suất không áp dụng khi người bệnh đã điều trị nội tiết, xạ trị hoặc hóa trị trước hay ngay sau mổ, khi có cT4, hoặc khi PSA trước mổ ngoài khoảng 0,1–100 ng/mL. Mô hình sau mổ chỉ dùng khi PSA đã xuống mức không đo được [1,2].</p>
       <p>Trang chưa xét thành phần dạng sàng (cribriform), điểm Prolaris hay Oncotype DX. Kết quả cần được bác sĩ điều trị hoặc hội chẩn đa chuyên khoa xem lại.</p>
       <p>MSKCC cho dùng mô hình để học tập và nghiên cứu, không cho dùng vào mục đích thương mại. Trang này không phải bản chính thức của MSKCC và không phải thiết bị y tế.</p></div>
   </div></details></div>
   <div><h2 class="muc">Tài liệu tham khảo</h2>
-  <details class="src"><summary><span class="mo">Xem 50 tài liệu</span><span class="dong">Ẩn 50 tài liệu</span></summary>
+  <details class="src"><summary><span class="mo">Xem 51 tài liệu</span><span class="dong">Ẩn 51 tài liệu</span></summary>
   <ol class="refs">
     <li>Memorial Sloan Kettering Cancer Center. Pre-radical prostatectomy nomogram: coefficients. Cập nhật 12/12/2024. <a href="https://www.mskcc.org/nomograms/prostate/pre_op/coefficients">mskcc.org/nomograms/prostate/pre_op</a>. Truy cập 27/12/2026.</li>
     <li>Memorial Sloan Kettering Cancer Center. Post-radical prostatectomy nomogram: coefficients. Cập nhật 12/12/2024. <a href="https://www.mskcc.org/nomograms/prostate/post_op/coefficients">mskcc.org/nomograms/prostate/post_op</a>. Truy cập 27/12/2026.</li>
@@ -618,6 +619,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
     <li>Epstein JI, Egevad L, Amin MB, et al. The 2014 International Society of Urological Pathology (ISUP) Consensus Conference on Gleason Grading of Prostatic Carcinoma: Definition of Grading Patterns and Proposal for a New Grading System. Am J Surg Pathol. 2016;40(2):244-252. <a href="https://doi.org/10.1097/PAS.0000000000000530">doi:10.1097/PAS.0000000000000530</a></li>
     <li>Sandhu JS, Breyer B, Comiter C, et al. Incontinence after Prostate Treatment: AUA/SUFU Guideline. J Urol. 2019;202(2):369-378. <a href="https://doi.org/10.1097/JU.0000000000000314">doi:10.1097/JU.0000000000000314</a></li>
     <li>Mandel P, Preisser F, Graefen M, et al. High Chance of Late Recovery of Urinary and Erectile Function Beyond 12 Months After Radical Prostatectomy. Eur Urol. 2017;71(6):848-850. <a href="https://doi.org/10.1016/j.eururo.2016.09.030">doi:10.1016/j.eururo.2016.09.030</a></li>
+    <li>Buyyounouski MK, Pickles T, Kestin LL, et al. Validating the Interval to Biochemical Failure for the Identification of Potentially Lethal Prostate Cancer. J Clin Oncol. 2012;30(15):1857-1863. <a href="https://doi.org/10.1200/JCO.2011.35.1924">doi:10.1200/JCO.2011.35.1924</a></li>
   </ol></details></div>
   <p><a href="https://drtaiurology-hue.github.io/radical-prostate/rieng-tu.html" target="_blank" rel="noopener">Quyền riêng tư và điều khoản sử dụng</a></p>
 </section>
@@ -710,6 +712,11 @@ function read() {
   o.tx = rad('tx'); const ko = o.tx === 'ko'; o.ktx = ko ? rad('ktx') : null; o.adt = rad('adt') ?? 'x';
   const bd = dnum($('bd').value), sai = !Number.isNaN(bd) && bd > today(); o.bd = Number.isNaN(bd) || sai ? null : bd;
   $('bd-t').setAttribute('aria-invalid', sai || saiNgay('bd')); $('bd-err').textContent = sai ? 'Ngày này nằm sau hôm nay.' : saiNgay('bd') ? DANG : '';
+  /* Xạ trị: có ngày kết thúc thì mọi mốc tính từ đó; chưa có thì tạm tính từ ngày bắt đầu và ghi rõ */
+  const xt = o.ktx === 'rt', be = xt ? dnum($('be').value) : NaN, loi = !xt ? '' : be > today() ? 'Ngày này nằm sau hôm nay. Nhập khi đã xạ trị xong.' : be < o.bd && o.bd != null ? 'Ngày kết thúc không được trước ngày bắt đầu.' : saiNgay('be') ? DANG : '';
+  o.be = Number.isNaN(be) || loi ? null : be; $('f-be').hidden = !xt; $('be-t').setAttribute('aria-invalid', !!loi); $('be-err').textContent = loi;
+  o.tam = xt && o.be == null; o.moc = loi ? null : o.be ?? o.bd; o.ten = !o.ktx ? '' : loi ? 'ngày kết thúc xạ trị hợp lệ' : xt && !o.tam ? 'ngày kết thúc xạ trị' : bdt(o.ktx);
+  $('bd-h').textContent = xt ? 'Để trống nếu chưa xạ trị.' : 'Dùng để tính ngày hẹn. Để trống nếu chưa điều trị.';
   $('f-ko').hidden = !ko; $('f-mo').hidden = o.tx !== 'mo'; $('f-bd').hidden = !o.ktx; $('f-adt').hidden = o.ktx !== 'rt'; if (o.ktx) $('bdl').textContent = BD[o.ktx];
   $('f-rt').hidden = $('rt-h').hidden = ko; $('f-petf').hidden = ko && o.ktx !== 'rt'; $('petf-bt').textContent = ko ? 'Tại tuyến' : 'Giường tuyến'; $('syml').textContent = ko ? 'Triệu chứng gợi ý tiến triển' : 'Triệu chứng gợi ý tái phát';
   $('f-petn').hidden = o.pet !== 'n1'; o.petn = o.pet === 'n1' ? rad('petn') : null;
@@ -937,8 +944,8 @@ function post(o) {
 
 /* Không mổ: so sánh bốn hướng, kế hoạch theo dõi và tái khám. EAU 2026 mục 6.2.1, 6.3, 6.4, 6.6.9, 7.3, 7.4 */
 const KO = {as: 'Theo dõi tích cực', rt: 'Xạ trị', ww: 'Theo dõi chờ đợi', sys: 'Điều trị toàn thân'}, MUC = ['Không nên', 'Có thể', 'Khuyến cáo'];
-const BD = {as: 'Ngày bắt đầu theo dõi', ww: 'Ngày bắt đầu theo dõi', rt: 'Ngày kết thúc xạ trị', sys: 'Ngày bắt đầu ADT'};
-const koTen = o => !o.ktx ? 'chưa chọn hướng' : KO[o.ktx].toLowerCase() + (o.ktx === 'rt' ? {x: '', 0: ' không kèm ADT', n: ' kèm ADT 4–6 tháng', d: ' kèm ADT 2–3 năm'}[o.adt] : '') + (o.bd == null ? '' : `, ${o.ktx === 'rt' ? 'kết thúc' : 'bắt đầu'} ${dstr(o.bd)}`);
+const BD = {as: 'Ngày bắt đầu theo dõi', ww: 'Ngày bắt đầu theo dõi', rt: 'Ngày bắt đầu xạ trị', sys: 'Ngày bắt đầu ADT'};
+const koTen = o => !o.ktx ? 'chưa chọn hướng' : KO[o.ktx].toLowerCase() + (o.ktx === 'rt' ? {x: '', 0: ' không kèm ADT', n: ' kèm ADT 4–6 tháng', d: ' kèm ADT 2–3 năm'}[o.adt] : '') + (o.bd == null ? '' : `, bắt đầu ${dstr(o.bd)}`) + (o.be == null ? '' : `, kết thúc ${dstr(o.be)}`);
 const bdt = k => BD[k].replace(/^N/, 'n');
 /* Tuổi mà kỳ vọng sống ước tính xuống dưới 10 năm */
 const tuoi10 = o => { let a = 0; if (o.le >= 10) while (o.age + a < 100 && RP.lifeExpectancy(o.age + a) * o.health >= 10) a++; return a && o.age + a; };
@@ -982,7 +989,7 @@ function koTxt(o, r) {
   return {V, T};
 }
 function koPlan(o, r) {
-  const {bd, ktx: k} = o, m1 = r.g === 'm1', mo = bd == null ? 0 : (today() - bd) / 30.4375, on = m => bd == null ? '' : dstr(addM(bd, m)), R = [], N = [];
+  const {moc: bd, ktx: k} = o, m1 = r.g === 'm1', mo = bd == null ? 0 : (today() - bd) / 30.4375, on = m => bd == null ? '' : dstr(addM(bd, m)), R = [], N = [];
   const toi = (c, n = 2) => bd == null ? '' : `lần tới: ${Array.from({length: n}, (_, i) => on((Math.floor(mo / c) + 1 + i) * c)).join(', ')}`;
   const adt = 'PSA, testosterone, creatinine, men gan, đường huyết và lipid [5].', a10 = tuoi10(o);
   if (k === 'as') {
@@ -1014,7 +1021,7 @@ function koPlan(o, r) {
       ['PSA tăng hoặc tiến triển', '', 'Đo testosterone. Kháng cắt tinh hoàn (CRPC) là bệnh tiến triển khi testosterone dưới 50 ng/dL [5].']);
     N.push('Dùng thuốc bảo vệ xương khi điều trị phối hợp (mức mạnh) [5].', m1 && 'Dặn người bệnh các dấu hiệu sớm của chèn ép tủy, tắc đường tiểu và nguy cơ gãy xương [5].');
   }
-  $('k-ps').textContent = !k ? 'Chọn một hướng ở mục Điều trị không mổ để có lịch theo dõi.' : bd == null ? `${KO[k]}. Nhập ${bdt(k)} để có ngày hẹn cụ thể.` : `${KO[k]}, tính từ ${bdt(k)} ${dstr(bd)}`;
+  $('k-ps').textContent = !k ? 'Chọn một hướng ở mục Điều trị không mổ để có lịch theo dõi.' : bd == null ? `${KO[k]}. Nhập ${o.ten} để có ngày hẹn cụ thể.` : `${KO[k]}, ${o.tam ? 'tạm ' : ''}tính từ ${o.ten} ${dstr(bd)}${o.tam ? '. Nhập ngày kết thúc khi đã xạ trị xong để có lịch chính xác.' : ''}`;
   $('k-pb').hidden = !k; put('k-pt', R.map(([m, d, v]) => `<tr><td>${m}${d ? `<small>${d}</small>` : ''}</td><td>${v}</td></tr>`).join('')); put('k-pn', li(N));
   if (k) sum.push('Kế hoạch theo dõi:', ...R.map(([m, d, v]) => `- ${m}${d ? ` (${d})` : ''}: ${v}`));
 }
@@ -1047,9 +1054,9 @@ function koTab(o) {
   $('mini-a').textContent = V[0]; $('mini-b').textContent = 'Không mổ';
 }
 function koFu(o) {
-  const {bd, ktx: k} = o, need = []; $('carry-post').textContent = `Điều trị: không mổ, ${koTen(o)}.`;
-  const {pts, err} = rows(bd ?? -1e9, k || 'as'), asked = func(o);
-  if (!k) need.push('hướng không mổ (tab Điều trị)'); else if (bd == null) need.push(`${bdt(k)} (tab Điều trị)`);
+  const {moc: bd, ktx: k, tam} = o, need = []; $('carry-post').textContent = `Điều trị: không mổ, ${koTen(o)}.`;
+  const {pts, err} = rows(bd ?? -1e9, k || 'as', o.ten), asked = func(o);
+  if (!k) need.push('hướng không mổ (tab Điều trị)'); else if (bd == null) need.push(`${o.ten} (tab Điều trị)`);
   if (k === 'rt' && !o.gg) need.push('ISUP (tab Trước mổ)');
   if (err) need.push('kết quả PSA hợp lệ'); else if (!pts.length) need.push('ít nhất một kết quả PSA');
   if (need.length) return need;
@@ -1067,16 +1074,16 @@ function koFu(o) {
     if (!nhanh) sch.push(...(addM(bd, 36) > today() ? [['Sinh thiết lại', `${dstr(st)} đến ${dstr(addM(bd, 36))}`]] : [['Sinh thiết lại', 'mỗi 2–3 năm kể từ lần trước']]));
     h = 'Chuyển sang theo dõi chờ đợi khi kỳ vọng sống còn dưới 10 năm [5].';
   } else if (k === 'rt') {
-    const P = RP.phoenix(pts), na = P.nadir, thang = P.fail == null ? null : (P.fail - bd) / 30.4375, hi = P.fail != null && (thang <= 18 || o.gg >= 4), pet = P.fail != null || up ? o.petf : 'x', met = pet === 'm';
+    const P = RP.phoenix(pts), na = P.nadir, thang = P.fail == null ? null : (P.fail - bd) / 30.4375, hi = P.fail != null && (thang <= 18 || o.gg >= 4), ro = tam && !hi && thang != null && thang <= 21, pet = P.fail != null || up ? o.petf : 'x', met = pet === 'm';
     thr = na.v + 2; F.push([`Thấp nhất (nadir), ${dstr(na.t)}`, so(na)], ['Ngưỡng Phoenix', vn(thr, 1)]);
     if (met) { v = 'Di căn xa trên PSMA PET'; low = 1; why = 'NCCN chuyển sang phác đồ bệnh tiến triển khi tái phát có di căn xa [37]. Cần hội chẩn đa chuyên khoa.'; }
     else if (P.fail != null) {
-      v = `Thất bại sinh hóa sau xạ trị, nguy cơ ${hi ? 'cao' : 'thấp'}`; low = 1;
-      why = `PSA đã tăng từ 2 ng/mL trên nadir, đạt tiêu chuẩn Phoenix ở tháng thứ ${vn(thang, 0)}. ${hi ? `Nguy cơ cao vì ${[thang <= 18 && 'thất bại trong vòng 18 tháng', o.gg >= 4 && `ISUP sinh thiết ${o.gg}`].filter(Boolean).join(' và ')} [5].` : 'Thất bại sau hơn 18 tháng và ISUP dưới 4: EAU cho phép theo dõi PSA (mức yếu) [5].'}`;
+      v = 'Thất bại sinh hóa sau xạ trị' + (ro ? '' : `, nguy cơ ${hi ? 'cao' : 'thấp'}`); low = 1;
+      why = `PSA đã tăng từ 2 ng/mL trên nadir, đạt tiêu chuẩn Phoenix ở tháng thứ ${vn(thang, 0)} ${tam ? 'kể từ ngày bắt đầu xạ trị' : 'sau xạ trị'}. ${ro ? 'Mốc 18 tháng để xếp nguy cơ tính từ khi xạ trị xong [5,51], nên cần nhập ngày kết thúc xạ trị.' : hi ? `Nguy cơ cao vì ${[thang <= 18 && 'thất bại trong vòng 18 tháng', o.gg >= 4 && `ISUP sinh thiết ${o.gg}`].filter(Boolean).join(' và ')} [5].` : 'Thất bại sau hơn 18 tháng và ISUP dưới 4: EAU cho phép theo dõi PSA (mức yếu) [5].'}`;
     } else if (up) { v = 'PSA tăng, chưa tới ngưỡng Phoenix'; why = `PSA mới cao hơn nadir ${vn(z.v - na.v, 2)} ng/mL; ngưỡng thất bại sinh hóa là 2 ng/mL [5]. Đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.`; }
     else { v = 'Chưa có thất bại sinh hóa'; why = na.v < .5 ? 'Nadir dưới 0,5 ng/mL đi kèm kết quả tốt sau xạ trị [5]. Theo dõi tiếp theo lịch.' : 'PSA có thể còn giảm, đôi khi mất tới 3 năm hoặc hơn mới tới nadir [5]. Theo dõi tiếp theo lịch.'; }
     const f = P.fail != null && !met;
-    N = [f && pet === 'x' && `Chụp PSMA PET nếu người bệnh còn điều trị cứu vớt triệt căn được (mức mạnh) [5].`,
+    N = [tam && 'Chưa có ngày kết thúc xạ trị nên lịch hẹn và số tháng đang tạm tính từ ngày bắt đầu.', f && pet === 'x' && `Chụp PSMA PET nếu người bệnh còn điều trị cứu vớt triệt căn được (mức mạnh) [5].`,
       f && pet !== 'n' && 'Cộng hưởng từ tuyến tiền liệt giúp xác định vùng nghi ngờ và hướng dẫn sinh thiết khi còn điều trị cứu vớt tại chỗ được (mức yếu) [5].',
       f && 'Cứu vớt tại chỗ (cắt tuyến tiền liệt, xạ trị áp sát, xạ trị định vị thân) chỉ dành cho người bệnh chọn lọc, đã có sinh thiết xác nhận tái phát tại chỗ, ở trung tâm có kinh nghiệm (mức mạnh) [5]. Kết quả sinh thiết có giá trị tiên lượng khi lấy từ 24 tháng sau xạ trị [5].',
       f && pet === 'n' && 'PSMA PET thấy hạch chậu: hội chẩn đa chuyên khoa để chọn điều trị vùng chậu hay toàn thân.',
@@ -1107,7 +1114,7 @@ function koFu(o) {
     sch = tt ? [] : up ? [['Đo lại PSA và testosterone', `từ ${dstr(z.t + 7)}`]] : [['Tái khám', `${dstr(addM(z.t, 3))} đến ${tre(addM(z.t, 6))}`]];
   }
   if (k !== 'sys') F.push(['Thời gian nhân đôi PSA', dt == null ? 'chưa tính được' : rise ? dts : 'không tăng']);
-  $('c-v').textContent = v; $('c-v').classList.toggle('low', !!low); $('c-why').textContent = why; put('c-facts', facts(F)); psaChart(pts, bd, k, thr); put('c-notes', li(N));
+  $('c-v').textContent = v; $('c-v').classList.toggle('low', !!low); $('c-why').textContent = why; put('c-facts', facts(F)); psaChart(pts, bd, k, thr, tam); put('c-notes', li(N));
   $('c-ssub').textContent = sub; lich(sch, h);
   sum = ['TÁI KHÁM', `Không mổ, ${koTen(o)}`, 'PSA: ' + pts.map(p => `${dstr(p.t)}: ${p.s}`).join('; '), ...F.slice(1).map(([a, b]) => `${a}: ${b.replace('&lt;', '<')}`), `${v}. ${why}`, ...(asked.length ? [`Triệu chứng và chức năng: ${asked.join('; ')}`] : []), ...sch.slice(0, 1).map(x => `Mốc tiếp theo: ${x[0].toLowerCase().replace('psa', 'PSA')}, ${x[1]}`)];
   $('mini-a').textContent = v; $('mini-b').textContent = rise && k !== 'sys' ? 'PSA-DT ' + dts : '';
@@ -1115,7 +1122,7 @@ function koFu(o) {
 
 /* Tab 3 */
 const N = 12;
-function rows(op, k) {
+function rows(op, k, ten) {
   let last = -1, err = ''; const pts = [];
   for (let i = 0; i < N; i++) {
     const d = $('d' + i + '-t'), v = $('v' + i), ds = $('d' + i).value, vs = v.value.trim(), hong = saiNgay('d' + i); if (d.value || vs) last = i;
@@ -1127,7 +1134,7 @@ function rows(op, k) {
       else if (Number.isNaN(x)) bad = 'Kết quả PSA phải là số, ví dụ 0,12 hoặc <0,1.';
       else if (lt && x > (k ? .5 : .1)) bad = `Xét nghiệm chỉ đo được từ trên ${k ? '0,5' : '0,1'} ng/mL không đủ nhạy để theo dõi${k ? '' : ' sau mổ'}.`;
       else if (t > today()) bad = 'Ngày đo nằm sau hôm nay.';
-      else if (k ? t < op : t <= op) bad = k ? `Ngày đo không được trước ${bdt(k)}.` : 'Ngày đo phải sau ngày mổ.';
+      else if (k ? t < op : t <= op) bad = k ? `Ngày đo không được trước ${ten}.` : 'Ngày đo phải sau ngày mổ.';
       else if (pts.some(p => p.t === t)) bad = 'Có hai kết quả cùng một ngày.';
       else pts.push({t, v: lt ? 0 : x, lt, s: lt ? '<' + vn(x, String(x).split('.')[1]?.length || 0) : vn(x, Math.max(1, Math.min(3, String(x).split('.')[1]?.length || 0)))});
     }
@@ -1138,9 +1145,9 @@ function rows(op, k) {
   $('rows-err').textContent = err;
   return {pts: pts.sort((a, b) => a.t - b.t), err};
 }
-function psaChart(pts, op, k, thr) {
+function psaChart(pts, op, k, thr, tam) {
   plot('c-chart', '<div class="plot"><svg role="img" aria-label="Biểu đồ PSA theo thời gian, số liệu là các dòng đã nhập"></svg><div class="tip"></div></div><p class="hint" id="c-cx" style="text-align:right;margin-top:0"></p>');
-  $('c-cx').textContent = {as: 'Số tháng từ khi bắt đầu theo dõi', ww: 'Số tháng từ khi bắt đầu theo dõi', rt: 'Số tháng sau xạ trị', sys: 'Số tháng từ khi bắt đầu ADT'}[k] || 'Số tháng sau mổ';
+  $('c-cx').textContent = {as: 'Số tháng từ khi bắt đầu theo dõi', ww: 'Số tháng từ khi bắt đầu theo dõi', rt: tam ? 'Số tháng từ khi bắt đầu xạ trị' : 'Số tháng sau xạ trị', sys: 'Số tháng từ khi bắt đầu ADT'}[k] || 'Số tháng sau mổ';
   $('c-cs').textContent = 'Trục đứng theo thang logarit, ng/mL.' + (k ? thr ? ` Vạch đứt là ngưỡng Phoenix, ${vn(thr, 1)} ng/mL.` : '' : ' Vạch đứt là 0,2 ng/mL.');
   const svg = $('c-chart').querySelector('svg'), tip = $('c-chart').querySelector('.tip');
   watch('c-chart', svg, () => {

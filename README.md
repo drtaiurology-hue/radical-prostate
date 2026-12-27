@@ -44,7 +44,7 @@ Mỗi bác sĩ đăng nhập bằng tài khoản của mình và có bảng tín
 
 | Tệp | Nội dung |
 |---|---|
-| `index.html` | Giao diện, phần diễn giải và 50 tài liệu tham khảo |
+| `index.html` | Giao diện, phần diễn giải và 51 tài liệu tham khảo |
 | `engine.js` | Hệ số mô hình, công thức và luật phân nhóm |
 | `pwa.js`, `sw.js`, `manifest.webmanifest`, `icon-*.png` | Cài lên màn hình chính, chạy khi không có mạng, báo bản mới |
 | `sw-hash.mjs` | Ghi lại mã kiểm tra tệp vào `sw.js`; chạy `node sw-hash.mjs` sau mỗi lần sửa |

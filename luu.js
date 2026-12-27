@@ -17,8 +17,9 @@ let token = null, until = 0, sheet = null, who = '', was = '', dirty = false, bu
 /* ---------- Đọc và ghi lại các ô trên trang ---------- */
 const inputs = () => [...form.querySelectorAll('input')].filter(e => e.id !== 'ma' && !e.matches('.ngay [type=text]'));   // ô ngày: chỉ lưu ô gốc yyyy-mm-dd
 const off = e => { for (let p = e.parentElement; p && p !== form; p = p.parentElement) if (p.hidden && !/^f-(pre|post|fu)$/.test(p.id)) return true; return false; };
-const state = () => { const r = {}, i = {}; for (const e of inputs()) if (e.type === 'radio') { if (e.checked) r[e.name] = e.value; } else if (e.value) i[e.id] = e.value; return {v: 1, r, i}; };
+const state = () => { const r = {}, i = {}; for (const e of inputs()) if (e.type === 'radio') { if (e.checked) r[e.name] = e.value; } else if (e.value) i[e.id] = e.value; return {v: 2, r, i}; };
 function load(s) {
+  if ((s.v || 1) < 2 && s.r.ktx === 'rt' && s.i.bd) { const {bd, ...i} = s.i; s = {...s, i: {...i, be: bd}}; }   // bản 1 chỉ có ngày kết thúc xạ trị
   page.clear();
   for (const e of inputs()) if (e.type === 'radio') { if (e.name in s.r) e.checked = e.value === s.r[e.name]; } else if (e.id in s.i) e.value = s.i[e.id];
   if (!s.r.tx && (s.r.pgg || s.i.op)) $('tx-mo').checked = true;          // hồ sơ lưu trước khi có mục Điều trị đều là người bệnh đã mổ
@@ -41,7 +42,7 @@ const COLS = [
   ['MRI bên trái', () => pick('mrl')], ['ISUP bên trái', () => pick('ggl')], ['Sinh thiết nhắm đích', () => pick('tb')], ['ISUP nhắm đích', () => pick('ggt')],
   ['Đường kính u (mm)', () => text('mm')], ['Số mẫu hệ thống', () => text('sys')], ['Mẫu hệ thống ISUP từ 2', () => text('syscs')],
   ['PSMA PET trước mổ', () => pick('pet')], ['Số hạch bắt PSMA', () => pick('petn')], ['Decipher sinh thiết', () => text('dec')], ['Gen di truyền', () => pick('germ')], ['Ashkenazi hoặc tiền sử gia đình', () => pick('fam')],
-  ['Mổ hay không mổ', () => pick('tx')], ['Hướng không mổ', () => pick('ktx')], ['ADT kèm xạ trị', () => pick('adt')], ['Ngày bắt đầu theo dõi, ADT hoặc kết thúc xạ trị', () => off($('bd')) ? '' : day($('bd').value)],
+  ['Mổ hay không mổ', () => pick('tx')], ['Hướng không mổ', () => pick('ktx')], ['ADT kèm xạ trị', () => pick('adt')], ['Ngày bắt đầu theo dõi, ADT hoặc xạ trị', () => off($('bd')) ? '' : day($('bd').value)], ['Ngày kết thúc xạ trị', () => off($('be')) ? '' : day($('be').value)],
   ['ISUP bệnh phẩm', () => pick('pgg')], ['Xâm lấn ngoài vỏ bao', () => pick('epe')], ['Xâm lấn túi tinh', () => pick('svi')], ['Diện cắt', () => pick('sm')],
   ['Hạch chậu sau mổ', () => pick('node')], ['Số hạch dương tính', () => text('nodes')], ['PSA 4–8 tuần sau mổ', () => pick('psa1')], ['Số tháng chưa tái phát', () => text('free')], ['Decipher bệnh phẩm', () => text('decp')],
   ['Ngày mổ', () => off($('op')) ? '' : day($('op').value)], ['Đã xạ trị sau mổ', () => pick('rt')], ['Các lần đo PSA', psas], ['PSMA PET khi PSA tăng', () => pick('petf')],
