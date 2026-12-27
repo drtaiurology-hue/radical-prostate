@@ -11,13 +11,23 @@ Trang web hỗ trợ bác sĩ tiết niệu tư vấn cắt tuyến tiền liệ
 
 Tải kho về, giữ `index.html` và `engine.js` trong cùng thư mục, rồi mở `index.html` bằng trình duyệt. Trang tính ngay trên máy, không lưu và không gửi dữ liệu người bệnh. Trình duyệt chỉ tải phông chữ từ Google Fonts; không có mạng thì trang vẫn tính được.
 
+### Cài trên iPhone hoặc iPad
+
+1. Mở https://drtaiurology-hue.github.io/radical-prostate/ bằng Safari.
+2. Bấm nút Chia sẻ, chọn Thêm vào Màn hình chính (Add to Home Screen), để bật mục mở dạng ứng dụng web nếu có, rồi bấm Thêm.
+3. Mở biểu tượng "Cắt tận gốc" một lần khi có mạng. Từ lần sau trang chạy được khi không có mạng.
+
+Khi có bản mới, trang hiện thanh thông báo kèm nút Tải lại. Trang chỉ giữ sẵn tệp của trang và phông chữ trên máy, không giữ số liệu đã nhập.
+
 ## Các tệp
 
 | Tệp | Nội dung |
 |---|---|
 | `index.html` | Giao diện, phần diễn giải và 46 tài liệu tham khảo |
 | `engine.js` | Hệ số mô hình, công thức và luật phân nhóm |
-| `test.mjs` | 205 phép kiểm, chạy bằng `node test.mjs` |
+| `pwa.js`, `sw.js`, `manifest.webmanifest`, `icon-*.png` | Cài lên màn hình chính, chạy khi không có mạng, báo bản mới |
+| `sw-hash.mjs` | Ghi lại mã kiểm tra tệp vào `sw.js`; chạy `node sw-hash.mjs` sau mỗi lần sửa |
+| `test.mjs` | 207 phép kiểm, chạy bằng `node test.mjs` |
 | `mskcc-fixtures.json` | 13 ca giả định và kết quả từ máy tính chính thức của MSKCC, lấy ngày 27/12/2026 |
 
 Kho không chứa dữ liệu người bệnh thật. Đừng đưa hồ sơ hay kết quả xét nghiệm của người bệnh vào đây.
