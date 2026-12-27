@@ -45,7 +45,10 @@ h1 span{display:block;font-size:.53em;line-height:1.3;margin-top:.35em}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
 label,button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 input[type=number],input[type=text],input[type=date]{width:100%;height:46px;padding:0 12px;font:500 17px "Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;-webkit-appearance:none;appearance:none}
-input[type=date]{font-size:16px;padding:0 10px}
+/* Ô ngày: gõ dd/mm/yyyy ở ô chữ; ô ngày gốc nằm trong suốt trên biểu tượng để mở lịch của máy */
+.ngay{position:relative;display:block}.ngay input[type=text]{font-size:16px;padding:0 44px 0 10px}
+.ngay input[type=date]{position:absolute;top:0;right:0;width:44px;padding:0;opacity:0;cursor:pointer}.ngay input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.ngay::after{content:"";position:absolute;right:12px;top:13px;width:20px;height:20px;background:var(--soft);pointer-events:none;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='2.5' y='4' width='15' height='13.5' rx='2'/%3E%3Cpath d='M2.5 8.5h15M6.5 2v3.5M13.5 2v3.5'/%3E%3C/svg%3E");-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 input[aria-invalid=true]{border:2px solid var(--warn)}
 .err{color:var(--warn);font-size:14px;font-weight:500;margin-top:6px}.err:empty{display:none}
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--field)}
@@ -641,6 +644,29 @@ const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.g
 const addM = (n, m) => { const d = new Date(n * DAY), day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + m); d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate())); return d / DAY; };
 let sum = [];                                             // các dòng để sao chép
 
+/* Ô ngày luôn là dd/mm/yyyy, không theo ngôn ngữ của trình duyệt. Ô gốc giữ giá trị yyyy-mm-dd cho phần tính và phần lưu. */
+const DANG = 'Nhập ngày theo dạng dd/mm/yyyy, ví dụ 15/08/2026.';
+const iso = s => { const m = /^(\d\d?)\/(\d\d?)\/((?:19|20)\d\d)$/.exec(s.trim()); if (!m) return ''; const v = `${m[3]}-${m[2].padStart(2, 0)}-${m[1].padStart(2, 0)}`, n = dnum(v); return new Date(n * DAY).toISOString().slice(0, 10) === v ? v : ''; };
+const go = s => {                                         // thêm số 0 và dấu / khi đang gõ; nhận cả ngày dán dạng yyyy-mm-dd
+  s = s.trim().replace(/^(\d{4})\D(\d\d?)\D(\d\d?)$/, '$3/$2/$1').replace(/\D+/g, '/').replace(/^(\d)\//, '0$1/').replace(/^(\d\d)\/(\d)\//, '$1/0$2/');
+  const d = s.replace(/\D/g, '').slice(0, 8); return d.slice(0, 2) + (d.length > 1 ? '/' : '') + d.slice(2, 4) + (d.length > 3 ? '/' : '') + d.slice(4);
+};
+const oNgay = [...form.querySelectorAll('input[type=date]')].map(n => {
+  const t = document.createElement('input'), box = document.createElement('span'), fmt = v => v ? dstr(dnum(v)) : '';
+  Object.assign(t, {type: 'text', id: n.id + '-t', inputMode: 'numeric', placeholder: 'dd/mm/yyyy', autocomplete: 'off', defaultValue: fmt(n.defaultValue)}); t.value = fmt(n.value);
+  for (const a of ['aria-label', 'aria-describedby']) if (n.hasAttribute(a)) { t.setAttribute(a, n.getAttribute(a)); n.removeAttribute(a); }
+  const l = form.querySelector(`label[for="${n.id}"]`); if (l) l.htmlFor = t.id;
+  n.tabIndex = -1; n.setAttribute('aria-hidden', true); box.className = 'ngay'; n.before(box); box.append(t, n);
+  t.addEventListener('input', e => {
+    if (!/^delete/.test(e.inputType || '') && t.selectionStart === t.value.length) t.value = go(t.value);
+    n.value = iso(t.value); t.dataset.dang = 1;
+  });
+  t.addEventListener('blur', () => { if (!t.dataset.dang) return; delete t.dataset.dang; if (!n.value && t.value) { const v = go(t.value); if (iso(v)) t.value = v; n.value = iso(v); } render(); });
+  n.addEventListener('input', () => { delete t.dataset.dang; t.value = fmt(n.value); });
+  return {n, t, khop() { const v = iso(t.value); if (v !== n.value) t.value = fmt(n.value); else if (v && !t.dataset.dang) t.value = fmt(v); }};
+});
+const saiNgay = id => { const t = $(id + '-t'); return !!t.value && !$(id).value && !t.dataset.dang; };
+
 function field(id, f, msg) {                              // đọc một ô, báo lỗi tại ô đó
   const s = $(id).value.trim(), v = s === '' ? null : f(num(s)) ? num(s) : NaN, bad = Number.isNaN(v) || $(id).validity.badInput;
   $(id).setAttribute('aria-invalid', bad); $(id + '-err').textContent = bad ? msg : '';
@@ -680,10 +706,10 @@ function read() {
     : o.offSide ? `ISUP cao nhất đã chọn là ${o.gg}, còn bên phải đang là ${o.ggr || 'lành'}, bên trái đang là ${o.ggl || 'lành'}. Chọn ${o.gg} cho bên có mẫu ISUP ${o.gg} để tính nguy cơ ngoài vỏ bao từng bên.` : '';
   for (const k of ['pet', 'germ', 'fam', 'petf', 'iu', 'ed', 'sym', 'mood']) o[k] = rad(k) ?? 'x';
   const op = dnum($('op').value), bad = !Number.isNaN(op) && op > today(); o.op = Number.isNaN(op) || bad ? null : op;
-  $('op').setAttribute('aria-invalid', bad); $('op-err').textContent = bad ? 'Ngày mổ nằm sau hôm nay.' : '';
+  $('op-t').setAttribute('aria-invalid', bad || saiNgay('op')); $('op-err').textContent = bad ? 'Ngày mổ nằm sau hôm nay.' : saiNgay('op') ? DANG : '';
   o.tx = rad('tx'); const ko = o.tx === 'ko'; o.ktx = ko ? rad('ktx') : null; o.adt = rad('adt') ?? 'x';
   const bd = dnum($('bd').value), sai = !Number.isNaN(bd) && bd > today(); o.bd = Number.isNaN(bd) || sai ? null : bd;
-  $('bd').setAttribute('aria-invalid', sai); $('bd-err').textContent = sai ? 'Ngày này nằm sau hôm nay.' : '';
+  $('bd-t').setAttribute('aria-invalid', sai || saiNgay('bd')); $('bd-err').textContent = sai ? 'Ngày này nằm sau hôm nay.' : saiNgay('bd') ? DANG : '';
   $('f-ko').hidden = !ko; $('f-mo').hidden = o.tx !== 'mo'; $('f-bd').hidden = !o.ktx; $('f-adt').hidden = o.ktx !== 'rt'; if (o.ktx) $('bdl').textContent = BD[o.ktx];
   $('f-rt').hidden = $('rt-h').hidden = ko; $('f-petf').hidden = ko && o.ktx !== 'rt'; $('petf-bt').textContent = ko ? 'Tại tuyến' : 'Giường tuyến'; $('syml').textContent = ko ? 'Triệu chứng gợi ý tiến triển' : 'Triệu chứng gợi ý tái phát';
   $('f-petn').hidden = o.pet !== 'n1'; o.petn = o.pet === 'n1' ? rad('petn') : null;
@@ -1092,9 +1118,10 @@ const N = 12;
 function rows(op, k) {
   let last = -1, err = ''; const pts = [];
   for (let i = 0; i < N; i++) {
-    const d = $('d' + i), v = $('v' + i), ds = d.value, vs = v.value.trim(); if (ds || vs) last = i;
+    const d = $('d' + i + '-t'), v = $('v' + i), ds = $('d' + i).value, vs = v.value.trim(), hong = saiNgay('d' + i); if (d.value || vs) last = i;
     let bad = '';
-    if (ds || vs) {
+    if (hong) bad = DANG;
+    else if (ds || vs) {
       const lt = /^[<≤]/.test(vs), x = num(vs.replace(/^[<≤]\s*/, '')), t = dnum(ds);
       if (Number.isNaN(t) || !vs) bad = 'Mỗi dòng cần cả ngày đo và kết quả.';
       else if (Number.isNaN(x)) bad = 'Kết quả PSA phải là số, ví dụ 0,12 hoặc <0,1.';
@@ -1104,7 +1131,7 @@ function rows(op, k) {
       else if (pts.some(p => p.t === t)) bad = 'Có hai kết quả cùng một ngày.';
       else pts.push({t, v: lt ? 0 : x, lt, s: lt ? '<' + vn(x, String(x).split('.')[1]?.length || 0) : vn(x, Math.max(1, Math.min(3, String(x).split('.')[1]?.length || 0)))});
     }
-    d.setAttribute('aria-invalid', !!bad && (!vs || !ds ? !ds : !/số|nhạy/.test(bad))); v.setAttribute('aria-invalid', !!bad && (!vs || /số|nhạy/.test(bad)));
+    d.setAttribute('aria-invalid', !!bad && (!vs || !ds ? !ds : !/số|nhạy/.test(bad))); v.setAttribute('aria-invalid', !!bad && !hong && (!vs || /số|nhạy/.test(bad)));
     err ||= bad;
   }
   for (let i = 0; i < N; i++) $('row' + i).hidden = i > Math.max(3, last + 1);
@@ -1228,6 +1255,7 @@ function fu(o) {
 }
 
 function render() {
+  for (const x of oNgay) x.khop();
   const o = read(), k = o.tab || 'pre', need = {pre, post, fu}[k](o);
   const ko = o.tx === 'ko';
   for (const t of ['pre', 'post', 'fu']) { $('f-' + t).hidden = t !== k; $('r-' + t).hidden = t !== k || !!need || (t === 'post' && ko); }
@@ -1251,7 +1279,7 @@ const clear = () => {
   render();
 };
 $('clear').onclick = () => {
-  clear(); (rad('tab') === 'fu' ? $('op') : rad('tab') === 'post' ? $('tx-mo') : $('age')).focus();
+  clear(); (rad('tab') === 'fu' ? $('d0-t') : rad('tab') === 'post' ? $('tx-mo') : $('age')).focus();
 };
 $('to-ko').onclick = () => { $('tx-ko').checked = true; tabTo('post'); $('tx-ko').dispatchEvent(new Event('input', {bubbles: true})); $('tx-ko').focus(); };
 $('reset').onclick = () => { const k = rad('tab'); form.reset(); $('tab-' + k).checked = true; render(); };

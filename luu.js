@@ -15,7 +15,7 @@ const HOME = new URL('./', location.href).href.split(/[?#]/)[0];
 let token = null, until = 0, sheet = null, who = '', was = '', dirty = false, busy = false;
 
 /* ---------- Đọc và ghi lại các ô trên trang ---------- */
-const inputs = () => [...form.querySelectorAll('input')].filter(e => e.id !== 'ma');
+const inputs = () => [...form.querySelectorAll('input')].filter(e => e.id !== 'ma' && !e.matches('.ngay [type=text]'));   // ô ngày: chỉ lưu ô gốc yyyy-mm-dd
 const off = e => { for (let p = e.parentElement; p && p !== form; p = p.parentElement) if (p.hidden && !/^f-(pre|post|fu)$/.test(p.id)) return true; return false; };
 const state = () => { const r = {}, i = {}; for (const e of inputs()) if (e.type === 'radio') { if (e.checked) r[e.name] = e.value; } else if (e.value) i[e.id] = e.value; return {v: 1, r, i}; };
 function load(s) {
@@ -29,7 +29,8 @@ const text = id => { const e = $(id), s = off(e) ? '' : e.value.trim(), n = s.re
 const pick = name => { const e = form.querySelector(`input[name="${name}"]:checked`); return !e || off(e) ? '' : e.nextElementSibling.firstChild.textContent.trim(); };
 const day = s => s ? s.split('-').reverse().join('/') : '';
 const psas = () => Array.from({length: 12}, (_, k) => [$('d' + k).value, $('v' + k).value.trim()]).filter(x => x[0] && x[1]).map(([d, v]) => `${day(d)}: ${v}`).join('; ');
-const now = () => { const d = new Date(), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const now = () => { const d = new Date(), p = x => String(x).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const xep = t => String(t).replace(/^(\d\d?)\/(\d\d?)\/(\d{4})/, (_, d, m, y) => `${y}-${m.padStart(2, 0)}-${d.padStart(2, 0)}`), hien = t => String(t).replace(/^(\d{4})-(\d\d)-(\d\d)/, '$3/$2/$1');   // hồ sơ cũ ghi yyyy-mm-dd
 const CODE = 'Mã người bệnh', TIME = 'Thời điểm lưu', DATA = 'Dữ liệu để mở lại (không sửa)';
 const COLS = [
   [TIME, now], [CODE, () => $('ma').value.trim()],
@@ -159,6 +160,8 @@ async function connect() { say('Đang mở bảng tính…'); await open(); say(
 async function save() {
   const ma = $('ma').value.trim();
   if (!ma) { say('Cần nhập mã người bệnh trước khi lưu.', true); $('ma').focus(); return; }
+  const hong = [...form.querySelectorAll('.ngay [type=text]')].find(e => e.value && !e.nextElementSibling.value && !off(e));
+  if (hong) { say(`Ô “${hong.labels[0]?.textContent || hong.getAttribute('aria-label')}” chưa đúng dạng dd/mm/yyyy nên hồ sơ chưa được lưu.`, true); return; }
   if (blank()) { say('Chưa có số liệu để lưu.', true); return; }
   say('Đang lưu…'); await open();
   const head = await header(), r = page.results(), by = Object.fromEntries(COLS.map(([k, f]) => [k, f(r) ?? '']));
@@ -170,18 +173,18 @@ async function list() {
   const rows = (await api(`${SHEETS}${sheet.id}/values/${cell()}`)).values || [[]], h = rows[0], at = n => h.indexOf(n);
   if ([TIME, CODE, DATA].some(n => at(n) < 0)) throw new Fail('Hàng tiêu đề của bảng tính đã bị đổi nên không đọc được hồ sơ.');
   const last = new Map();
-  for (const x of rows.slice(1)) if (x[at(CODE)] && x[at(DATA)]) { const k = String(x[at(CODE)]), o = last.get(k); if (!o || String(x[at(TIME)]) >= String(o[at(TIME)])) last.set(k, x); }
+  for (const x of rows.slice(1)) if (x[at(CODE)] && x[at(DATA)]) { const k = String(x[at(CODE)]), o = last.get(k); if (!o || xep(x[at(TIME)]) >= xep(o[at(TIME)])) last.set(k, x); }
   say(''); if (!last.size) { say('Bảng tính chưa có hồ sơ nào.'); return; }
-  const all = [...last.values()].sort((a, b) => String(b[at(TIME)]).localeCompare(String(a[at(TIME)])));
+  const all = [...last.values()].sort((a, b) => xep(b[at(TIME)]).localeCompare(xep(a[at(TIME)])));
   const ul = el('ul'), find = el('input', {type: 'text', placeholder: 'Tìm theo mã'}); find.setAttribute('aria-label', 'Tìm theo mã người bệnh');
   const h2 = el('h2', {id: 'hoi-t', textContent: 'Hồ sơ đã lưu'}), d = el('dialog', {className: 'hoi', id: 'hoi-ds'}, h2);
   if (dirty) d.append(el('p', {textContent: 'Số liệu đang nhập chưa lưu và sẽ bị thay khi mở hồ sơ khác.'}));
   const draw = () => ul.replaceChildren(...all.filter(x => String(x[at(CODE)]).toLowerCase().includes(find.value.trim().toLowerCase())).map(x => {
     const v = ['Kết luận theo dõi PSA', 'Kết luận điều trị', 'Kết luận trước mổ'].map(n => x[at(n)]).find(Boolean) || '', b = btn('', '', () => {
       let s; try { s = JSON.parse(x[at(DATA)]); if (!s.r || !s.i) throw 0; } catch { d.close(); say('Hồ sơ này không đọc được vì cột dữ liệu đã bị sửa.', true); return; }
-      d.close(); load(s); $('ma').value = x[at(CODE)]; say(`Đã mở hồ sơ ${x[at(CODE)]}, lưu lúc ${x[at(TIME)]}.`);
+      d.close(); load(s); $('ma').value = x[at(CODE)]; say(`Đã mở hồ sơ ${x[at(CODE)]}, lưu lúc ${hien(x[at(TIME)])}.`);
     });
-    b.append(el('b', {textContent: x[at(CODE)]}), el('span', {textContent: [x[at(TIME)], v].filter(Boolean).join('. ')})); return el('li', {}, b);
+    b.append(el('b', {textContent: x[at(CODE)]}), el('span', {textContent: [hien(x[at(TIME)]), v].filter(Boolean).join('. ')})); return el('li', {}, b);
   }));
   find.oninput = draw; draw();
   d.append(find, ul, el('div', {className: 'nut'}, btn('ds-dong', 'Đóng', () => d.close())));
