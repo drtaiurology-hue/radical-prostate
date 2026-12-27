@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <script src="pwa.js" defer></script>
+<script src="luu.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Literata:opsz,wght@7..72,600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--ink:#0f1c28;--soft:#52616e;--line:#c9d2da;--field:#fff;--key:#0b4f8a;--keyink:#fff;--warn:#b3123f;--post:#f58f24;--postline:#b45309;--fu:#8fcdf8;--fuline:#2a7ab8;
@@ -118,7 +119,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
 <form class="form" id="form" autocomplete="off">
   <header>
     <h1>Cắt tuyến tiền liệt tận gốc <span>Đánh giá trước mổ, sau mổ và theo dõi PSA</span></h1>
-    <p class="lead">Dùng cho bác sĩ khi tư vấn người bệnh ung thư tuyến tiền liệt. Số liệu đang hiện là một ca ví dụ. Trang tính ngay trên máy, không lưu và không gửi dữ liệu đi.</p>
+    <p class="lead">Dùng cho bác sĩ khi tư vấn người bệnh ung thư tuyến tiền liệt. <span id="la-vi-du">Số liệu đang hiện là một ca ví dụ. </span><span id="rieng-tu">Trang tính ngay trên máy, không lưu và không gửi dữ liệu đi.</span></p>
   </header>
   <div class="seg tabs" role="radiogroup" aria-label="Giai đoạn">
     <label><input type="radio" name="tab" id="tab-pre" value="pre" checked><span>Trước mổ</span></label>
@@ -892,15 +893,26 @@ form.addEventListener('submit', e => e.preventDefault());
 form.addEventListener('input', render);
 form.addEventListener('change', render);
 for (const b of form.querySelectorAll('[data-go]')) b.onclick = () => { tabTo(b.dataset.go); $('tab-' + b.dataset.go).focus(); };
-$('clear').onclick = () => {
+const clear = () => {
   for (const e of form.querySelectorAll('input')) if (e.name !== 'tab') { if (e.type === 'radio') e.checked = 'none' in e.dataset; else e.value = ''; }
-  render(); (rad('tab') === 'fu' ? $('op') : rad('tab') === 'post' ? $('pgg-1') : $('age')).focus();
+  render();
+};
+$('clear').onclick = () => {
+  clear(); (rad('tab') === 'fu' ? $('op') : rad('tab') === 'post' ? $('pgg-1') : $('age')).focus();
 };
 $('reset').onclick = () => { const k = rad('tab'); form.reset(); $('tab-' + k).checked = true; render(); };
 $('copy').onclick = async () => {
   const t = [...sum.map(x => x.replace(/ \[\d+(,\d+)*\]/g, '')), 'Công cụ hỗ trợ tham khảo. Nguồn: MSKCC, Soeterik, Briganti 2019, CAPRA-S, EAU 2026, NCCN 2026; chi tiết trên trang.'].join('\n');
   try { await navigator.clipboard.writeText(t); $('copied').textContent = 'Đã sao chép'; } catch { $('copied').textContent = 'Trình duyệt chưa cho sao chép'; }
 };
+/* Cho luu.js dùng: xóa trắng, tính lại, và lấy kết quả của cả ba phần; phần nào thiếu số liệu thì bỏ trống */
+window.RP_PAGE = {clear, render, results() {
+  const o = read(), out = {}, v = (box, id) => $(box).hidden ? '' : $(id).textContent;
+  if (!pre(o)) Object.assign(out, {preV: $('a-v').textContent, preOk: v('a-num', 'a-ok'), pre: sum});
+  if (!post(o)) Object.assign(out, {postV: $('b-v').textContent, postOk: v('b-num', 'b-ok'), post: sum});
+  if (!fu(o)) Object.assign(out, {fuV: $('c-v').textContent, dt: $('mini-b').textContent.replace('PSA-DT ', ''), fu: sum});
+  render(); return out;
+}};
 render();
 }
 </script>

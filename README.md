@@ -9,7 +9,7 @@ Trang web hỗ trợ bác sĩ tiết niệu tư vấn cắt tuyến tiền liệ
 
 ## Cách dùng
 
-Tải kho về, giữ `index.html` và `engine.js` trong cùng thư mục, rồi mở `index.html` bằng trình duyệt. Trang tính ngay trên máy, không lưu và không gửi dữ liệu người bệnh. Trình duyệt chỉ tải phông chữ từ Google Fonts; không có mạng thì trang vẫn tính được.
+Tải kho về, giữ `index.html` và `engine.js` trong cùng thư mục, rồi mở `index.html` bằng trình duyệt. Trang tính ngay trên máy. Khi không bật lưu vào Google Drive, trang không lưu và không gửi dữ liệu người bệnh. Trình duyệt chỉ tải phông chữ từ Google Fonts; không có mạng thì trang vẫn tính được.
 
 ### Cài trên iPhone hoặc iPad
 
@@ -19,6 +19,23 @@ Tải kho về, giữ `index.html` và `engine.js` trong cùng thư mục, rồi
 
 Khi có bản mới, trang hiện thanh thông báo kèm nút Tải lại. Trang chỉ giữ sẵn tệp của trang và phông chữ trên máy, không giữ số liệu đã nhập.
 
+### Lưu hồ sơ vào Google Drive
+
+Mỗi lần mở, trang hỏi bác sĩ có muốn lưu dữ liệu để theo dõi về sau không. Chọn "Không" thì trang không liên hệ với Google Drive. Chọn "Có" thì trang chuyển sang Google để xin quyền `drive.file`, rồi tạo bảng tính "Hồ sơ cắt tuyến tiền liệt tận gốc" trong Drive của người đăng nhập. Quyền này chỉ cho trang mở tệp do chính nó tạo.
+
+- Mỗi lần bấm "Lưu hồ sơ", bảng tính có thêm một dòng; dòng cũ giữ nguyên. "Mở hồ sơ đã lưu" lấy dòng mới nhất của từng mã người bệnh.
+- Có thể đổi thứ tự cột hoặc thêm cột riêng. Không đổi tên cột "Thời điểm lưu", "Mã người bệnh" và cột dữ liệu cuối.
+- Mã đăng nhập Google có hiệu lực khoảng 1 giờ và chỉ nằm trong bộ nhớ của trang. Khi hết hạn giữa chừng, số liệu đang nhập được giữ tạm trong thẻ trình duyệt để đăng nhập lại, rồi xóa ngay.
+- Nên dùng mã tự đặt, không ghi họ tên hay số căn cước. Cần có sự đồng ý của người bệnh trước khi lưu.
+
+Để bật tính năng này cần một Client ID của Google, điền vào `CLIENT_ID` trong `luu.js`; để trống thì trang không hỏi. Client ID không phải mật khẩu. Không đưa Client secret vào kho này.
+
+1. Mở https://console.cloud.google.com/auth/overview/personal, chọn loại ứng dụng Web application.
+2. Mục Authorized redirect URIs điền `https://drtaiurology-hue.github.io/radical-prostate/`; mục Authorized JavaScript origins, nếu có, điền `https://drtaiurology-hue.github.io`.
+3. Bật Google Drive API và Google Sheets API cho dự án vừa tạo.
+
+Cách trên (Personal mode) chỉ cho tài khoản Google đã tạo dự án đăng nhập. Muốn đồng nghiệp cùng dùng thì tạo dự án loại External và chuyển trạng thái sang In production.
+
 ## Các tệp
 
 | Tệp | Nội dung |
@@ -27,6 +44,7 @@ Khi có bản mới, trang hiện thanh thông báo kèm nút Tải lại. Trang
 | `engine.js` | Hệ số mô hình, công thức và luật phân nhóm |
 | `pwa.js`, `sw.js`, `manifest.webmanifest`, `icon-*.png` | Cài lên màn hình chính, chạy khi không có mạng, báo bản mới |
 | `sw-hash.mjs` | Ghi lại mã kiểm tra tệp vào `sw.js`; chạy `node sw-hash.mjs` sau mỗi lần sửa |
+| `luu.js` | Hỏi lưu dữ liệu, đăng nhập Google, ghi và mở hồ sơ trong bảng tính |
 | `test.mjs` | 209 phép kiểm, chạy bằng `node test.mjs` |
 | `mskcc-fixtures.json` | 13 ca giả định và kết quả từ máy tính chính thức của MSKCC, lấy ngày 27/12/2026 |
 
