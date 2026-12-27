@@ -48,7 +48,7 @@ const COLS = [
   [DATA, () => JSON.stringify(state())]];
 
 /* ---------- Google ---------- */
-class Fail extends Error { constructor(msg, auth) { super(msg); this.auth = auth; } }
+class Fail extends Error { constructor(msg, auth, link) { super(msg); this.auth = auth; this.link = link; } }
 async function api(url, method = 'GET', body) {
   let res;
   try { res = await fetch(url, {method, headers: {Authorization: 'Bearer ' + token, ...(body && {'Content-Type': 'application/json'})}, body: body && JSON.stringify(body)}); }
@@ -57,11 +57,15 @@ async function api(url, method = 'GET', body) {
   if (!res.ok) {
     const e = (await res.json().catch(() => ({}))).error || {};
     if (res.status === 404) { sheet = null; throw new Fail('Không tìm thấy bảng tính, có thể đã bị xóa. Bấm lại để tạo bảng tính mới.'); }
-    throw new Fail(`Google từ chối yêu cầu (lỗi ${res.status}${e.status ? ', ' + e.status : ''}). Dữ liệu chưa được lưu.`);
+    if ([...(e.details || []), ...(e.errors || [])].some(x => /^(SERVICE_DISABLED|accessNotConfigured)$/.test(x.reason))) {
+      const [name, host] = url.startsWith(SHEETS) ? ['Google Sheets API', 'sheets'] : ['Google Drive API', 'drive'], so = CLIENT_ID.split('-')[0];
+      throw new Fail(`${name} chưa được bật ở dự án số ${so}. Người quản lý trang cần bật ở đúng dự án này, chờ vài phút rồi thử lại.`, false, [`Mở trang bật ${name}`, `https://console.cloud.google.com/apis/api/${host}.googleapis.com/overview?project=${so}`]);
+    }
+    throw new Fail(`Google từ chối yêu cầu, dữ liệu chưa được lưu. Lỗi ${res.status}${e.message ? ': ' + String(e.message).slice(0, 220) : '.'}`);
   }
   return res.json();
 }
-const cell = a => encodeURIComponent(`'${sheet.tab.replace(/'/g, "''")}'!${a}`);
+const cell = a => encodeURIComponent(`'${sheet.tab.replace(/'/g, "''")}'${a ? '!' + a : ''}`);
 async function open() {                                   // tìm bảng tính trang đã tạo; chưa có thì tạo mới
   if (!who) {
     who = (await api('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)')).user.emailAddress;
@@ -70,25 +74,29 @@ async function open() {                                   // tìm bảng tính t
   if (sheet) return sheet;
   const q = `appProperties has { key='trang' and value='radical-prostate' } and mimeType='${MIME}' and trashed=false`;
   let f = (await api(`${DRIVE}?${new URLSearchParams({q, fields: 'files(id,webViewLink)', orderBy: 'createdTime', pageSize: 1})}`)).files[0];
-  const made = !f;
-  if (made) f = await api(`${DRIVE}?fields=id,webViewLink`, 'POST', {name: FILE, mimeType: MIME, appProperties: {trang: 'radical-prostate'}});
-  let tabs = (await api(`${SHEETS}${f.id}?fields=sheets.properties(sheetId,title)`)).sheets.map(x => x.properties);
-  if (made) {
-    const id = tabs[0].sheetId;
-    await api(`${SHEETS}${f.id}:batchUpdate`, 'POST', {requests: [
-      {updateSpreadsheetProperties: {properties: {locale: 'vi_VN', timeZone: 'Asia/Ho_Chi_Minh'}, fields: 'locale,timeZone'}},
-      {updateSheetProperties: {properties: {sheetId: id, title: TAB, gridProperties: {frozenRowCount: 1, frozenColumnCount: 2}}, fields: 'title,gridProperties.frozenRowCount,gridProperties.frozenColumnCount'}},
-      {repeatCell: {range: {sheetId: id, startRowIndex: 0, endRowIndex: 1}, cell: {userEnteredFormat: {textFormat: {bold: true}}}, fields: 'userEnteredFormat.textFormat.bold'}}]});
-    tabs = [{title: TAB}];
-  }
-  sheet = {id: f.id, url: f.webViewLink, tab: (tabs.find(t => t.title === TAB) || tabs[0]).title};
-  await header(); return sheet;
+  if (!f) f = await api(`${DRIVE}?fields=id,webViewLink`, 'POST', {name: FILE, mimeType: MIME, appProperties: {trang: 'radical-prostate'}});
+  sheet = {id: f.id, url: f.webViewLink};
+  try { await header(); } catch (e) { sheet = null; throw e; }
+  return sheet;
 }
+const batch = requests => api(`${SHEETS}${sheet.id}:batchUpdate`, 'POST', {requests});
 async function header() {                                 // cột ghép theo tên, nên đổi thứ tự hay thêm cột riêng vẫn lưu đúng chỗ
+  const tabs = (await api(`${SHEETS}${sheet.id}?fields=sheets.properties(sheetId,title,gridProperties)`)).sheets.map(x => x.properties);
+  const tab = tabs.find(t => t.title === TAB) || tabs[0], sheetId = tab.sheetId || 0; sheet.tab = tab.title;
   const row = ((await api(`${SHEETS}${sheet.id}/values/${cell('1:1')}`)).values || [[]])[0], miss = COLS.map(c => c[0]).filter(c => !row.includes(c));
   if (!miss.length) return row;
   if (row.length && [TIME, CODE, DATA].some(c => miss.includes(c))) throw new Fail(`Hàng tiêu đề của bảng tính đã bị đổi (thiếu cột "${[TIME, CODE, DATA].find(c => miss.includes(c))}"). Sửa lại tên cột rồi thử lại.`);
-  const all = [...row, ...miss];
+  const all = [...row, ...miss], more = all.length - (tab.gridProperties?.columnCount || 26), todo = [];
+  if (more > 0) todo.push({appendDimension: {sheetId, dimension: 'COLUMNS', length: more}});         // bảng tính mới chỉ có 26 cột
+  if (!row.length) {
+    todo.push({updateSheetProperties: {properties: {sheetId, title: TAB, gridProperties: {frozenRowCount: 1, frozenColumnCount: 2}}, fields: 'title,gridProperties.frozenRowCount,gridProperties.frozenColumnCount'}},
+      {repeatCell: {range: {sheetId, startRowIndex: 0, endRowIndex: 1}, cell: {userEnteredFormat: {textFormat: {bold: true}}}, fields: 'userEnteredFormat.textFormat.bold'}});
+  }
+  if (todo.length) await batch(todo);
+  if (!row.length) {
+    sheet.tab = TAB;
+    try { await batch([{updateSpreadsheetProperties: {properties: {locale: 'vi_VN', timeZone: 'Asia/Ho_Chi_Minh'}, fields: 'locale,timeZone'}}]); } catch (e) { if (e.auth) throw e; /* chỉ là cách hiển thị số, không bắt buộc */ }
+  }
   await api(`${SHEETS}${sheet.id}/values/${cell('A1')}?valueInputOption=RAW`, 'PUT', {values: [all]});
   return all;
 }
@@ -120,7 +128,7 @@ function ask(title, lines, yes, no) {                     // trả về true khi
   });
 }
 const box = el('div', {className: 'luu', id: 'luu'}), msg = el('p', {className: 'tin'}); msg.setAttribute('role', 'status');
-const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('loi', !!bad); };
+const say = (t, bad, link) => { msg.textContent = t; msg.classList.toggle('loi', !!bad); if (link) msg.append(el('br'), el('a', {textContent: link[0], href: link[1], target: '_blank', rel: 'noopener'})); };
 const PRIV = $('rieng-tu').textContent;
 function panel(on) {
   $('rieng-tu').textContent = on ? 'Trang tính ngay trên máy; số liệu chỉ gửi vào Google Drive của bác sĩ khi bấm “Lưu hồ sơ”.' : PRIV;
@@ -141,7 +149,7 @@ async function run(job) {
   if (!token || Date.now() > until) return login(job === save ? 'save' : 'list');
   busy = true; for (const b of box.querySelectorAll('button')) b.disabled = true;
   try { await job(); }
-  catch (e) { if (e.auth) { busy = false; return login(job === save ? 'save' : 'list'); } say(e instanceof Fail ? e.message : 'Có lỗi, dữ liệu chưa được lưu.', true); if (!(e instanceof Fail)) console.error(e); }
+  catch (e) { if (e.auth) { busy = false; return login(job === save ? 'save' : 'list'); } say(e instanceof Fail ? e.message : 'Có lỗi, dữ liệu chưa được lưu.', true, e.link); if (!(e instanceof Fail)) console.error(e); }
   finally { busy = false; for (const b of box.querySelectorAll('button')) b.disabled = false; if (sheet) { $('luu-link').href = sheet.url; $('luu-link').hidden = false; } }
 }
 async function connect() { say('Đang mở bảng tính…'); await open(); say(`Đang lưu vào Drive của ${who}.`); }
@@ -156,7 +164,7 @@ async function save() {
 }
 async function list() {
   say('Đang đọc bảng tính…'); await open();
-  const rows = (await api(`${SHEETS}${sheet.id}/values/${cell('A:ZZ')}`)).values || [[]], h = rows[0], at = n => h.indexOf(n);
+  const rows = (await api(`${SHEETS}${sheet.id}/values/${cell()}`)).values || [[]], h = rows[0], at = n => h.indexOf(n);
   if ([TIME, CODE, DATA].some(n => at(n) < 0)) throw new Fail('Hàng tiêu đề của bảng tính đã bị đổi nên không đọc được hồ sơ.');
   const last = new Map();
   for (const x of rows.slice(1)) if (x[at(CODE)] && x[at(DATA)]) { const k = String(x[at(CODE)]), o = last.get(k); if (!o || String(x[at(TIME)]) >= String(o[at(TIME)])) last.set(k, x); }
