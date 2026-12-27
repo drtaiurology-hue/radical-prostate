@@ -16,11 +16,11 @@
 <script src="pwa.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Literata:opsz,wght@7..72,600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:#fff;--ink:#0f1c28;--soft:#52616e;--line:#c9d2da;--field:#fff;--key:#0b4f8a;--keyink:#fff;--warn:#b3123f;
+:root{color-scheme:light dark;--bg:#fff;--ink:#0f1c28;--soft:#52616e;--line:#c9d2da;--field:#fff;--key:#0b4f8a;--keyink:#fff;--warn:#b3123f;--post:#f58f24;--postline:#b45309;--fu:#8fcdf8;--fuline:#2a7ab8;
 --deep:#0b2f4f;--dink:#fff;--dsoft:#b9cde0;--dline:#2f5678;--live:#3f95e6;--other:#b9921c;--pca:#e0446f}
 :root[data-theme=light]{color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1319;--ink:#e9eff4;--soft:#a3b1bd;--line:#33424f;--field:#141e27;--key:#7dbcf5;--keyink:#08223a;--warn:#ff8fab}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0c1319;--ink:#e9eff4;--soft:#a3b1bd;--line:#33424f;--field:#141e27;--key:#7dbcf5;--keyink:#08223a;--warn:#ff8fab}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1319;--ink:#e9eff4;--soft:#a3b1bd;--line:#33424f;--field:#141e27;--key:#7dbcf5;--keyink:#08223a;--warn:#ff8fab;--post:#f79a3a;--postline:#f79a3a;--fu:#c3e4fc;--fuline:#c3e4fc}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1319;--ink:#e9eff4;--soft:#a3b1bd;--line:#33424f;--field:#141e27;--key:#7dbcf5;--keyink:#08223a;--warn:#ff8fab;--post:#f79a3a;--postline:#f79a3a;--fu:#c3e4fc;--fuline:#c3e4fc}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,"Segoe UI",sans-serif;overflow-x:clip}
@@ -52,9 +52,12 @@ input[aria-invalid=true]{border:2px solid var(--warn)}
 .seg label+label{border-left:1px solid var(--line)}
 .seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 .seg small{display:block;font-size:13px;font-weight:400}
-.seg label:has(:checked){background:var(--key);color:var(--keyink)}
+/* Màu ô đã chọn: trước mổ xanh đậm, sau mổ cam, theo dõi PSA xanh nhạt. Viền đậm hơn để ô nhạt vẫn rõ trên nền trắng. */
+#f-post,.tabs label:has(#tab-post){--pick:var(--post);--pickink:#0f1c28;--pickline:var(--postline)}
+#f-fu,.tabs label:has(#tab-fu){--pick:var(--fu);--pickink:#08223a;--pickline:var(--fuline)}
+.seg label:has(:checked){background:var(--pick,var(--key));color:var(--pickink,var(--keyink));box-shadow:inset 0 0 0 2px var(--pickline,transparent)}
 .seg label:has(:focus-visible),input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--key);outline-offset:2px}
-.seg label:has(:focus-visible){outline-offset:-5px;outline-color:var(--ink)}
+.seg label:has(:focus-visible){outline-offset:-5px;outline-color:var(--ink)}.seg label:has(:checked:focus-visible){outline-color:var(--pickink,var(--keyink))}
 .tabs label{min-height:56px;font-weight:600}
 .carry{border-block:1px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}
 .carry p{flex:1 1 220px}
