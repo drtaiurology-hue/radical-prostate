@@ -12,7 +12,7 @@ const DRIVE = 'https://www.googleapis.com/drive/v3/files', SHEETS = 'https://she
 const page = window.RP_PAGE, form = document.getElementById('form'), $ = id => document.getElementById(id);
 if (!CLIENT_ID || !page || !/^https?:$/.test(location.protocol)) return;
 const HOME = new URL('./', location.href).href.split(/[?#]/)[0];
-let token = null, until = 0, sheet = null, dirty = false, busy = false;
+let token = null, until = 0, sheet = null, who = '', was = '', dirty = false, busy = false;
 
 /* ---------- Đọc và ghi lại các ô trên trang ---------- */
 const inputs = () => [...form.querySelectorAll('input')].filter(e => e.id !== 'ma');
@@ -63,6 +63,10 @@ async function api(url, method = 'GET', body) {
 }
 const cell = a => encodeURIComponent(`'${sheet.tab.replace(/'/g, "''")}'!${a}`);
 async function open() {                                   // tìm bảng tính trang đã tạo; chưa có thì tạo mới
+  if (!who) {
+    who = (await api('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)')).user.emailAddress;
+    if (was && was !== who) { const old = was; was = ''; throw new Fail(`Tài khoản vừa đăng nhập (${who}) khác tài khoản trước (${old}). Hồ sơ chưa được lưu; bấm lại nếu đúng là tài khoản muốn dùng.`); }
+  }
   if (sheet) return sheet;
   const q = `appProperties has { key='trang' and value='radical-prostate' } and mimeType='${MIME}' and trashed=false`;
   let f = (await api(`${DRIVE}?${new URLSearchParams({q, fields: 'files(id,webViewLink)', orderBy: 'createdTime', pageSize: 1})}`)).files[0];
@@ -90,9 +94,9 @@ async function header() {                                 // cột ghép theo t�
 }
 function login(next) {                                    // chuyển sang Google; số liệu đang nhập giữ tạm trong thẻ này và xóa ngay khi quay lại
   const nonce = crypto.randomUUID();
-  sessionStorage.setItem(KEY, JSON.stringify({next, ma: $('ma')?.value || '', s: next ? state() : null}));
+  sessionStorage.setItem(KEY, JSON.stringify({next, who, ma: $('ma')?.value || '', s: next ? state() : null}));
   localStorage.setItem(KEY, nonce);
-  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({client_id: CLIENT_ID, redirect_uri: HOME, response_type: 'token', scope: SCOPE, state: nonce}));
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({client_id: CLIENT_ID, redirect_uri: HOME, response_type: 'token', scope: SCOPE, state: nonce, ...(who ? {login_hint: who} : {prompt: 'select_account'})}));
 }
 
 /* ---------- Giao diện ---------- */
@@ -108,11 +112,11 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const btn = (id, label, fn, cls = '') => el('button', {type: 'button', id, textContent: label, className: cls, onclick: fn});
 function ask(title, lines, yes, no) {                     // trả về true khi chọn nút chính; Esc là "Không"
   return new Promise(done => {
-    const h = el('h2', {id: 'hoi-t', textContent: title}), d = el('dialog', {className: 'hoi'}, h, ...lines.map(t => el('p', {textContent: t})),
+    const h = el('h2', {id: 'hoi-t', textContent: title}), d = el('dialog', {className: 'hoi'}, h, ...lines.map(t => el('p', {}, t)),
       el('div', {className: 'nut'}, btn('hoi-co', yes, () => d.close('co'), 'chinh'), btn('hoi-khong', no, () => d.close('khong'))));
     d.setAttribute('aria-labelledby', 'hoi-t');
     d.addEventListener('close', () => { d.remove(); done(d.returnValue === 'co'); });
-    document.body.append(d); d.showModal();
+    document.body.append(d); d.showModal(); d.querySelector('#hoi-co').focus();
   });
 }
 const box = el('div', {className: 'luu', id: 'luu'}), msg = el('p', {className: 'tin'}); msg.setAttribute('role', 'status');
@@ -140,7 +144,7 @@ async function run(job) {
   catch (e) { if (e.auth) { busy = false; return login(job === save ? 'save' : 'list'); } say(e instanceof Fail ? e.message : 'Có lỗi, dữ liệu chưa được lưu.', true); if (!(e instanceof Fail)) console.error(e); }
   finally { busy = false; for (const b of box.querySelectorAll('button')) b.disabled = false; if (sheet) { $('luu-link').href = sheet.url; $('luu-link').hidden = false; } }
 }
-async function connect() { say('Đang mở bảng tính…'); await open(); say('Đã nối với Google Drive. Bảng tính: ' + FILE + '.'); }
+async function connect() { say('Đang mở bảng tính…'); await open(); say(`Đang lưu vào Drive của ${who}.`); }
 async function save() {
   const ma = $('ma').value.trim();
   if (!ma) { say('Cần nhập mã người bệnh trước khi lưu.', true); $('ma').focus(); return; }
@@ -148,7 +152,7 @@ async function save() {
   say('Đang lưu…'); await open();
   const head = await header(), r = page.results(), by = Object.fromEntries(COLS.map(([k, f]) => [k, f(r) ?? '']));
   await api(`${SHEETS}${sheet.id}/values/${cell('A1')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, 'POST', {values: [head.map(h => Object.hasOwn(by, h) ? by[h] : '')]});
-  dirty = false; say(`Đã lưu hồ sơ ${ma} lúc ${now().slice(11)}.`);
+  dirty = false; say(`Đã lưu hồ sơ ${ma} lúc ${now().slice(11)} vào Drive của ${who}.`);
 }
 async function list() {
   say('Đang đọc bảng tính…'); await open();
@@ -192,7 +196,7 @@ addEventListener('pageshow', e => { if (e.persisted) { sessionStorage.removeItem
     history.replaceState(null, '', HOME);
     const good = nonce && back.get('state') === nonce && back.get('access_token') && (back.get('scope') || '').split(' ').includes(SCOPE);
     panel(!!good || !!kept?.next);
-    if (good) { token = back.get('access_token'); until = Date.now() + (+back.get('expires_in') - 60) * 1000; }
+    if (good) { token = back.get('access_token'); until = Date.now() + (+back.get('expires_in') - 60) * 1000; was = kept?.who || ''; }
     if (kept?.s) { load(kept.s); $('ma').value = kept.ma; dirty = true; } else if (good) page.clear();
     if (!good) return say(back.get('error') === 'access_denied' ? 'Chưa được cấp quyền Google Drive nên dữ liệu chưa được lưu.' : 'Không xác nhận được đăng nhập Google. Thử lại lần nữa.', true);
     return run(kept?.next === 'save' ? save : kept?.next === 'list' ? list : connect);
@@ -202,6 +206,6 @@ addEventListener('pageshow', e => { if (e.persisted) { sessionStorage.removeItem
     return say('Chưa đăng nhập Google nên hồ sơ chưa được lưu. Số liệu vẫn còn trên trang.', true);
   }
   panel(false);
-  if (await ask('Bác sĩ có muốn lưu dữ liệu bệnh nhân lại để theo dõi về sau không?', ['Nếu chọn “Có”, trang xin quyền Google Drive để tạo một bảng tính trong Drive của bác sĩ. Trang chỉ mở được bảng tính do chính nó tạo.', 'Dữ liệu sức khỏe cần có sự đồng ý của người bệnh trước khi lưu.', ...(navigator.standalone ? ['Nếu Google báo lỗi đăng nhập khi mở từ biểu tượng trên màn hình chính, hãy mở trang bằng Safari rồi chọn lại.'] : [])], 'Có', 'Không')) start();
+  if (await ask('Bác sĩ có muốn lưu dữ liệu bệnh nhân lại để theo dõi về sau không?', ['Nếu chọn “Có”, trang xin quyền Google Drive để tạo một bảng tính trong Drive của bác sĩ. Trang chỉ mở được bảng tính do chính nó tạo.', el('span', {}, 'Dữ liệu sức khỏe cần có sự đồng ý của người bệnh trước khi lưu. ', el('a', {href: 'https://drtaiurology-hue.github.io/radical-prostate/rieng-tu.html', target: '_blank', rel: 'noopener', textContent: 'Quyền riêng tư'})), ...(navigator.standalone ? ['Nếu Google báo lỗi đăng nhập khi mở từ biểu tượng trên màn hình chính, hãy mở trang bằng Safari rồi chọn lại.'] : [])], 'Có', 'Không')) start();
 })();
 })();

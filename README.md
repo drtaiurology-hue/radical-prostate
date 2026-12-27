@@ -30,11 +30,14 @@ Mỗi lần mở, trang hỏi bác sĩ có muốn lưu dữ liệu để theo d�
 
 Để bật tính năng này cần một Client ID của Google, điền vào `CLIENT_ID` trong `luu.js`; để trống thì trang không hỏi. Client ID không phải mật khẩu. Không đưa Client secret vào kho này.
 
-1. Mở https://console.cloud.google.com/auth/overview/personal, chọn loại ứng dụng Web application.
-2. Mục Authorized redirect URIs điền `https://drtaiurology-hue.github.io/radical-prostate/`; mục Authorized JavaScript origins, nếu có, điền `https://drtaiurology-hue.github.io`.
-3. Bật Google Drive API và Google Sheets API cho dự án vừa tạo.
+1. Tạo dự án mới tại https://console.cloud.google.com/projectcreate, rồi bật Google Drive API và Google Sheets API trong API Library.
+2. Mở https://console.cloud.google.com/auth/overview, bấm Get started, chọn Audience là External để mọi tài khoản Google đăng nhập được.
+3. Mục Branding: trang chủ `https://drtaiurology-hue.github.io/radical-prostate/`, chính sách quyền riêng tư `https://drtaiurology-hue.github.io/radical-prostate/rieng-tu.html`, Authorized domains `drtaiurology-hue.github.io`.
+4. Mục Data Access: thêm quyền `https://www.googleapis.com/auth/drive.file`.
+5. Mục Clients: tạo client loại Web application, Authorized JavaScript origins `https://drtaiurology-hue.github.io`, Authorized redirect URIs `https://drtaiurology-hue.github.io/radical-prostate/`.
+6. Mục Audience: bấm Publish app để chuyển sang In production. Ở trạng thái Testing, chỉ tài khoản có trong danh sách thử đăng nhập được và quyền hết hạn sau 7 ngày.
 
-Cách trên (Personal mode) chỉ cho tài khoản Google đã tạo dự án đăng nhập. Muốn đồng nghiệp cùng dùng thì tạo dự án loại External và chuyển trạng thái sang In production.
+Mỗi bác sĩ đăng nhập bằng tài khoản của mình và có bảng tính riêng trong Drive của mình; các bảng tính không gộp với nhau.
 
 ## Các tệp
 
@@ -45,6 +48,7 @@ Cách trên (Personal mode) chỉ cho tài khoản Google đã tạo dự án đ
 | `pwa.js`, `sw.js`, `manifest.webmanifest`, `icon-*.png` | Cài lên màn hình chính, chạy khi không có mạng, báo bản mới |
 | `sw-hash.mjs` | Ghi lại mã kiểm tra tệp vào `sw.js`; chạy `node sw-hash.mjs` sau mỗi lần sửa |
 | `luu.js` | Hỏi lưu dữ liệu, đăng nhập Google, ghi và mở hồ sơ trong bảng tính |
+| `rieng-tu.html` | Quyền riêng tư và điều khoản sử dụng, có tóm tắt tiếng Anh |
 | `test.mjs` | 209 phép kiểm, chạy bằng `node test.mjs` |
 | `mskcc-fixtures.json` | 13 ca giả định và kết quả từ máy tính chính thức của MSKCC, lấy ngày 27/12/2026 |
 
