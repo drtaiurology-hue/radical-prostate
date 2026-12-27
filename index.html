@@ -69,7 +69,9 @@ button.txt{border:0;padding:0 4px;color:var(--key);text-decoration:underline;tex
 .res>div[id^=r-],.res>div[id^=r-]>.body{display:grid;gap:34px}
 .res .hint,.res .sub{color:var(--dsoft)}.sub{font-size:15px;margin-top:4px}
 .verdict{display:inline-block;margin:12px 0 10px;padding:8px 14px;border-radius:6px;background:#fff;color:#0b2f4f;font-weight:700;font-size:18px;line-height:1.35}
-.verdict.low{background:#c22c58;color:#fff}
+.verdict.low{background:#c22c58;color:#fff}.verdict.warn{background:#f4c550;color:#0f1c28}.verdict.stop{background:#d11a2a;color:#fff}
+.res div:has(>.verdict.stop){border:3px solid #ff5c5c;border-radius:10px;padding:16px;background:#4a1626}
+.mini.stop{background:#b3141f;border-top-color:#ff9a9a}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
 .two .num{font-size:clamp(46px,7vw,68px);display:block}
 .two>div:last-child{text-align:right}
@@ -618,12 +620,13 @@ function watch(id, svg, draw) {
 }
 
 /* Tab 1 */
+/* Số thứ hai: 0 mổ được, 1 cân nhắc thêm (khung vàng), 2 không nên cắt (khung đỏ) */
 const CAND = {
-  m1: ['Không phù hợp để cắt tận gốc', 1, 'Bệnh đã di căn xa. EAU khuyến cáo không mổ kèm điều trị nội tiết cho bệnh M1 ngoài thử nghiệm lâm sàng (mức mạnh) [5].'],
-  n1: ['Mổ không phải lựa chọn chuẩn', 1, 'Với cN1 M0, EAU khuyến cáo xạ trị tuyến tiền liệt và hạch chậu, kèm nội tiết (ADT) dài hạn và abiraterone 2 năm (mức mạnh) [5].'],
-  t4: ['Thường không phù hợp để mổ', 1, 'EAU chỉ đặt vấn đề mổ khi u không dính thành chậu và không xâm lấn cơ thắt niệu đạo. Hướng chuẩn là xạ trị kèm ADT ít nhất 2 năm (mức mạnh) [5].'],
-  unfit: ['Không phù hợp để mổ', 1, 'Người bệnh không đủ sức khỏe cho phẫu thuật. Cân nhắc xạ trị nếu kỳ vọng sống trên 10 năm, hoặc theo dõi chờ đợi (watchful waiting) nếu dưới 10 năm [5].'],
-  short: ['Không nên cắt tận gốc', 1, 'Kỳ vọng sống ước tính dưới 10 năm. Với bệnh khu trú chưa có triệu chứng, EAU khuyến cáo theo dõi chờ đợi (watchful waiting) (mức mạnh) [5].'],
+  m1: ['Không phù hợp để cắt tận gốc', 2, 'Bệnh đã di căn xa. EAU khuyến cáo không mổ kèm điều trị nội tiết cho bệnh M1 ngoài thử nghiệm lâm sàng (mức mạnh) [5].'],
+  n1: ['Mổ không phải lựa chọn chuẩn', 2, 'Với cN1 M0, EAU khuyến cáo xạ trị tuyến tiền liệt và hạch chậu, kèm nội tiết (ADT) dài hạn và abiraterone 2 năm (mức mạnh) [5].'],
+  t4: ['Thường không phù hợp để mổ', 2, 'EAU chỉ đặt vấn đề mổ khi u không dính thành chậu và không xâm lấn cơ thắt niệu đạo. Hướng chuẩn là xạ trị kèm ADT ít nhất 2 năm (mức mạnh) [5].'],
+  unfit: ['Không phù hợp để mổ', 2, 'Người bệnh không đủ sức khỏe cho phẫu thuật. Cân nhắc xạ trị nếu kỳ vọng sống trên 10 năm, hoặc theo dõi chờ đợi (watchful waiting) nếu dưới 10 năm [5].'],
+  short: ['Không nên cắt tận gốc', 2, 'Kỳ vọng sống ước tính dưới 10 năm. Với bệnh khu trú chưa có triệu chứng, EAU khuyến cáo theo dõi chờ đợi (watchful waiting) (mức mạnh) [5].'],
   mim1: ['Cần hội chẩn trước khi quyết định mổ', 1, 'PSMA PET nghi di căn xa, còn CT và xạ hình xương chưa thấy. EAU ghi nhận chưa biết cách xử trí tối ưu khi di căn chỉ thấy trên hình ảnh nhạy hơn [5]. Nên xác nhận ổ nghi ngờ trước khi bỏ hay giữ kế hoạch mổ, vì tổn thương lành cũng có thể bắt PSMA [5].'],
   min1: ['Chỉ mổ trong kế hoạch đa mô thức', 1, 'PSMA PET thấy hạch chậu, còn CT hoặc MRI chưa thấy. EAU đặt chỉ định mổ theo cN0 trên hình ảnh quy ước và ghi nhận còn thiếu dữ liệu về cách điều trị tốt nhất khi hạch bắt PSMA nhưng kích thước bình thường [5]. Trong 88 người được mổ khi PET có hạch, 72% có hạch dương tính và 36% còn PSA sau mổ [36].'],
   low: ['Nên theo dõi tích cực trước', 1, 'EAU khuyến cáo theo dõi tích cực (active surveillance) cho nhóm nguy cơ thấp có kỳ vọng sống trên 10 năm (mức mạnh). Mổ ở nhóm này dễ thành điều trị quá mức [5].'],
@@ -638,7 +641,7 @@ function pre(o) {
   if (!sure && need.length) return need;
   const c = sure || RP.candidate(o), [v, low, why] = CAND[c], full = !need.length, risk = o.psa != null && o.gg && o.t && o.cn != null ? RP.eau(o) : null, nc = risk != null && o.m1 != null ? RP.nccn(o) : null;
   const M = !sure && c !== 'mim1' && o.model ? RP.preop(o) : null, r10 = M && 100 - Math.round(M.bfs(10) * 100), r5 = M && 100 - Math.round(M.bfs(5) * 100);
-  $('a-v').textContent = v; $('a-v').classList.toggle('low', !!low); $('a-why').textContent = why;
+  $('a-v').textContent = v; $('a-v').className = 'verdict' + ['', ' warn', ' stop'][low]; $('a-why').textContent = why;
   $('a-risk').textContent = o.m1 ? '' : [risk != null && `Nhóm EAU: ${RISK[risk]} [5].`, nc && `Nhóm NCCN: ${NC[nc]} [37].`, o.le && `Kỳ vọng sống theo tuổi và sức khỏe, chưa tính ung thư: ${vn(o.le, 1)} năm [6].`].filter(Boolean).join(' ');
   $('a-num').hidden = !M; $('a-off').hidden = !!M;
   $('a-off').textContent = sure ? 'Không hiện xác suất vì mô hình MSKCC chỉ dùng cho bệnh khu trú hoặc cT3, chưa có hạch và chưa di căn.' : c === 'mim1' ? 'Không hiện xác suất vì mô hình MSKCC lập từ người bệnh được mổ khi chưa có di căn.' : 'PSA trên 100 ng/mL nằm ngoài phạm vi mô hình MSKCC nên không có xác suất.';
@@ -877,6 +880,7 @@ function render() {
   const o = read(), k = o.tab || 'pre', need = {pre, post, fu}[k](o);
   for (const t of ['pre', 'post', 'fu']) { $('f-' + t).hidden = t !== k; $('r-' + t).hidden = t !== k || !!need; }
   $('kq').textContent = {pre: 'Kết quả đánh giá trước mổ', post: 'Kết quả đánh giá sau mổ', fu: 'Kết quả theo dõi PSA'}[k];
+  document.querySelector('.mini').classList.toggle('stop', !need && k === 'pre' && $('a-v').classList.contains('stop'));
   $('miss').hidden = !need; $('copy').hidden = !!need;
   if (need) { $('miss-t').textContent = need.join(', ').replace(/^./, c => c.toUpperCase()) + '.'; $('mini-a').textContent = 'Còn thiếu số liệu'; $('mini-b').textContent = ''; }
   else for (const id of ['a-chart', 'b-chart', 'c-chart']) charts[id]?.();       // vẽ lại sau khi khung hiện ra
