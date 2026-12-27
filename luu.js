@@ -33,13 +33,13 @@ const CODE = 'Mã người bệnh', TIME = 'Thời điểm lưu', DATA = 'Dữ l
 const COLS = [
   [TIME, now], [CODE, () => $('ma').value.trim()],
   ['Tuổi', () => text('age')], ['Sức khỏe chung', () => pick('health')], ['Đủ sức khỏe để mổ', () => pick('fit')],
-  ['PSA trước sinh thiết (ng/mL)', () => text('psa')], ['Grade group sinh thiết', () => pick('gg')], ['Giai đoạn cT', () => pick('t')],
+  ['PSA trước sinh thiết (ng/mL)', () => text('psa')], ['ISUP sinh thiết', () => pick('gg')], ['Giai đoạn cT', () => pick('t')],
   ['Số mẫu sinh thiết', () => text('taken')], ['Số mẫu dương tính', () => text('positive')], ['cN', () => pick('cn')], ['cM', () => pick('m1')],
-  ['MRI', () => pick('mri')], ['Thể tích tuyến (mL)', () => text('vol')], ['MRI bên phải', () => pick('mrr')], ['Grade group bên phải', () => pick('ggr')],
-  ['MRI bên trái', () => pick('mrl')], ['Grade group bên trái', () => pick('ggl')], ['Sinh thiết nhắm đích', () => pick('tb')], ['Grade group nhắm đích', () => pick('ggt')],
-  ['Đường kính u (mm)', () => text('mm')], ['Số mẫu hệ thống', () => text('sys')], ['Mẫu hệ thống grade group từ 2', () => text('syscs')],
+  ['MRI', () => pick('mri')], ['PI-RADS', () => pick('pir')], ['Thể tích tuyến (mL)', () => text('vol')], ['MRI bên phải', () => pick('mrr')], ['ISUP bên phải', () => pick('ggr')],
+  ['MRI bên trái', () => pick('mrl')], ['ISUP bên trái', () => pick('ggl')], ['Sinh thiết nhắm đích', () => pick('tb')], ['ISUP nhắm đích', () => pick('ggt')],
+  ['Đường kính u (mm)', () => text('mm')], ['Số mẫu hệ thống', () => text('sys')], ['Mẫu hệ thống ISUP từ 2', () => text('syscs')],
   ['PSMA PET trước mổ', () => pick('pet')], ['Số hạch bắt PSMA', () => pick('petn')], ['Decipher sinh thiết', () => text('dec')], ['Gen di truyền', () => pick('germ')], ['Ashkenazi hoặc tiền sử gia đình', () => pick('fam')],
-  ['Grade group bệnh phẩm', () => pick('pgg')], ['Xâm lấn ngoài vỏ bao', () => pick('epe')], ['Xâm lấn túi tinh', () => pick('svi')], ['Diện cắt', () => pick('sm')],
+  ['ISUP bệnh phẩm', () => pick('pgg')], ['Xâm lấn ngoài vỏ bao', () => pick('epe')], ['Xâm lấn túi tinh', () => pick('svi')], ['Diện cắt', () => pick('sm')],
   ['Hạch chậu sau mổ', () => pick('node')], ['Số hạch dương tính', () => text('nodes')], ['PSA 4–8 tuần sau mổ', () => pick('psa1')], ['Số tháng chưa tái phát', () => text('free')], ['Decipher bệnh phẩm', () => text('decp')],
   ['Ngày mổ', () => day($('op').value)], ['Đã xạ trị sau mổ', () => pick('rt')], ['Các lần đo PSA', psas], ['PSMA PET khi PSA tăng', () => pick('petf')],
   ['Kết luận trước mổ', r => r.preV], ['Không tái phát 10 năm, tính trước mổ', r => r.preOk], ['Kết luận sau mổ', r => r.postV], ['Không tái phát 10 năm, tính sau mổ', r => r.postOk],
@@ -83,8 +83,8 @@ const batch = requests => api(`${SHEETS}${sheet.id}:batchUpdate`, 'POST', {reque
 async function header() {                                 // cột ghép theo tên, nên đổi thứ tự hay thêm cột riêng vẫn lưu đúng chỗ
   const tabs = (await api(`${SHEETS}${sheet.id}?fields=sheets.properties(sheetId,title,gridProperties)`)).sheets.map(x => x.properties);
   const tab = tabs.find(t => t.title === TAB) || tabs[0], sheetId = tab.sheetId || 0; sheet.tab = tab.title;
-  const row = ((await api(`${SHEETS}${sheet.id}/values/${cell('1:1')}`)).values || [[]])[0], miss = COLS.map(c => c[0]).filter(c => !row.includes(c));
-  if (!miss.length) return row;
+  const had = ((await api(`${SHEETS}${sheet.id}/values/${cell('1:1')}`)).values || [[]])[0], row = had.map(h => String(h).replace(/^Grade group/, 'ISUP').replace('hệ thống grade group', 'hệ thống ISUP')), miss = COLS.map(c => c[0]).filter(c => !row.includes(c));
+  if (!miss.length && row.every((h, i) => h === had[i])) return row;
   if (row.length && [TIME, CODE, DATA].some(c => miss.includes(c))) throw new Fail(`Hàng tiêu đề của bảng tính đã bị đổi (thiếu cột "${[TIME, CODE, DATA].find(c => miss.includes(c))}"). Sửa lại tên cột rồi thử lại.`);
   const all = [...row, ...miss], more = all.length - (tab.gridProperties?.columnCount || 26), todo = [];
   if (more > 0) todo.push({appendDimension: {sheetId, dimension: 'COLUMNS', length: more}});         // bảng tính mới chỉ có 26 cột
