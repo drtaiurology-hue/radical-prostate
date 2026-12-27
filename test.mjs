@@ -61,6 +61,10 @@ eq(RP.decPost(.3)[1], 5.5); eq(RP.decPost(.5)[0], 5.8); eq(RP.decPost(.8)[1], 26
 // PET trong quyết định mổ: hình ảnh quy ước, cT4, sức khỏe và kỳ vọng sống xét trước
 eq(C({pet: 'x'}), 'unfint'); eq(C({pet: '0'}), 'unfint'); eq(C({pet: 'n1'}), 'min1'); eq(C({pet: 'm1'}), 'mim1'); eq(C({pet: 'm1', m1: 1}), 'm1'); eq(C({pet: 'n1', cn: 1}), 'n1'); eq(C({pet: 'n1', le: 8}), 'short'); eq(C({pet: 'n1', t: 't4'}), 't4');
 eq([.49, .5, 1, 2, 5].map(RP.petYield).join(), '38,57,84,86,97');
+// Danh mục tài liệu: số ghi trên nút khớp số mục, và mọi số trích dẫn trong trang đều có mục tương ứng
+const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8'), refs = page.split('<ol class="refs">')[1].split('</ol>')[0].match(/<li>/g).length;
+eq(page.match(/(Xem|Ẩn) \d+ tài liệu/g).join(), `Xem ${refs} tài liệu,Ẩn ${refs} tài liệu`);
+const cited = new Set([...page.matchAll(/\[(\d{1,2}(?:,\d{1,2})*)\]/g)].flatMap(m => m[1].split(',').map(Number)).filter(Boolean)); eq(Math.max(...cited), refs);
 // Bản chạy khi mất mạng: mã các tệp trong sw.js phải khớp tệp thật
 const {line, NAMES} = await import('./sw-hash.mjs'), sw = readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
 eq(sw.match(/^const FILES = .*$/m)[0], line(), 'Đã sửa tệp mà chưa chạy: node sw-hash.mjs');

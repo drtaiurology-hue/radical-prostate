@@ -94,6 +94,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
 .low-band{padding:44px max(16px,5vw,env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px,5vw,env(safe-area-inset-left));display:grid;gap:36px;max-width:1240px;margin:auto}
 .cols{display:grid;gap:28px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
 .cols h3{margin-bottom:8px}.cols p+p{margin-top:12px}
+.src{margin-top:6px}.src summary{color:var(--key)}.src:not([open]) .dong,.src[open] .mo{display:none}.src[open] summary{position:sticky;top:0;z-index:1;background:var(--bg);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line)}
 .refs{margin:14px 0 0;padding-left:28px;display:grid;gap:9px;font-size:15px;line-height:1.5}.refs a{overflow-wrap:anywhere}
 @media(min-width:960px){.app{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
 .form{padding:calc(40px + env(safe-area-inset-top)) 44px 40px max(32px,calc(50vw - 620px),env(safe-area-inset-left))}
@@ -453,6 +454,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
       <p>MSKCC cho dùng mô hình để học tập và nghiên cứu, không cho dùng vào mục đích thương mại. Trang này không phải bản chính thức của MSKCC và không phải thiết bị y tế.</p></div>
   </div>
   <div><h2>Tài liệu tham khảo</h2>
+  <details class="src"><summary><span class="mo">Xem 46 tài liệu</span><span class="dong">Ẩn 46 tài liệu</span></summary>
   <ol class="refs">
     <li>Memorial Sloan Kettering Cancer Center. Pre-radical prostatectomy nomogram: coefficients. Cập nhật 12/12/2024. <a href="https://www.mskcc.org/nomograms/prostate/pre_op/coefficients">mskcc.org/nomograms/prostate/pre_op</a>. Truy cập 27/12/2026.</li>
     <li>Memorial Sloan Kettering Cancer Center. Post-radical prostatectomy nomogram: coefficients. Cập nhật 12/12/2024. <a href="https://www.mskcc.org/nomograms/prostate/post_op/coefficients">mskcc.org/nomograms/prostate/post_op</a>. Truy cập 27/12/2026.</li>
@@ -500,7 +502,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
     <li>Castro E, Goh C, Leongamornlert D, et al. Effect of BRCA Mutations on Metastatic Relapse and Cause-specific Survival After Radical Treatment for Localised Prostate Cancer. Eur Urol. 2015;68(2):186-93. <a href="https://doi.org/10.1016/j.eururo.2014.10.022">doi:10.1016/j.eururo.2014.10.022</a></li>
     <li>Fendler WP, Calais J, Eiber M, et al. Assessment of 68Ga-PSMA-11 PET Accuracy in Localizing Recurrent Prostate Cancer: A Prospective Single-Arm Clinical Trial. JAMA Oncol. 2019;5(6):856-863. <a href="https://doi.org/10.1001/jamaoncol.2019.0096">doi:10.1001/jamaoncol.2019.0096</a></li>
     <li>Belliveau C, Saad F, Duplan D, et al. Prostate-Specific Membrane Antigen PET-Guided Intensification of Salvage Radiotherapy After Radical Prostatectomy: A Phase 2 Randomized Clinical Trial. JAMA Oncol. 2025;11(12):1431-1438. <a href="https://doi.org/10.1001/jamaoncol.2025.3746">doi:10.1001/jamaoncol.2025.3746</a></li>
-  </ol></div>
+  </ol></details></div>
 </section>
 
 <script src="engine.js"></script>

@@ -27,7 +27,7 @@ Khi có bản mới, trang hiện thanh thông báo kèm nút Tải lại. Trang
 | `engine.js` | Hệ số mô hình, công thức và luật phân nhóm |
 | `pwa.js`, `sw.js`, `manifest.webmanifest`, `icon-*.png` | Cài lên màn hình chính, chạy khi không có mạng, báo bản mới |
 | `sw-hash.mjs` | Ghi lại mã kiểm tra tệp vào `sw.js`; chạy `node sw-hash.mjs` sau mỗi lần sửa |
-| `test.mjs` | 207 phép kiểm, chạy bằng `node test.mjs` |
+| `test.mjs` | 209 phép kiểm, chạy bằng `node test.mjs` |
 | `mskcc-fixtures.json` | 13 ca giả định và kết quả từ máy tính chính thức của MSKCC, lấy ngày 27/12/2026 |
 
 Kho không chứa dữ liệu người bệnh thật. Đừng đưa hồ sơ hay kết quả xét nghiệm của người bệnh vào đây.
