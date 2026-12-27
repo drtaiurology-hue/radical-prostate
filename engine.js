@@ -154,7 +154,32 @@ var RP = (() => {
   // Nhóm nguy cơ tái phát sinh hóa EAU: 1 cao, 0 thấp, null chưa đủ dữ liệu. dt: tháng
   const bcrRisk = (dt, pgg) => pgg >= 4 || (dt != null && dt <= 12) ? 1 : dt == null ? null : 0;
   const srt5 = v => v <= 0.2 ? 71 : v <= 0.5 ? 63 : v <= 1 ? 54 : v <= 2 ? 43 : 37; // % không thất bại sinh hóa 5 năm sau xạ cứu vớt (nguồn 13)
-  return {preop, postop, capras, eau, psadt, srt5, lifeExpectancy, candidate, adjuvant, status, dtPoints, bcrRisk,
+
+  /* Không mổ. Mức: 2 khuyến cáo, 1 có thể, 0 không nên (EAU 2026 mục 6.2.1, 6.3, 6.6.9; kỳ vọng sống dưới 10 năm có thêm NCCN)
+     as: theo dõi tích cực; rt: xạ trị; ww: theo dõi chờ đợi; sys: điều trị toàn thân */
+  function nonop({m1, cn, t, le, psa, gg}) {
+    const short = le != null && Math.round(le * 10) < 100, g = m1 ? 'm1' : cn ? 'n1' : ['low', 'favint', 'unfint', 'high', 'la'][eau({psa, gg, t, cn})];
+    const L = {m1: [0, 1, 0, 2], n1: [0, 2, 0, 1], la: [0, 2, 0, 1], high: [0, 2, 0, 1], unfint: [0, 2, 0, 0], favint: [1, 2, 0, 0], low: [2, 0, 0, 0]}[g].slice();
+    if (short && g !== 'm1') {
+      L[0] = 0;
+      if (g === 'la' || g === 'n1') L[2] = 1; else { L[2] = 2; L[1] = g === 'high' || (g !== 'low' && le > 5) ? 1 : 0; }
+    }
+    return {g, short, as: L[0], rt: L[1], ww: L[2], sys: L[3], abi: !m1 && (!!cn || (/^t[34]/.test(t || '')) + (gg >= 4) + (psa >= 40) >= 2)};
+  }
+  /* Thất bại sinh hóa sau xạ trị theo Phoenix: PSA cao hơn mức thấp nhất trước đó từ 2 ng/mL */
+  function phoenix(pts) {
+    let nadir = null, fail = null;
+    for (const p of pts) { if (nadir && fail == null && p.v >= nadir.v + 2 - 1e-9) fail = p.t; if (!nadir || p.v <= nadir.v) nadir = fail == null ? p : nadir; }
+    const n = pts.length;
+    return {nadir, fail, up: n > 1 && pts[n - 1].v > pts[n - 2].v && pts[n - 1].v > nadir.v};
+  }
+  /* PSA tiến triển khi đang dùng ADT: tăng ba lần liên tiếp cách nhau từ 1 tuần, hai lần cao hơn nadir từ 50%, PSA trên 2 ng/mL */
+  function crpc(pts) {
+    const n = pts.length; if (n < 4) return false;
+    const q = pts.slice(-4), low = Math.min(...pts.slice(0, -3).map(p => p.v));
+    return q.every((p, i) => !i || (p.v > q[i - 1].v && p.t - q[i - 1].t >= 7)) && q.slice(1).filter(p => p.v >= 1.5 * low - 1e-9).length >= 2 && q[3].v > 2;
+  }
+  return {preop, postop, capras, eau, psadt, srt5, lifeExpectancy, candidate, adjuvant, status, dtPoints, bcrRisk, nonop, phoenix, crpc,
     nccn, epeSide, briganti19, bayes, afterPet, decCls, clinGen, decPost, petYield};
 })();
 if (typeof module !== 'undefined') module.exports = RP;

@@ -21,6 +21,7 @@ const state = () => { const r = {}, i = {}; for (const e of inputs()) if (e.type
 function load(s) {
   page.clear();
   for (const e of inputs()) if (e.type === 'radio') { if (e.name in s.r) e.checked = e.value === s.r[e.name]; } else if (e.id in s.i) e.value = s.i[e.id];
+  if (!s.r.tx && (s.r.pgg || s.i.op)) $('tx-mo').checked = true;          // hồ sơ lưu trước khi có mục Điều trị đều là người bệnh đã mổ
   page.render(); dirty = false;
 }
 const blank = () => { const s = state(); return !Object.keys(s.i).length && !['gg', 't', 'pgg'].some(k => s.r[k]); };
@@ -39,11 +40,12 @@ const COLS = [
   ['MRI bên trái', () => pick('mrl')], ['ISUP bên trái', () => pick('ggl')], ['Sinh thiết nhắm đích', () => pick('tb')], ['ISUP nhắm đích', () => pick('ggt')],
   ['Đường kính u (mm)', () => text('mm')], ['Số mẫu hệ thống', () => text('sys')], ['Mẫu hệ thống ISUP từ 2', () => text('syscs')],
   ['PSMA PET trước mổ', () => pick('pet')], ['Số hạch bắt PSMA', () => pick('petn')], ['Decipher sinh thiết', () => text('dec')], ['Gen di truyền', () => pick('germ')], ['Ashkenazi hoặc tiền sử gia đình', () => pick('fam')],
+  ['Mổ hay không mổ', () => pick('tx')], ['Hướng không mổ', () => pick('ktx')], ['ADT kèm xạ trị', () => pick('adt')], ['Ngày bắt đầu theo dõi, ADT hoặc kết thúc xạ trị', () => off($('bd')) ? '' : day($('bd').value)],
   ['ISUP bệnh phẩm', () => pick('pgg')], ['Xâm lấn ngoài vỏ bao', () => pick('epe')], ['Xâm lấn túi tinh', () => pick('svi')], ['Diện cắt', () => pick('sm')],
   ['Hạch chậu sau mổ', () => pick('node')], ['Số hạch dương tính', () => text('nodes')], ['PSA 4–8 tuần sau mổ', () => pick('psa1')], ['Số tháng chưa tái phát', () => text('free')], ['Decipher bệnh phẩm', () => text('decp')],
-  ['Ngày mổ', () => day($('op').value)], ['Đã xạ trị sau mổ', () => pick('rt')], ['Các lần đo PSA', psas], ['PSMA PET khi PSA tăng', () => pick('petf')],
+  ['Ngày mổ', () => off($('op')) ? '' : day($('op').value)], ['Đã xạ trị sau mổ', () => pick('rt')], ['Các lần đo PSA', psas], ['PSMA PET khi PSA tăng', () => pick('petf')],
   ['Tiểu không kiểm soát', () => pick('iu')], ['Cương dương', () => pick('ed')], ['Triệu chứng gợi ý tái phát', () => pick('sym')], ['Trầm cảm, lo âu hoặc sợ tái phát', () => pick('mood')],
-  ['Kết luận trước mổ', r => r.preV], ['Không tái phát 10 năm, tính trước mổ', r => r.preOk], ['Kết luận sau mổ', r => r.postV], ['Không tái phát 10 năm, tính sau mổ', r => r.postOk],
+  ['Kết luận trước mổ', r => r.preV], ['Không tái phát 10 năm, tính trước mổ', r => r.preOk], ['Kết luận điều trị', r => r.postV], ['Không tái phát 10 năm, tính sau mổ', r => r.postOk],
   ['Kết luận theo dõi PSA', r => r.fuV], ['PSA-DT', r => r.dt],
   ['Tóm tắt', r => [r.pre, r.post, r.fu].filter(Boolean).map(a => a.join('\n').replace(/ \[\d+(,\d+)*\]/g, '')).join('\n\n')],
   [DATA, () => JSON.stringify(state())]];
@@ -84,7 +86,7 @@ const batch = requests => api(`${SHEETS}${sheet.id}:batchUpdate`, 'POST', {reque
 async function header() {                                 // cột ghép theo tên, nên đổi thứ tự hay thêm cột riêng vẫn lưu đúng chỗ
   const tabs = (await api(`${SHEETS}${sheet.id}?fields=sheets.properties(sheetId,title,gridProperties)`)).sheets.map(x => x.properties);
   const tab = tabs.find(t => t.title === TAB) || tabs[0], sheetId = tab.sheetId || 0; sheet.tab = tab.title;
-  const had = ((await api(`${SHEETS}${sheet.id}/values/${cell('1:1')}`)).values || [[]])[0], row = had.map(h => String(h).replace(/^Grade group/, 'ISUP').replace('hệ thống grade group', 'hệ thống ISUP')), miss = COLS.map(c => c[0]).filter(c => !row.includes(c));
+  const had = ((await api(`${SHEETS}${sheet.id}/values/${cell('1:1')}`)).values || [[]])[0], row = had.map(h => String(h).replace(/^Grade group/, 'ISUP').replace('hệ thống grade group', 'hệ thống ISUP').replace(/^Kết luận sau mổ$/, 'Kết luận điều trị')), miss = COLS.map(c => c[0]).filter(c => !row.includes(c));
   if (!miss.length && row.every((h, i) => h === had[i])) return row;
   if (row.length && [TIME, CODE, DATA].some(c => miss.includes(c))) throw new Fail(`Hàng tiêu đề của bảng tính đã bị đổi (thiếu cột "${[TIME, CODE, DATA].find(c => miss.includes(c))}"). Sửa lại tên cột rồi thử lại.`);
   const all = [...row, ...miss], more = all.length - (tab.gridProperties?.columnCount || 26), todo = [];
@@ -175,7 +177,7 @@ async function list() {
   const h2 = el('h2', {id: 'hoi-t', textContent: 'Hồ sơ đã lưu'}), d = el('dialog', {className: 'hoi', id: 'hoi-ds'}, h2);
   if (dirty) d.append(el('p', {textContent: 'Số liệu đang nhập chưa lưu và sẽ bị thay khi mở hồ sơ khác.'}));
   const draw = () => ul.replaceChildren(...all.filter(x => String(x[at(CODE)]).toLowerCase().includes(find.value.trim().toLowerCase())).map(x => {
-    const v = ['Kết luận theo dõi PSA', 'Kết luận sau mổ', 'Kết luận trước mổ'].map(n => x[at(n)]).find(Boolean) || '', b = btn('', '', () => {
+    const v = ['Kết luận theo dõi PSA', 'Kết luận điều trị', 'Kết luận trước mổ'].map(n => x[at(n)]).find(Boolean) || '', b = btn('', '', () => {
       let s; try { s = JSON.parse(x[at(DATA)]); if (!s.r || !s.i) throw 0; } catch { d.close(); say('Hồ sơ này không đọc được vì cột dữ liệu đã bị sửa.', true); return; }
       d.close(); load(s); $('ma').value = x[at(CODE)]; say(`Đã mở hồ sơ ${x[at(CODE)]}, lưu lúc ${x[at(TIME)]}.`);
     });

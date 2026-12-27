@@ -36,6 +36,18 @@ eq(S([42, 0], [180, .15]), 'check'); eq(S([42, 0], [180, .15], [270, .25]), 'bcr
 const D = (...v) => RP.dtPoints(v.map(([t, x]) => ({t, v: x}))).length;
 eq(D([42, 0], [400, .12], [520, .19], [638, .31]), 3); eq(D([100, .1], [520, .19], [638, .31]), 2); eq(D([500, .12], [510, .15], [638, .31]), 2); eq(D([400, .2], [500, 0], [600, .2]), 1);
 eq(RP.bcrRisk(5, 3), 1); eq(RP.bcrRisk(12, 3), 1); eq(RP.bcrRisk(12.1, 3), 0); eq(RP.bcrRisk(20, 4), 1); eq(RP.bcrRisk(null, 3), null); eq(RP.bcrRisk(Infinity, 2), 0);
+// Không mổ: mức của theo dõi tích cực, xạ trị, theo dõi chờ đợi, toàn thân
+const O = o => { const r = RP.nonop({m1: 0, cn: 0, t: 't1', le: 15, psa: 6, gg: 1, ...o}); return r.g + ' ' + r.as + r.rt + r.ww + r.sys + (r.short ? ' ngắn' : '') + (r.abi ? ' abi' : ''); };
+eq(O({}), 'low 2000'); eq(O({gg: 2}), 'favint 1200'); eq(O({psa: 12}), 'favint 1200'); eq(O({gg: 3}), 'unfint 0200'); eq(O({gg: 4}), 'high 0201'); eq(O({t: 't3a'}), 'la 0201'); eq(O({t: 't4'}), 'la 0201');
+eq(O({le: 9.94}), 'low 0020 ngắn'); eq(O({le: 9.96}), 'low 2000'); eq(O({le: 8, gg: 2}), 'favint 0120 ngắn'); eq(O({le: 5, gg: 3}), 'unfint 0020 ngắn'); eq(O({le: 7, gg: 4}), 'high 0121 ngắn'); eq(O({le: 4, gg: 4}), 'high 0121 ngắn'); eq(O({le: 7, t: 't3b'}), 'la 0211 ngắn');
+eq(O({cn: 1}), 'n1 0201 abi'); eq(O({cn: 1, le: 6}), 'n1 0211 ngắn abi'); eq(O({m1: 1, cn: 1}), 'm1 0102'); eq(O({m1: 1, le: 4}), 'm1 0102 ngắn'); eq(O({m1: 1, le: null, t: null, psa: null, gg: null}), 'm1 0102');
+eq(O({gg: 4, t: 't3a'}), 'la 0201 abi'); eq(O({gg: 4, psa: 40}), 'high 0201 abi'); eq(O({gg: 4, psa: 39.9}), 'high 0201'); eq(O({t: 't4', psa: 60}), 'la 0201 abi');
+// Phoenix: nadir cộng 2 ng/mL
+const X = (...v) => { const r = RP.phoenix(v.map(([t, x]) => ({t, v: x}))); return [r.nadir.v, r.fail, r.up].join(); };
+eq(X([0, 5], [180, 1], [360, .4], [540, .3]), '0.3,,false'); eq(X([0, 5], [180, .4], [360, 2.39]), '0.4,,true'); eq(X([0, 5], [180, .4], [360, 2.4]), '0.4,360,true'); eq(X([0, .5], [180, 2.6], [360, .2]), '0.5,180,false'); eq(X([10, 3]), '3,,false'); eq(X([0, 0], [180, 0], [360, 2]), '0,360,true');
+// Tiến triển PSA khi đang dùng ADT
+const Z = (...v) => RP.crpc(v.map(([t, x]) => ({t, v: x})));
+eq(Z([0, 40], [90, 1], [120, 1.6], [150, 2.2], [180, 3]), true); eq(Z([0, 40], [90, 1], [120, 1.6], [150, 1.8], [180, 1.9]), false); eq(Z([90, 1], [120, 1.6], [150, 2.2]), false); eq(Z([90, 1], [94, 1.6], [98, 2.2], [102, 3]), false); eq(Z([90, 10], [120, 11], [150, 12], [180, 13]), false); eq(Z([90, 1], [120, 3], [150, 2.5], [180, 4]), false); eq(Z([90, 1], [120, 1.2], [150, 1.6], [180, 2.1]), true);
 // Kỳ vọng sống: cùng số với công cụ Kỳ vọng sống 10 năm
 assert(Math.abs(RP.lifeExpectancy(65) - 14.6) < 1.5); n++;
 // Nhóm nguy cơ NCCN 5.2026

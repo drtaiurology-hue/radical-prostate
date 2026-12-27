@@ -4,7 +4,8 @@ Trang web hỗ trợ bác sĩ tiết niệu tư vấn cắt tuyến tiền liệ
 
 - Trước mổ: mức phù hợp để mổ theo EAU 2026, nhóm nguy cơ EAU và NCCN, kỳ vọng sống, xác suất không tái phát sinh hóa sau 5 và 10 năm nếu chỉ mổ, giải phẫu bệnh dự kiến.
 - MRI, PSMA PET và gen (có thể bỏ trống): nguy cơ ngoài vỏ bao từng bên, nguy cơ hạch chậu trước và sau PSMA PET, nhóm lâm sàng–gen theo Decipher, tiêu chuẩn xét nghiệm gen di truyền.
-- Sau mổ: có cần điều trị bổ trợ không, tiên lượng tính lại theo giải phẫu bệnh, kế hoạch theo dõi kèm ngày hẹn, điểm CAPRA-S, nguy cơ di căn theo Decipher trên bệnh phẩm.
+- Điều trị, khi mổ: có cần điều trị bổ trợ không, tiên lượng tính lại theo giải phẫu bệnh, kế hoạch theo dõi kèm ngày hẹn, điểm CAPRA-S, nguy cơ di căn theo Decipher trên bệnh phẩm.
+- Điều trị, khi không mổ: so sánh theo dõi tích cực, xạ trị kèm ADT, theo dõi chờ đợi và điều trị toàn thân theo EAU 2026; kế hoạch theo dõi kèm ngày hẹn cho hướng đã chọn; tái khám đọc PSA theo từng hướng (Phoenix sau xạ trị, PSA-DT khi theo dõi, tiêu chuẩn tiến triển khi dùng ADT).
 - Tái khám: theo dõi PSA (không đo được, tồn dư hay tái phát sinh hóa; thời gian nhân đôi PSA, nhóm nguy cơ EAU, hướng xử trí theo vị trí thấy trên PSMA PET); triệu chứng, tiểu không kiểm soát, cương dương và tâm lý; lịch tái khám.
 
 ## Cách dùng
@@ -49,7 +50,7 @@ Mỗi bác sĩ đăng nhập bằng tài khoản của mình và có bảng tín
 | `sw-hash.mjs` | Ghi lại mã kiểm tra tệp vào `sw.js`; chạy `node sw-hash.mjs` sau mỗi lần sửa |
 | `luu.js` | Hỏi lưu dữ liệu, đăng nhập Google, ghi và mở hồ sơ trong bảng tính |
 | `rieng-tu.html` | Quyền riêng tư và điều khoản sử dụng, có tóm tắt tiếng Anh |
-| `test.mjs` | 209 phép kiểm, chạy bằng `node test.mjs` |
+| `test.mjs` | 245 phép kiểm, chạy bằng `node test.mjs` |
 | `mskcc-fixtures.json` | 13 ca giả định và kết quả từ máy tính chính thức của MSKCC, lấy ngày 27/12/2026 |
 
 Kho không chứa dữ liệu người bệnh thật. Đừng đưa hồ sơ hay kết quả xét nghiệm của người bệnh vào đây.
