@@ -5,7 +5,7 @@
    - Mã đăng nhập chỉ giữ trong bộ nhớ của trang, đóng trang là mất.
    CLIENT_ID không phải mật khẩu; Google chỉ nhận nó từ địa chỉ trang đã khai báo. Để trống thì tính năng này tắt. */
 (() => {
-const CLIENT_ID = '';
+const CLIENT_ID = '370079714977-qsnmil4k7kp18563l7n4oeo2kd0el1gg.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.file', KEY = 'radical-prostate-dang-nhap';
 const FILE = 'Hồ sơ cắt tuyến tiền liệt tận gốc', TAB = 'Hồ sơ', MIME = 'application/vnd.google-apps.spreadsheet';
 const DRIVE = 'https://www.googleapis.com/drive/v3/files', SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets/';
