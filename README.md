@@ -4,8 +4,8 @@ Trang web hỗ trợ bác sĩ tiết niệu tư vấn cắt tuyến tiền liệ
 
 - Trước mổ: mức phù hợp để mổ theo EAU 2026, nhóm nguy cơ EAU và NCCN, kỳ vọng sống, xác suất không tái phát sinh hóa sau 5 và 10 năm nếu chỉ mổ, giải phẫu bệnh dự kiến.
 - MRI, PSMA PET và gen (có thể bỏ trống): nguy cơ ngoài vỏ bao từng bên, nguy cơ hạch chậu trước và sau PSMA PET, nhóm lâm sàng–gen theo Decipher, tiêu chuẩn xét nghiệm gen di truyền.
-- Sau mổ: có cần điều trị bổ trợ không, tiên lượng tính lại theo giải phẫu bệnh, điểm CAPRA-S, nguy cơ di căn theo Decipher trên bệnh phẩm.
-- Theo dõi PSA: PSA không đo được, tồn dư hay tái phát sinh hóa; thời gian nhân đôi PSA, nhóm nguy cơ EAU, hướng xử trí theo vị trí thấy trên PSMA PET, lịch khám.
+- Sau mổ: có cần điều trị bổ trợ không, tiên lượng tính lại theo giải phẫu bệnh, kế hoạch theo dõi kèm ngày hẹn, điểm CAPRA-S, nguy cơ di căn theo Decipher trên bệnh phẩm.
+- Tái khám: theo dõi PSA (không đo được, tồn dư hay tái phát sinh hóa; thời gian nhân đôi PSA, nhóm nguy cơ EAU, hướng xử trí theo vị trí thấy trên PSMA PET); triệu chứng, tiểu không kiểm soát, cương dương và tâm lý; lịch tái khám.
 
 ## Cách dùng
 
@@ -43,7 +43,7 @@ Mỗi bác sĩ đăng nhập bằng tài khoản của mình và có bảng tín
 
 | Tệp | Nội dung |
 |---|---|
-| `index.html` | Giao diện, phần diễn giải và 48 tài liệu tham khảo |
+| `index.html` | Giao diện, phần diễn giải và 50 tài liệu tham khảo |
 | `engine.js` | Hệ số mô hình, công thức và luật phân nhóm |
 | `pwa.js`, `sw.js`, `manifest.webmanifest`, `icon-*.png` | Cài lên màn hình chính, chạy khi không có mạng, báo bản mới |
 | `sw-hash.mjs` | Ghi lại mã kiểm tra tệp vào `sw.js`; chạy `node sw-hash.mjs` sau mỗi lần sửa |

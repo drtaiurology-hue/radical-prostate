@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cắt tuyến tiền liệt tận gốc</title>
-<meta name="claude:search" content="Công cụ cho bác sĩ tiết niệu, dùng cho một người bệnh ung thư tuyến tiền liệt. Trước mổ: có phù hợp cắt tận gốc, nhóm nguy cơ EAU và NCCN, xác suất không tái phát, ngoài vỏ bao từng bên theo MRI, nguy cơ hạch theo Briganti 2019 và PSMA PET, Decipher, xét nghiệm BRCA. Sau mổ: điều trị bổ trợ, CAPRA-S, tiên lượng. Theo dõi PSA: PSA-DT, vị trí tái phát trên PET, lịch khám. Radical prostatectomy nomogram, MSKCC, MRI, PSMA PET, genomic classifier.">
+<meta name="claude:search" content="Công cụ cho bác sĩ tiết niệu, dùng cho một người bệnh ung thư tuyến tiền liệt. Trước mổ: có phù hợp cắt tận gốc, nhóm nguy cơ EAU và NCCN, xác suất không tái phát, ngoài vỏ bao từng bên theo MRI, nguy cơ hạch theo Briganti 2019 và PSMA PET, Decipher, xét nghiệm BRCA. Sau mổ: điều trị bổ trợ, CAPRA-S, tiên lượng. Kế hoạch theo dõi. Tái khám: PSA, PSA-DT, vị trí tái phát trên PET, tiểu không kiểm soát, cương dương, lịch hẹn. Radical prostatectomy nomogram, MSKCC, MRI, PSMA PET, genomic classifier.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1319" media="(prefers-color-scheme: dark)">
@@ -53,7 +53,7 @@ input[aria-invalid=true]{border:2px solid var(--warn)}
 .seg label+label{border-left:1px solid var(--line)}
 .seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 .seg small{display:block;font-size:13px;font-weight:400}
-/* Màu ô đã chọn: trước mổ xanh đậm, sau mổ cam, theo dõi PSA xanh nhạt. Viền đậm hơn để ô nhạt vẫn rõ trên nền trắng. */
+/* Màu ô đã chọn: trước mổ xanh đậm, sau mổ cam, tái khám xanh nhạt. Viền đậm hơn để ô nhạt vẫn rõ trên nền trắng. */
 #f-post,.tabs label:has(#tab-post){--pick:var(--post);--pickink:#0f1c28;--pickline:var(--postline)}
 #f-fu,.tabs label:has(#tab-fu){--pick:var(--fu);--pickink:#08223a;--pickline:var(--fuline)}
 .seg label:has(:checked){background:var(--pick,var(--key));color:var(--pickink,var(--keyink));box-shadow:inset 0 0 0 2px var(--pickline,transparent)}
@@ -89,9 +89,9 @@ button.txt{border:0;padding:0 4px;color:var(--key);text-decoration:underline;tex
 .tip{position:absolute;top:0;left:0;pointer-events:none;background:#fff;color:#0f2538;border-radius:6px;padding:8px 11px;font-size:14px;line-height:1.45;white-space:nowrap;visibility:hidden}
 .tip b{font-weight:600}
 details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500;font-size:15px;text-decoration:underline;text-underline-offset:3px}
-table{width:100%;border-collapse:collapse;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}.kh small{display:block;font-size:14px;font-weight:500;color:var(--dsoft)}
 th,td{padding:9px 0;border-bottom:1px solid var(--dline);line-height:1.35;text-align:left;font-weight:500;vertical-align:top}
-td+td,th+td,thead th+th{text-align:right;padding-left:12px;font-variant-numeric:tabular-nums;font-weight:600}
+td+td,th+td,thead th+th{text-align:right;padding-left:12px;font-variant-numeric:tabular-nums;font-weight:600}.kh :is(td+td,thead th+th){text-align:left;font-weight:500}.kh td:first-child{width:38%;font-weight:600}.kh tbody tr:last-child td{border-bottom:0}
 thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
 .path{display:grid;gap:13px;margin-top:14px}
 .path .r{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:4px 10px;font-size:15px}
@@ -118,13 +118,13 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
 <main class="app">
 <form class="form" id="form" autocomplete="off">
   <header>
-    <h1>Cắt tuyến tiền liệt tận gốc <span>Đánh giá trước mổ, sau mổ và theo dõi PSA</span></h1>
+    <h1>Cắt tuyến tiền liệt tận gốc <span>Đánh giá trước mổ, sau mổ và tái khám</span></h1>
     <p class="lead">Dùng cho bác sĩ khi tư vấn người bệnh ung thư tuyến tiền liệt. <span id="la-vi-du">Số liệu đang hiện là một ca ví dụ. </span><span id="rieng-tu">Trang tính ngay trên máy, không lưu và không gửi dữ liệu đi.</span></p>
   </header>
   <div class="seg tabs" role="radiogroup" aria-label="Giai đoạn">
     <label><input type="radio" name="tab" id="tab-pre" value="pre" checked><span>Trước mổ</span></label>
     <label><input type="radio" name="tab" id="tab-post" value="post"><span>Sau mổ</span></label>
-    <label><input type="radio" name="tab" id="tab-fu" value="fu"><span>Theo dõi PSA</span></label>
+    <label><input type="radio" name="tab" id="tab-fu" value="fu"><span>Tái khám</span></label>
   </div>
 
   <div id="f-pre" style="display:grid;gap:28px">
@@ -304,7 +304,8 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
   <div id="f-post" style="display:grid;gap:28px" hidden>
   <div class="carry"><p id="carry-pre"></p><button type="button" class="txt" data-go="pre">Sửa số liệu trước mổ</button></div>
   <fieldset>
-    <legend>Giải phẫu bệnh sau mổ</legend>
+    <legend>Phẫu thuật và giải phẫu bệnh</legend>
+    <div class="f"><label for="op">Ngày mổ</label><input type="date" id="op" value="2025-03-10" aria-describedby="op-err"><p class="err" id="op-err" role="alert"></p><p class="hint">Dùng để tính ngày hẹn trong kế hoạch theo dõi và ở phần Tái khám.</p></div>
     <div class="f"><div class="lab" id="pgl">ISUP bệnh phẩm (điểm Gleason)</div>
       <div class="seg" role="radiogroup" aria-labelledby="pgl">
         <label><input type="radio" name="pgg" id="pgg-1" value="1"><span>1<small>3+3</small></span></label>
@@ -359,10 +360,9 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
   </div>
 
   <div id="f-fu" style="display:grid;gap:28px" hidden>
-  <div class="carry"><p id="carry-post"></p><button type="button" class="txt" data-go="post">Sửa giải phẫu bệnh</button></div>
+  <div class="carry"><p id="carry-post"></p><button type="button" class="txt" data-go="post">Sửa số liệu sau mổ</button></div>
   <fieldset>
-    <legend>Phẫu thuật và xạ trị</legend>
-    <div class="f"><label for="op">Ngày mổ</label><input type="date" id="op" value="2025-03-10" aria-describedby="op-err"><p class="err" id="op-err" role="alert"></p></div>
+    <legend>Xạ trị sau mổ</legend>
     <div class="f"><div class="lab" id="rtl">Đã xạ trị sau mổ</div>
       <div class="seg" role="radiogroup" aria-labelledby="rtl">
         <label><input type="radio" name="rt" id="rt-0" value="0" checked><span>Chưa</span></label>
@@ -370,7 +370,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
       </div></div>
   </fieldset>
   <fieldset>
-    <legend>Các lần đo PSA</legend>
+    <legend>Theo dõi PSA</legend>
     <div class="rows" id="rows"><div class="rowh" aria-hidden="true"><span>Ngày đo</span><span>PSA (ng/mL)</span></div>
       <div class="row" id="row0"><input type="date" id="d0" value="2025-04-21" aria-label="Ngày đo lần 1" aria-describedby="rows-err"><input type="text" id="v0" inputmode="text" value="&lt;0,1" aria-label="PSA lần 1" aria-describedby="rows-err"></div>
       <div class="row" id="row1"><input type="date" id="d1" value="2025-10-06" aria-label="Ngày đo lần 2" aria-describedby="rows-err"><input type="text" id="v1" inputmode="text" value="&lt;0,1" aria-label="PSA lần 2" aria-describedby="rows-err"></div>
@@ -397,6 +397,34 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
         <label><input type="radio" name="petf" id="petf-b" value="b"><span>Giường tuyến</span></label>
         <label><input type="radio" name="petf" id="petf-n" value="n"><span>Hạch chậu</span></label>
         <label><input type="radio" name="petf" id="petf-m" value="m"><span>Di căn xa</span></label>
+      </div></div>
+  </fieldset>
+  <fieldset>
+    <legend>Triệu chứng và chức năng</legend>
+    <div class="f"><div class="lab" id="iul">Tiểu không kiểm soát</div>
+      <div class="seg" role="radiogroup" aria-labelledby="iul">
+        <label><input type="radio" name="iu" id="iu-x" value="x" data-none><span>Chưa hỏi</span></label>
+        <label><input type="radio" name="iu" id="iu-0" value="0"><span>Không dùng tã</span></label>
+        <label><input type="radio" name="iu" id="iu-1" value="1" checked><span>1 tã mỗi ngày</span></label>
+        <label><input type="radio" name="iu" id="iu-2" value="2"><span>Từ 2 tã</span></label>
+      </div></div>
+    <div class="f"><div class="lab" id="edl">Cương dương</div>
+      <div class="seg" role="radiogroup" aria-labelledby="edl">
+        <label><input type="radio" name="ed" id="ed-x" value="x" data-none><span>Chưa hỏi</span></label>
+        <label><input type="radio" name="ed" id="ed-0" value="0"><span>Đủ để giao hợp</span></label>
+        <label><input type="radio" name="ed" id="ed-1" value="1" checked><span>Không đủ</span></label>
+      </div></div>
+    <div class="f"><div class="lab" id="syml">Triệu chứng gợi ý tái phát</div>
+      <div class="seg" role="radiogroup" aria-labelledby="syml">
+        <label><input type="radio" name="sym" id="sym-x" value="x" data-none><span>Chưa hỏi</span></label>
+        <label><input type="radio" name="sym" id="sym-0" value="0" checked><span>Không</span></label>
+        <label><input type="radio" name="sym" id="sym-1" value="1"><span>Có</span></label>
+      </div><p class="hint">Đau vùng chậu hoặc đau xương, tiểu máu, triệu chứng đường tiểu dưới nặng dần, phù chi dưới tăng dần, rối loạn đại tiện nặng dần, mệt mỏi, teo cơ hoặc sụt cân không rõ nguyên nhân [5].</p></div>
+    <div class="f"><div class="lab" id="moodl">Trầm cảm, lo âu hoặc sợ tái phát</div>
+      <div class="seg" role="radiogroup" aria-labelledby="moodl">
+        <label><input type="radio" name="mood" id="mood-x" value="x" data-none><span>Chưa hỏi</span></label>
+        <label><input type="radio" name="mood" id="mood-0" value="0" checked><span>Không</span></label>
+        <label><input type="radio" name="mood" id="mood-1" value="1"><span>Có</span></label>
       </div></div>
   </fieldset>
   </div>
@@ -435,6 +463,9 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
         <div class="bar" aria-hidden="true"><i id="b-b1"></i><i id="b-b2"></i></div>
         <dl class="facts" id="b-facts"></dl><div id="b-chart"></div></div>
     </div>
+    <div id="b-plan"><h3>Kế hoạch theo dõi</h3><p class="sub" id="b-ps"></p>
+      <table class="kh" style="margin-top:12px"><thead><tr><th scope="col">Mốc</th><th scope="col">Việc cần làm</th></tr></thead><tbody id="b-pt"></tbody></table>
+      <ul class="notes" id="b-pn"></ul></div>
     <div id="b-gen" hidden><h3>Decipher trên bệnh phẩm mổ</h3><p class="sub" id="b-gs"></p><dl class="facts" id="b-gf"></dl><p id="b-gn" style="margin-top:14px"></p></div>
     <div id="b-cap"><h3>Điểm CAPRA-S</h3><p class="sub" id="b-csub"></p>
       <table style="margin-top:12px"><thead><tr><th scope="col">Yếu tố</th><th scope="col">Điểm</th></tr></thead><tbody id="b-ct"></tbody></table>
@@ -443,13 +474,16 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
   </div>
 
   <div id="r-fu" hidden>
-    <div><h3>Diễn biến PSA sau mổ</h3>
+    <div><h3>Theo dõi PSA</h3>
       <div class="verdict" id="c-v" aria-live="polite"></div><p id="c-why"></p>
       <dl class="facts" id="c-facts"></dl></div>
     <div><h3>PSA theo thời gian</h3><p class="sub">Trục đứng theo thang logarit, ng/mL</p><div id="c-chart"></div></div>
-    <div><h3>Nên làm gì tiếp</h3><ul class="notes" id="c-notes"></ul></div>
-    <div><h3>Lịch khám</h3><p class="sub" id="c-ssub"></p><table style="margin-top:12px" id="c-tab"><thead><tr><th scope="col">Mốc</th><th scope="col">Ngày</th></tr></thead><tbody id="c-sch"></tbody></table>
-      <p class="hint" style="margin-top:12px">Mỗi lần khám hỏi triệu chứng, tình trạng tiểu không kiểm soát và cương dương. Không cần thăm trực tràng hay chụp hình ảnh thường quy khi PSA không tăng. Ngừng theo dõi khi kỳ vọng sống còn dưới 10 năm [5].</p></div>
+    <div><h3>Xử trí theo PSA</h3><ul class="notes" id="c-notes"></ul></div>
+  </div>
+  <div id="r-fn" hidden><div><h3>Triệu chứng và chức năng</h3><p class="sub" id="c-fs"></p><ul class="notes" id="c-fn"></ul></div></div>
+  <div id="r-sch" hidden>
+    <div><h3>Lịch tái khám</h3><p class="sub" id="c-ssub"></p><table style="margin-top:12px" id="c-tab"><thead><tr><th scope="col">Mốc</th><th scope="col">Ngày</th></tr></thead><tbody id="c-sch"></tbody></table>
+      <p class="hint" style="margin-top:12px">Không cần thăm trực tràng hay chụp hình ảnh thường quy khi PSA không tăng. Ngừng theo dõi khi kỳ vọng sống còn dưới 10 năm [5].</p></div>
   </div>
 
   <div class="act"><button type="button" id="copy">Sao chép tóm tắt</button><button type="button" id="reset">Về ca ví dụ</button><span id="copied" role="status"></span></div>
@@ -482,13 +516,13 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
       <p>MSKCC cho dùng mô hình để học tập và nghiên cứu, không cho dùng vào mục đích thương mại. Trang này không phải bản chính thức của MSKCC và không phải thiết bị y tế.</p></div>
   </div></details></div>
   <div><h2 class="muc">Tài liệu tham khảo</h2>
-  <details class="src"><summary><span class="mo">Xem 48 tài liệu</span><span class="dong">Ẩn 48 tài liệu</span></summary>
+  <details class="src"><summary><span class="mo">Xem 50 tài liệu</span><span class="dong">Ẩn 50 tài liệu</span></summary>
   <ol class="refs">
     <li>Memorial Sloan Kettering Cancer Center. Pre-radical prostatectomy nomogram: coefficients. Cập nhật 12/12/2024. <a href="https://www.mskcc.org/nomograms/prostate/pre_op/coefficients">mskcc.org/nomograms/prostate/pre_op</a>. Truy cập 27/12/2026.</li>
     <li>Memorial Sloan Kettering Cancer Center. Post-radical prostatectomy nomogram: coefficients. Cập nhật 12/12/2024. <a href="https://www.mskcc.org/nomograms/prostate/post_op/coefficients">mskcc.org/nomograms/prostate/post_op</a>. Truy cập 27/12/2026.</li>
     <li>Cooperberg MR, Hilton JF, Carroll PR. The CAPRA-S score: a straightforward tool for improved prediction of outcomes after radical prostatectomy. Cancer. 2011;117(22):5039-5046. <a href="https://doi.org/10.1002/cncr.26169">doi:10.1002/cncr.26169</a></li>
     <li>Punnen S, Freedland SJ, Presti JC, et al. Multi-institutional validation of the CAPRA-S score to predict disease recurrence and mortality after radical prostatectomy. Eur Urol. 2014;65(6):1171-1177. <a href="https://doi.org/10.1016/j.eururo.2013.03.058">doi:10.1016/j.eururo.2013.03.058</a></li>
-    <li>EAU-EANM-ESTRO-ESUR-ISUP-SIOG Guidelines on Prostate Cancer, bản 2026. ISBN 978-94-92671-32-5. Bảng 4.3 và 6.4.1; mục 6.2.2, 6.3.1 đến 6.3.6, 6.4, 6.6 và 7.3. <a href="https://uroweb.org/guidelines/prostate-cancer">uroweb.org/guidelines/prostate-cancer</a>. Truy cập 27/12/2026.</li>
+    <li>EAU-EANM-ESTRO-ESUR-ISUP-SIOG Guidelines on Prostate Cancer, bản 2026. ISBN 978-94-92671-32-5. Bảng 4.3 và 6.4.1; mục 6.2.2, 6.3.1 đến 6.3.6, 6.4, 6.6, 7.3, 7.4, 8.2 và 8.3. <a href="https://uroweb.org/guidelines/prostate-cancer">uroweb.org/guidelines/prostate-cancer</a>. Truy cập 27/12/2026.</li>
     <li>United Nations, DESA, Population Division. World Population Prospects 2024 (CC BY 3.0 IGO), qua gói wpp2024. <a href="https://github.com/PPgp/wpp2024">github.com/PPgp/wpp2024</a></li>
     <li>Chesnut GT, Tin AL, Fleshner KA, et al. Estimating patient health in prostate cancer treatment counseling. Prostate Cancer Prostatic Dis. 2023;26(2):271-275. <a href="https://doi.org/10.1038/s41391-021-00467-5">doi:10.1038/s41391-021-00467-5</a></li>
     <li>Taplin ME, Gleave M, Shore ND, et al. Perioperative Apalutamide in High-Risk Localized Prostate Cancer. N Engl J Med. 2026;395(6):546-560. <a href="https://doi.org/10.1056/NEJMoa2603878">doi:10.1056/NEJMoa2603878</a></li>
@@ -532,6 +566,8 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
     <li>Belliveau C, Saad F, Duplan D, et al. Prostate-Specific Membrane Antigen PET-Guided Intensification of Salvage Radiotherapy After Radical Prostatectomy: A Phase 2 Randomized Clinical Trial. JAMA Oncol. 2025;11(12):1431-1438. <a href="https://doi.org/10.1001/jamaoncol.2025.3746">doi:10.1001/jamaoncol.2025.3746</a></li>
     <li>Rajwa P, Mori K, Huebner NA, et al. The Prognostic Association of Prostate MRI PI-RADS v2 Assessment Category and Risk of Biochemical Recurrence after Definitive Local Therapy for Prostate Cancer: A Systematic Review and Meta-Analysis. J Urol. 2021;206(3):507-516. <a href="https://doi.org/10.1097/JU.0000000000001821">doi:10.1097/JU.0000000000001821</a></li>
     <li>Epstein JI, Egevad L, Amin MB, et al. The 2014 International Society of Urological Pathology (ISUP) Consensus Conference on Gleason Grading of Prostatic Carcinoma: Definition of Grading Patterns and Proposal for a New Grading System. Am J Surg Pathol. 2016;40(2):244-252. <a href="https://doi.org/10.1097/PAS.0000000000000530">doi:10.1097/PAS.0000000000000530</a></li>
+    <li>Sandhu JS, Breyer B, Comiter C, et al. Incontinence after Prostate Treatment: AUA/SUFU Guideline. J Urol. 2019;202(2):369-378. <a href="https://doi.org/10.1097/JU.0000000000000314">doi:10.1097/JU.0000000000000314</a></li>
+    <li>Mandel P, Preisser F, Graefen M, et al. High Chance of Late Recovery of Urinary and Erectile Function Beyond 12 Months After Radical Prostatectomy. Eur Urol. 2017;71(6):848-850. <a href="https://doi.org/10.1016/j.eururo.2016.09.030">doi:10.1016/j.eururo.2016.09.030</a></li>
   </ol></details></div>
   <p><a href="https://drtaiurology-hue.github.io/radical-prostate/rieng-tu.html" target="_blank" rel="noopener">Quyền riêng tư và điều khoản sử dụng</a></p>
 </section>
@@ -595,7 +631,9 @@ function read() {
   const high = [...over.map(([k, v]) => `${k} đang là ${v}`), tOver && `mẫu nhắm đích đang là ${o.ggt}`].filter(Boolean).join(', ');
   $('side-err').textContent = high ? `ISUP cao nhất đã chọn là ${o.gg}, nhưng ${high}. Nếu ${Math.max(o.ggt ?? 0, ...over.map(x => x[1]))} là điểm PI-RADS thì nhập ở phần MRI; nếu là ISUP thì sửa lại ISUP cao nhất.`
     : o.offSide ? `ISUP cao nhất đã chọn là ${o.gg}, còn bên phải đang là ${o.ggr || 'lành'}, bên trái đang là ${o.ggl || 'lành'}. Chọn ${o.gg} cho bên có mẫu ISUP ${o.gg} để tính nguy cơ ngoài vỏ bao từng bên.` : '';
-  for (const k of ['pet', 'germ', 'fam', 'petf']) o[k] = rad(k) ?? 'x';
+  for (const k of ['pet', 'germ', 'fam', 'petf', 'iu', 'ed', 'sym', 'mood']) o[k] = rad(k) ?? 'x';
+  const op = dnum($('op').value), bad = !Number.isNaN(op) && op > today(); o.op = Number.isNaN(op) || bad ? null : op;
+  $('op').setAttribute('aria-invalid', bad); $('op-err').textContent = bad ? 'Ngày mổ nằm sau hôm nay.' : '';
   $('f-petn').hidden = o.pet !== 'n1'; o.petn = o.pet === 'n1' ? rad('petn') : null;
   for (const k of ['dec', 'decp']) o[k] = field(k, x => x >= 0 && x <= 1, 'Nhập điểm từ 0 đến 1.');
   return o;
@@ -741,6 +779,33 @@ const ADJ = {
   n1low: ['Hạch dương tính, có ba hướng', 0, 'Sau nạo hạch rộng, EAU đưa ra ba hướng để bàn với người bệnh: ADT bổ trợ, ADT kèm xạ trị, hoặc theo dõi nếu tối đa 2 hạch dương tính và PSA không đo được (mức yếu) [5].'],
   n1high: ['Nên điều trị phối hợp sau mổ', 1, 'Từ 3 hạch dương tính trở lên, theo dõi đơn thuần không nằm trong khuyến cáo EAU. Hai hướng còn lại là ADT bổ trợ, hoặc ADT kèm xạ trị (mức yếu) [5].'],
   persist: ['PSA còn đo được sau mổ', 1, 'PSA từ 0,1 ng/mL sau mổ 4–8 tuần là PSA tồn dư, không còn là điều trị bổ trợ. Đo lại để chắc chắn, vì PSA lấy trước tuần thứ 5 hay cao giả. Nếu vẫn cao, chụp PSMA PET và bàn xạ cứu vớt kèm nội tiết (mức yếu) [5].']};
+/* Kế hoạch theo dõi sau mổ: EAU 2026 mục 7.3 và 7.4, AUA/SUFU 2019 */
+function plan(o, a) {
+  const {op} = o, mo = op == null ? o.free : (today() - op) / 30.4375, on = m => op == null ? '' : dstr(addM(op, m)), n1 = a.startsWith('n1'), R = [];
+  const dates = ms => ms.filter(m => m > mo).map(on).filter(Boolean).join(', ');
+  if (a === 'persist') R.push(['Đợt này', '', 'Đo lại PSA. Nếu vẫn từ 0,1 ng/mL: chụp PSMA PET khi kết quả làm thay đổi điều trị, hội chẩn xạ cứu vớt kèm nội tiết (mức yếu) [5].']);
+  if (a === 'art') R.push(['Đợt này', '', 'Hội chẩn với bác sĩ xạ trị: xạ bổ trợ, hoặc theo dõi sát rồi xạ cứu vớt sớm [5].']);
+  if (n1) R.push(['Đợt này', '', `Hội chẩn để chọn ADT, ADT kèm xạ trị${a === 'n1low' ? ' hoặc theo dõi' : ''} (mức yếu) [5].`]);
+  if (o.psa1 === 'x') R.push(mo <= 56 / 30.4375 ? ['Tuần 5–8', op == null ? '' : `${dstr(op + 35)} đến ${dstr(op + 56)}`, 'Đo PSA lần đầu. Xem lại vết mổ, tiểu tiện và tâm lý.'] : ['Đợt này', '', 'Đo PSA lần đầu, vì đã qua tuần thứ 8.']);
+  if (a === 'persist' || n1) R.push(['Khi dùng ADT', 'mỗi 3–6 tháng', 'PSA, testosterone, creatinine, men gan, đường huyết và lipid [5]. Đo mật độ xương lúc bắt đầu nếu dùng dài hạn (mức mạnh) [5].']);
+  if (a !== 'persist' && mo < 12) R.push([mo < 6 ? 'Tháng 6 và 12' : 'Tháng 12', '', `Đánh giá tiểu không kiểm soát. Có thể bàn phẫu thuật ${mo < 6 ? 'khi mức độ nặng ở tháng 6, hoặc khi vẫn còn ở tháng 12' : 'nếu vẫn còn'} [49].`]);
+  if (a === 'persist') R.push(['Sau xạ trị', '3 năm đầu', 'PSA và khám mỗi 6 tháng, sau đó mỗi năm [5].']);
+  else {
+    const rest = dates([6, 12, 18, 24, 30, 36]), y = Math.max(4, Math.floor(mo / 12) + 1);
+    if (mo < 36) R.push(['3 năm đầu', rest && `các lần tới: ${rest}`, 'PSA và khám mỗi 6 tháng [5].']);
+    R.push([y > 4 ? `Từ năm thứ ${y}` : 'Từ năm thứ 4', op == null ? '' : `lần ${y > 4 ? 'tới' : 'đầu'}: ${on(y * 12)}`, 'PSA và khám mỗi năm. Khoảng một nửa số tái phát xuất hiện sau năm thứ 3 [5].']);
+    R.push(['PSA đo được trở lại', '', 'Đo lại sau ít nhất 4 tuần. Tăng hai lần liên tiếp thì xạ cứu vớt sớm, trước khi PSA vượt 0,25 ng/mL [5].']);
+  }
+  $('b-ps').textContent = op == null ? 'Nhập ngày mổ để có ngày hẹn cụ thể.' : `Tính từ ngày mổ ${dstr(op)}`;
+  put('b-pt', R.map(([m, d, v]) => `<tr><td>${m}${d ? `<small>${d}</small>` : ''}</td><td>${v}</td></tr>`).join(''));
+  let stop = 0; if (o.le >= 10) while (o.age + stop < 100 && RP.lifeExpectancy(o.age + stop) * o.health >= 10) stop++;
+  put('b-pn', li([
+    'Mỗi lần tái khám: đo PSA và hỏi bệnh sử (mức mạnh), gồm biến chứng điều trị, triệu chứng và tâm lý [5]. Không cần chụp hình ảnh thường quy khi PSA không tăng và không có triệu chứng [5].',
+    'NCCN: PSA mỗi 6–12 tháng trong 5 năm, sau đó mỗi năm; có thể đo dày hơn khi bệnh nguy cơ cao hoặc rất cao [37].',
+    'EAU khuyên ngừng theo dõi khi kỳ vọng sống còn dưới 10 năm [5].' + (stop ? ` Với tuổi và sức khỏe đã nhập, mốc này ước tính vào khoảng ${o.age + stop} tuổi [6,7].` : o.le ? ` Kỳ vọng sống ước tính của người bệnh này là ${vn(o.le, 1)} năm [6,7], nên cân nhắc có cần theo lịch trên hay không.` : '')]));
+  sum.push('Kế hoạch theo dõi:', ...R.map(([m, d, v]) => `- ${m}${d ? ` (${d})` : ''}: ${v}`));
+}
+
 function post(o) {
   $('carry-pre').textContent = `Trước mổ: ${o.age ? o.age + ' tuổi' : 'chưa có tuổi'}, ${o.psa != null ? 'PSA ' + vn(o.psa, o.psa % 1 ? 1 : 0) : 'chưa có PSA'}${o.gg ? ', ISUP ' + o.gg : ''}${o.t ? ', ' + TN[o.t] : ''}.`;
   const need = [['age', 'tuổi (tab Trước mổ)'], ['psa', 'PSA trước mổ (tab Trước mổ)'], ['pgg', 'ISUP bệnh phẩm'], ['epe', 'xâm lấn ngoài vỏ bao'], ['svi', 'xâm lấn túi tinh'], ['sm', 'diện cắt'], ['node', 'hạch chậu'], ['nodes', 'số hạch dương tính'], ['psa1', 'PSA sau mổ'], ['free', 'số tháng chưa tái phát']].filter(([k]) => o[k] == null).map(x => x[1]);
@@ -769,7 +834,7 @@ function post(o) {
   $('b-csub').textContent = `${C.total}/12 điểm, ${G} [3]`;
   put('b-ct', [['PSA trước mổ', 'psa'], ['Điểm Gleason bệnh phẩm', 'gs'], ['Diện cắt dương tính', 'sm'], ['Xâm lấn ngoài vỏ bao', 'epe'], ['Xâm lấn túi tinh', 'svi'], ['Hạch dương tính', 'lni']].map(([k, i]) => `<tr><td>${k}</td><td>${C.p[i]}</td></tr>`).join('') + `<tr class="on"><td>Tổng</td><td>${C.total}</td></tr>`);
   $('b-cnote').textContent = `Người bệnh ${C.total >= 9 ? 'từ 9 điểm' : C.total + ' điểm'} trong nghiên cứu gốc (3.837 người) không tiến triển sau 3 năm ${vn(C.pfp[0], 1)}%, sau 5 năm ${vn(C.pfp[1], 1)}% [3]. Khi kiểm định trên 2.670 người của SEARCH, nhóm ${G} chỉ đạt ${C.search5}% sau 5 năm [4].`;
-  sum.push(`CAPRA-S ${C.total}/12, ${G}`);
+  sum.push(`CAPRA-S ${C.total}/12, ${G}`); plan(o, a);
   put('b-notes', li([
     o.psa1 === 'x' && 'Chưa có PSA sau mổ. Đo ở tuần 5–8; kết quả từ 0,1 ng/mL sẽ đổi hẳn hướng xử trí [5].',
     persist && 'So với người có PSA không đo được, nhóm PSA tồn dư có tỷ lệ sống không di căn 15 năm 53,0% so với 93,2%, sống không tử vong do ung thư 75,5% so với 96,2%. Xạ cứu vớt đi kèm tử vong chung thấp hơn (HR 0,37) [23].',
@@ -837,11 +902,26 @@ function psaChart(pts, op) {
     svg.onpointerleave = e => { if (e.pointerType === 'touch') return; tip.style.visibility = 'hidden'; };
   });
 }
+/* Triệu chứng và chức năng khi tái khám */
+const FN = {iu: ['tiểu không kiểm soát', {0: 'không dùng tã', 1: '1 tã mỗi ngày', 2: 'từ 2 tã mỗi ngày'}], ed: ['cương dương', {0: 'đủ để giao hợp', 1: 'không đủ để giao hợp'}], sym: ['triệu chứng gợi ý tái phát', {0: 'không', 1: 'có'}], mood: ['trầm cảm, lo âu hoặc sợ tái phát', {0: 'không', 1: 'có'}]};
+function func(o) {
+  const mo = o.op == null ? null : (today() - o.op) / 30.4375, iu = o.iu > 0, ed = o.ed === '1', ks = Object.keys(FN), lack = ks.filter(k => o[k] === 'x').map(k => FN[k][0]);
+  $('c-fs').textContent = lack.length ? `Chưa hỏi: ${lack.join('; ')}.` : 'Đã hỏi đủ bốn mục.';
+  put('c-fn', li([
+    'EAU yêu cầu hỏi bệnh sử ở mọi lần tái khám, cùng với đo PSA (mức mạnh) [5].',
+    o.sym === '1' && 'Có triệu chứng gợi ý tái phát: đo PSA để loại trừ tái phát, và chụp hình ảnh nếu kết quả làm thay đổi điều trị [5]. Tái phát có triệu chứng mà PSA không tăng là rất hiếm [5].',
+    iu && (mo == null || mo < 12) && 'Tập cơ sàn chậu giúp kiểm soát nước tiểu sớm hơn. Nếu tiểu không kiểm soát nặng ở tháng thứ 6, hoặc còn ở tháng thứ 12, có thể bàn phẫu thuật, ví dụ cơ thắt niệu đạo nhân tạo [49].',
+    iu && mo >= 12 && `Còn dùng tã sau 12 tháng: có thể bàn phẫu thuật, ví dụ cơ thắt niệu đạo nhân tạo [49]. ${mo < 36 ? 'Theo dõi thêm cũng là một hướng: trong 974 người còn dùng tã ở tháng 12, 38,6% hết ở tháng 24 và 49,7% ở tháng 36 [50].' : ''}`,
+    ed && `Rối loạn cương sau mổ hồi phục chậm, có thể tới 2 năm. Các lựa chọn gồm thuốc uống, thuốc tiêm thể hang, dụng cụ hút chân không và thể hang nhân tạo [37]. EAU chưa khuyến cáo rõ về thuốc ức chế PDE5 để phục hồi chức năng cương vì các thử nghiệm cho kết quả trái ngược [5].${mo >= 12 && mo < 36 ? ' Trong 1.115 người còn rối loạn cương ở tháng 12, 30,8% hồi phục ở tháng 24 và 36,5% ở tháng 36 [50].' : ''}`,
+    o.mood === '1' && 'Người bệnh ung thư tuyến tiền liệt có nguy cơ trầm cảm cao hơn; sợ tái phát gặp ở 16% và lo âu về PSA ở 22% [5]. Can thiệp tâm lý kết hợp giáo dục làm giảm trầm cảm và lo âu [5].',
+    (iu || ed || o.mood === '1') && 'EAU khuyến cáo phục hồi chức năng đa chuyên khoa do điều dưỡng chuyên khoa phụ trách, theo mục tiêu của từng người bệnh (mức mạnh) [5].']));
+  return ks.filter(k => o[k] !== 'x').map(k => `${FN[k][0]}: ${FN[k][1][o[k]]}`);
+}
+
 function fu(o) {
-  $('carry-post').textContent = o.pgg ? `ISUP bệnh phẩm: ${o.pgg}.` : 'Chưa có ISUP bệnh phẩm.';
-  const ops = $('op').value, op = dnum(ops), badOp = !Number.isNaN(op) && op > today(); $('op').setAttribute('aria-invalid', badOp); $('op-err').textContent = badOp ? 'Ngày mổ nằm sau hôm nay.' : '';
-  const {pts, err} = rows(Number.isNaN(op) ? -1e9 : op), need = [];
-  if (Number.isNaN(op) || badOp) need.push('ngày mổ'); if (!o.pgg) need.push('ISUP bệnh phẩm (tab Sau mổ)'); if (o.rt == null) need.push('đã xạ trị hay chưa');
+  const {op} = o; $('carry-post').textContent = `Sau mổ: ${op == null ? 'chưa có ngày mổ' : 'mổ ngày ' + dstr(op)}, ${o.pgg ? 'ISUP bệnh phẩm ' + o.pgg : 'chưa có ISUP bệnh phẩm'}.`;
+  const {pts, err} = rows(op ?? -1e9), need = [], asked = func(o);
+  if (op == null) need.push('ngày mổ (tab Sau mổ)'); if (!o.pgg) need.push('ISUP bệnh phẩm (tab Sau mổ)'); if (o.rt == null) need.push('đã xạ trị hay chưa');
   if (err) need.push('kết quả PSA hợp lệ'); else if (!pts.length) need.push('ít nhất một kết quả PSA');
   if (need.length) return need;
   const rt = o.rt === '1', s0 = RP.status(pts, op), s = rt && s0 === 'early' ? 'persist' : s0, z = pts[pts.length - 1], dp = RP.dtPoints(pts), D = dp.length >= 3 ? RP.psadt(dp) : null, dt = D ? D.months : null, rise = dt != null && dt < Infinity;
@@ -894,14 +974,15 @@ function fu(o) {
   else if (rt && !up) { $('c-ssub').textContent = flat ? 'PSA và khám mỗi 6 tháng trong 3 năm đầu, sau đó mỗi năm [5]' : 'Đo lại PSA để xác nhận'; sch = [['Đo lại PSA', flat ? dstr(addM(z.t, 6)) : `từ ${dstr(z.t + 28)}`]]; }
   else $('c-ssub').textContent = rt ? 'Đo PSA mỗi 3–6 tháng, nhất là khi đang dùng ADT [5].' : risk === 0 ? 'Hội chẩn để chọn giữa theo dõi PSA và xạ cứu vớt sớm.' : 'Hẹn hội chẩn với bác sĩ xạ trị ngay trong đợt này. Sau xạ trị, đo PSA mỗi 6 tháng trong 3 năm đầu [5].';
   $('c-tab').hidden = !sch.length; put('c-sch', sch.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join(''));
-  sum = ['THEO DÕI PSA', `Mổ ngày ${dstr(op)}, ISUP bệnh phẩm ${o.pgg}, ${rt ? 'đã' : 'chưa'} xạ trị sau mổ`, 'PSA: ' + pts.map(p => `${dstr(p.t)}: ${p.s}`).join('; '), `PSA-DT: ${dt == null ? 'chưa tính được' : rise ? vn(dt, 1) + ' tháng' : 'PSA không tăng'}`, ...(pet === 'x' ? [] : [`PSMA PET: ${{0: 'âm tính', b: 'giường tuyến', n: 'hạch chậu', m: 'di căn xa'}[pet]}`]), `${v}. ${why}`, ...sch.slice(0, 1).map(x => `Mốc tiếp theo: ${x[0].toLowerCase()}, ${x[1]}`)];
+  sum = ['TÁI KHÁM', `Mổ ngày ${dstr(op)}, ISUP bệnh phẩm ${o.pgg}, ${rt ? 'đã' : 'chưa'} xạ trị sau mổ`, 'PSA: ' + pts.map(p => `${dstr(p.t)}: ${p.s}`).join('; '), `PSA-DT: ${dt == null ? 'chưa tính được' : rise ? vn(dt, 1) + ' tháng' : 'PSA không tăng'}`, ...(pet === 'x' ? [] : [`PSMA PET: ${{0: 'âm tính', b: 'giường tuyến', n: 'hạch chậu', m: 'di căn xa'}[pet]}`]), `${v}. ${why}`, ...(asked.length ? [`Triệu chứng và chức năng: ${asked.join('; ')}`] : []), ...sch.slice(0, 1).map(x => `Mốc tiếp theo: ${x[0].toLowerCase()}, ${x[1]}`)];
   $('mini-a').textContent = v; $('mini-b').textContent = rise ? 'PSA-DT ' + vn(dt, 1) + ' tháng' : '';
 }
 
 function render() {
   const o = read(), k = o.tab || 'pre', need = {pre, post, fu}[k](o);
   for (const t of ['pre', 'post', 'fu']) { $('f-' + t).hidden = t !== k; $('r-' + t).hidden = t !== k || !!need; }
-  $('kq').textContent = {pre: 'Kết quả đánh giá trước mổ', post: 'Kết quả đánh giá sau mổ', fu: 'Kết quả theo dõi PSA'}[k];
+  $('r-fn').hidden = k !== 'fu'; $('r-sch').hidden = k !== 'fu' || !!need;
+  $('kq').textContent = {pre: 'Kết quả đánh giá trước mổ', post: 'Kết quả đánh giá sau mổ', fu: 'Kết quả tái khám'}[k];
   document.querySelector('.mini').classList.toggle('stop', !need && k === 'pre' && $('a-v').classList.contains('stop'));
   $('miss').hidden = !need; $('copy').hidden = !!need;
   if (need) { $('miss-t').textContent = need.join(', ').replace(/^./, c => c.toUpperCase()) + '.'; $('mini-a').textContent = 'Còn thiếu số liệu'; $('mini-b').textContent = ''; }

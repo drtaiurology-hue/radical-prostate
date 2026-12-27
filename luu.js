@@ -42,6 +42,7 @@ const COLS = [
   ['ISUP bệnh phẩm', () => pick('pgg')], ['Xâm lấn ngoài vỏ bao', () => pick('epe')], ['Xâm lấn túi tinh', () => pick('svi')], ['Diện cắt', () => pick('sm')],
   ['Hạch chậu sau mổ', () => pick('node')], ['Số hạch dương tính', () => text('nodes')], ['PSA 4–8 tuần sau mổ', () => pick('psa1')], ['Số tháng chưa tái phát', () => text('free')], ['Decipher bệnh phẩm', () => text('decp')],
   ['Ngày mổ', () => day($('op').value)], ['Đã xạ trị sau mổ', () => pick('rt')], ['Các lần đo PSA', psas], ['PSMA PET khi PSA tăng', () => pick('petf')],
+  ['Tiểu không kiểm soát', () => pick('iu')], ['Cương dương', () => pick('ed')], ['Triệu chứng gợi ý tái phát', () => pick('sym')], ['Trầm cảm, lo âu hoặc sợ tái phát', () => pick('mood')],
   ['Kết luận trước mổ', r => r.preV], ['Không tái phát 10 năm, tính trước mổ', r => r.preOk], ['Kết luận sau mổ', r => r.postV], ['Không tái phát 10 năm, tính sau mổ', r => r.postOk],
   ['Kết luận theo dõi PSA', r => r.fuV], ['PSA-DT', r => r.dt],
   ['Tóm tắt', r => [r.pre, r.post, r.fu].filter(Boolean).map(a => a.join('\n').replace(/ \[\d+(,\d+)*\]/g, '')).join('\n\n')],
