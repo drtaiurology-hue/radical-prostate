@@ -92,7 +92,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
 .mini{position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px max(16px,5vw,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,5vw,env(safe-area-inset-left));background:var(--deep);color:#fff;text-decoration:none;font-weight:600;line-height:1.35;border-top:2px solid var(--live)}
 .mini span+span{white-space:nowrap;flex:none}
 .low-band{padding:44px max(16px,5vw,env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px,5vw,env(safe-area-inset-left));display:grid;gap:36px;max-width:1240px;margin:auto}
-.cols{display:grid;gap:28px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
+.cols{margin-top:16px;display:grid;gap:28px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
 .cols h3{margin-bottom:8px}.cols p+p{margin-top:12px}
 .src{margin-top:6px}.src summary{color:var(--key)}.src:not([open]) .dong,.src[open] .mo{display:none}.src[open] summary{position:sticky;top:0;z-index:1;background:var(--bg);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line)}
 .refs{margin:14px 0 0;padding-left:28px;display:grid;gap:9px;font-size:15px;line-height:1.5}.refs a{overflow-wrap:anywhere}
@@ -431,7 +431,8 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
 <a class="mini" href="#ket-qua"><span id="mini-a"></span><span id="mini-b"></span></a>
 
 <section class="low-band" id="phuong-phap">
-  <h2>Cách tính và giới hạn</h2>
+  <div><h2>Cách tính và giới hạn</h2>
+  <details class="src"><summary><span class="mo">Xem cách tính và khi nào không nên dùng</span><span class="dong">Ẩn cách tính và giới hạn</span></summary>
   <div class="cols">
     <div><h3>Mô hình trước mổ và sau mổ</h3>
       <p>Các xác suất tính bằng hệ số Memorial Sloan Kettering Cancer Center (MSKCC) công bố, cập nhật ngày 12/12/2024. Khả năng phân biệt của mô hình tái phát (C-index) là 0,77 trước mổ và 0,83 sau mổ [1,2]. Ngày 27/12/2026, 13 ca giả định cho kết quả trùng với máy tính chính thức của MSKCC sau khi làm tròn.</p>
@@ -452,7 +453,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
       <p>Các xác suất không áp dụng khi người bệnh đã điều trị nội tiết, xạ trị hoặc hóa trị trước hay ngay sau mổ, khi có cT4, hoặc khi PSA trước mổ ngoài khoảng 0,1–100 ng/mL. Mô hình sau mổ chỉ dùng khi PSA đã xuống mức không đo được [1,2].</p>
       <p>Trang chưa xét thành phần dạng sàng (cribriform), điểm Prolaris hay Oncotype DX. Kết quả cần được bác sĩ điều trị hoặc hội chẩn đa chuyên khoa xem lại.</p>
       <p>MSKCC cho dùng mô hình để học tập và nghiên cứu, không cho dùng vào mục đích thương mại. Trang này không phải bản chính thức của MSKCC và không phải thiết bị y tế.</p></div>
-  </div>
+  </div></details></div>
   <div><h2>Tài liệu tham khảo</h2>
   <details class="src"><summary><span class="mo">Xem 46 tài liệu</span><span class="dong">Ẩn 46 tài liệu</span></summary>
   <ol class="refs">
