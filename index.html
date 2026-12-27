@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Cắt tuyến tiền liệt tận gốc</title>
+<meta name="claude:search" content="Công cụ cho bác sĩ tiết niệu, dùng cho một người bệnh ung thư tuyến tiền liệt. Trước mổ: đánh giá có phù hợp cắt tận gốc, xác suất không tái phát nếu chỉ mổ, giải phẫu bệnh dự kiến. Sau mổ: nhu cầu điều trị bổ trợ, điểm CAPRA-S, tiên lượng. Theo dõi PSA: thời gian nhân đôi PSA, nhóm nguy cơ tái phát, lịch khám. Biểu mẫu nền sáng cạnh bảng kết quả xanh đậm. Radical prostatectomy nomogram, MSKCC, CAPRA-S, PSA doubling time calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Literata:opsz,wght@7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#0f1c28;--soft:#52616e;--line:#c9d2da;--field:#fff;--key:#0b4f8a;--keyink:#fff;--warn:#b3123f;
+--deep:#0b2f4f;--dink:#fff;--dsoft:#b9cde0;--dline:#2f5678;--live:#3f95e6;--other:#b9921c;--pca:#e0446f}
+:root[data-theme=light]{color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1319;--ink:#e9eff4;--soft:#a3b1bd;--line:#33424f;--field:#141e27;--key:#7dbcf5;--keyink:#08223a;--warn:#ff8fab}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1319;--ink:#e9eff4;--soft:#a3b1bd;--line:#33424f;--field:#141e27;--key:#7dbcf5;--keyink:#08223a;--warn:#ff8fab}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4vw,42px)}h2{font-size:24px}h3{font-size:17px;font-weight:600;margin:0;line-height:1.35}
+p{margin:0;text-wrap:pretty}a{color:inherit;text-underline-offset:3px}[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:minmax(0,1fr)}
+.form{padding:calc(32px + env(safe-area-inset-top)) max(16px,5vw,env(safe-area-inset-right)) 32px max(16px,5vw,env(safe-area-inset-left));display:grid;gap:28px;align-content:start}
+.lead{color:var(--soft);margin-top:10px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:18px}
+legend{font:600 22px/1.2 Literata,Georgia,serif;padding:0;margin-bottom:14px}
+.f>label,.f>.lab{display:block;font-weight:600;margin-bottom:6px}
+.hint{color:var(--soft);font-size:14px;line-height:1.45;margin-top:6px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
+label,button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+input[type=number],input[type=text],input[type=date]{width:100%;height:46px;padding:0 12px;font:500 17px "Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;-webkit-appearance:none;appearance:none}
+input[type=date]{font-size:16px;padding:0 10px}
+input[aria-invalid=true]{border:2px solid var(--warn)}
+.err{color:var(--warn);font-size:14px;font-weight:500;margin-top:6px}.err:empty{display:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--field)}
+.seg label{flex:1;position:relative;display:grid;place-items:center;text-align:center;min-height:46px;padding:6px 4px;font-weight:500;line-height:1.25;cursor:pointer}
+.seg label+label{border-left:1px solid var(--line)}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg small{display:block;font-size:13px;font-weight:400}
+.seg label:has(:checked){background:var(--key);color:var(--keyink)}
+.seg label:has(:focus-visible),input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+.seg label:has(:focus-visible){outline-offset:-5px;outline-color:var(--ink)}
+.tabs label{min-height:56px;font-weight:600}
+.carry{border-block:1px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}
+.carry p{flex:1 1 220px}
+button{font:600 16px "Be Vietnam Pro",system-ui,sans-serif;min-height:46px;padding:0 18px;border-radius:6px;cursor:pointer;border:1px solid currentColor;background:none;color:inherit}
+button.txt{border:0;padding:0 4px;color:var(--key);text-decoration:underline;text-underline-offset:3px}
+.rows{display:grid;gap:10px}.row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+.rowh{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;font-weight:600}
+.res{background:var(--deep);color:var(--dink);padding:32px max(16px,5vw,env(safe-area-inset-right)) 32px max(16px,5vw,env(safe-area-inset-left));display:grid;gap:34px;align-content:start;--key:#fff;--ink:#fff}
+.res>div[id^=r-],.res>div[id^=r-]>.body{display:grid;gap:34px}
+.res .hint,.res .sub{color:var(--dsoft)}.sub{font-size:15px;margin-top:4px}
+.verdict{display:inline-block;margin:12px 0 10px;padding:8px 14px;border-radius:6px;background:#fff;color:#0b2f4f;font-weight:700;font-size:18px;line-height:1.35}
+.verdict.low{background:#c22c58;color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
+.two .num{font-size:clamp(46px,7vw,68px);display:block}
+.two>div:last-child{text-align:right}
+.two p{font-size:15px;line-height:1.4;margin-top:4px}
+.bar{display:flex;gap:2px;height:20px;margin-top:12px}.bar i{display:block;height:100%}
+.bar i:first-child{background:var(--live);border-radius:4px 0 0 4px}.bar i:last-child{background:var(--other);border-radius:0 4px 4px 0}
+.bar+p{margin-top:14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px 22px;margin:18px 0 0}
+.facts div{border-top:1px solid var(--dline);padding-top:10px}.facts dt{font-size:14px;color:var(--dsoft);line-height:1.4}
+.facts dd{margin:2px 0 0;font:600 28px/1.2 Literata,Georgia,serif}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;margin-top:12px}.key span::before{content:"";display:inline-block;width:18px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:8px}
+.plot{position:relative;margin-top:10px}.plot svg{display:block;width:100%;height:240px;touch-action:pan-y}
+.plot text{fill:var(--dsoft);font:13px "Be Vietnam Pro",system-ui,sans-serif}.plot text.v{fill:#fff;font-weight:600;font-size:14px}
+.tip{position:absolute;top:0;left:0;pointer-events:none;background:#fff;color:#0f2538;border-radius:6px;padding:8px 11px;font-size:14px;line-height:1.45;white-space:nowrap;visibility:hidden}
+.tip b{font-weight:600}
+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 0;border-bottom:1px solid var(--dline);line-height:1.35;text-align:left;font-weight:500;vertical-align:top}
+td+td,th+td,thead th+th{text-align:right;padding-left:12px;font-variant-numeric:tabular-nums;font-weight:600}
+thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
+.path{display:grid;gap:13px;margin-top:14px}
+.path .r{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:4px 10px;font-size:15px}
+.path .r b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.path .t{grid-column:1/-1;height:10px;background:#16406a;border-radius:0 4px 4px 0}.path .t i{display:block;height:100%;background:var(--live);border-radius:0 4px 4px 0}
+.notes{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:12px}.notes li{padding-top:12px;border-top:1px solid var(--dline)}
+.act{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.act #copy{background:#fff;color:#0b2f4f;border-color:#fff}
+.mini{position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px max(16px,5vw,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,5vw,env(safe-area-inset-left));background:var(--deep);color:#fff;text-decoration:none;font-weight:600;line-height:1.35;border-top:2px solid var(--live)}
+.mini span+span{white-space:nowrap;flex:none}
+.low-band{padding:44px max(16px,5vw,env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px,5vw,env(safe-area-inset-left));display:grid;gap:36px;max-width:1240px;margin:auto}
+.cols{display:grid;gap:28px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
+.cols h3{margin-bottom:8px}.cols p+p{margin-top:12px}
+.refs{margin:14px 0 0;padding-left:28px;display:grid;gap:9px;font-size:15px;line-height:1.5}.refs a{overflow-wrap:anywhere}
+@media(min-width:960px){.app{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
+.form{padding:calc(40px + env(safe-area-inset-top)) 44px 40px max(32px,calc(50vw - 620px),env(safe-area-inset-left))}
+.res{padding:calc(40px + env(safe-area-inset-top)) max(32px,calc(50vw - 620px),env(safe-area-inset-right)) 40px 44px}.low-band{max-width:none;margin:0;padding-inline:max(32px,calc(50vw - 620px))}.mini{display:none}}
+</style>
+</head>
+<body>
+<main class="app">
+<form class="form" id="form" autocomplete="off">
+  <header>
+    <h1>Cắt tuyến tiền liệt tận gốc: trước mổ, sau mổ và theo dõi</h1>
+    <p class="lead">Dùng cho bác sĩ khi tư vấn người bệnh ung thư tuyến tiền liệt. Số liệu đang hiện là một ca ví dụ. Trang tính ngay trên máy, không lưu và không gửi dữ liệu đi.</p>
+  </header>
+  <div class="seg tabs" role="radiogroup" aria-label="Giai đoạn">
+    <label><input type="radio" name="tab" id="tab-pre" value="pre" checked><span>Trước mổ</span></label>
+    <label><input type="radio" name="tab" id="tab-post" value="post"><span>Sau mổ</span></label>
+    <label><input type="radio" name="tab" id="tab-fu" value="fu"><span>Theo dõi PSA</span></label>
+  </div>
+
+  <div id="f-pre" style="display:grid;gap:28px">
+  <fieldset>
+    <legend>Người bệnh</legend>
+    <div class="f"><label for="age">Tuổi</label>
+      <input type="number" id="age" min="35" max="90" step="1" inputmode="numeric" value="65" aria-describedby="age-err"><p class="err" id="age-err" role="alert"></p></div>
+    <div class="f"><div class="lab" id="hl">Sức khỏe chung so với nam cùng tuổi</div>
+      <div class="seg" role="radiogroup" aria-labelledby="hl">
+        <label><input type="radio" name="health" id="health-kem" value="0.5"><span>Kém<small>25% thấp nhất</small></span></label>
+        <label><input type="radio" name="health" id="health-tb" value="1" checked><span>Trung bình<small>50% ở giữa</small></span></label>
+        <label><input type="radio" name="health" id="health-tot" value="1.5"><span>Tốt<small>25% cao nhất</small></span></label>
+      </div><p class="hint" id="le-hint"></p></div>
+    <div class="f"><div class="lab" id="fl">Đủ sức khỏe để gây mê và phẫu thuật</div>
+      <div class="seg" role="radiogroup" aria-labelledby="fl">
+        <label><input type="radio" name="fit" id="fit-1" value="1" checked><span>Có</span></label>
+        <label><input type="radio" name="fit" id="fit-0" value="0"><span>Không</span></label>
+      </div></div>
+  </fieldset>
+  <fieldset>
+    <legend>Khối u</legend>
+    <div class="f"><label for="psa">PSA trước sinh thiết (ng/mL)</label>
+      <input type="text" id="psa" inputmode="decimal" value="12" aria-describedby="psa-err"><p class="err" id="psa-err" role="alert"></p></div>
+    <div class="f"><div class="lab" id="gl">Grade group sinh thiết (điểm Gleason)</div>
+      <div class="seg" role="radiogroup" aria-labelledby="gl">
+        <label><input type="radio" name="gg" id="gg-1" value="1"><span>1<small>3+3</small></span></label>
+        <label><input type="radio" name="gg" id="gg-2" value="2"><span>2<small>3+4</small></span></label>
+        <label><input type="radio" name="gg" id="gg-3" value="3" checked><span>3<small>4+3</small></span></label>
+        <label><input type="radio" name="gg" id="gg-4" value="4"><span>4<small>8</small></span></label>
+        <label><input type="radio" name="gg" id="gg-5" value="5"><span>5<small>9–10</small></span></label>
+      </div></div>
+    <div class="f"><div class="lab" id="tl">Giai đoạn T theo thăm trực tràng</div>
+      <div class="seg" role="radiogroup" aria-labelledby="tl">
+        <label><input type="radio" name="t" id="t-1" value="t1"><span>T1</span></label>
+        <label><input type="radio" name="t" id="t-2a" value="t2a" checked><span>T2a</span></label>
+        <label><input type="radio" name="t" id="t-2b" value="t2b"><span>T2b</span></label>
+        <label><input type="radio" name="t" id="t-2c" value="t2c"><span>T2c</span></label>
+        <label><input type="radio" name="t" id="t-3a" value="t3a"><span>T3a</span></label>
+        <label><input type="radio" name="t" id="t-3b" value="t3b"><span>T3b</span></label>
+        <label><input type="radio" name="t" id="t-4" value="t4"><span>T4</span></label>
+      </div><p class="hint">Phân nhóm nguy cơ EAU và mô hình MSKCC dùng cT khi thăm trực tràng, không dùng T trên MRI.</p></div>
+    <div class="pair">
+      <div class="f"><label for="taken">Số mẫu sinh thiết</label><input type="number" id="taken" min="1" max="100" step="1" inputmode="numeric" value="12" aria-describedby="core-err"></div>
+      <div class="f"><label for="positive">Số mẫu dương tính</label><input type="number" id="positive" min="0" max="100" step="1" inputmode="numeric" value="5" aria-describedby="core-err"></div>
+    </div>
+    <div style="margin-top:-12px"><p class="err" id="core-err" role="alert"></p><p class="hint">Có thể bỏ trống cả hai ô; khi đó dùng mô hình không cần số mẫu.</p></div>
+    <div class="pair">
+      <div class="f"><div class="lab" id="nl">Hạch chậu trên hình ảnh</div>
+        <div class="seg" role="radiogroup" aria-labelledby="nl">
+          <label><input type="radio" name="cn" id="cn-0" value="0" checked><span>N0</span></label>
+          <label><input type="radio" name="cn" id="cn-1" value="1"><span>N1</span></label>
+        </div></div>
+      <div class="f"><div class="lab" id="ml">Di căn xa</div>
+        <div class="seg" role="radiogroup" aria-labelledby="ml">
+          <label><input type="radio" name="m1" id="m1-0" value="0" checked><span>M0</span></label>
+          <label><input type="radio" name="m1" id="m1-1" value="1"><span>M1</span></label>
+        </div></div>
+    </div>
+  </fieldset>
+  </div>
+
+  <div id="f-post" style="display:grid;gap:28px" hidden>
+  <div class="carry"><p id="carry-pre"></p><button type="button" class="txt" data-go="pre">Sửa số liệu trước mổ</button></div>
+  <fieldset>
+    <legend>Giải phẫu bệnh sau mổ</legend>
+    <div class="f"><div class="lab" id="pgl">Grade group bệnh phẩm (điểm Gleason)</div>
+      <div class="seg" role="radiogroup" aria-labelledby="pgl">
+        <label><input type="radio" name="pgg" id="pgg-1" value="1"><span>1<small>3+3</small></span></label>
+        <label><input type="radio" name="pgg" id="pgg-2" value="2"><span>2<small>3+4</small></span></label>
+        <label><input type="radio" name="pgg" id="pgg-3" value="3" checked><span>3<small>4+3</small></span></label>
+        <label><input type="radio" name="pgg" id="pgg-4" value="4"><span>4<small>8</small></span></label>
+        <label><input type="radio" name="pgg" id="pgg-5" value="5"><span>5<small>9–10</small></span></label>
+      </div></div>
+    <div class="pair">
+      <div class="f"><div class="lab" id="epl">Xâm lấn ngoài vỏ bao</div>
+        <div class="seg" role="radiogroup" aria-labelledby="epl">
+          <label><input type="radio" name="epe" id="epe-0" value="0"><span>Không</span></label>
+          <label><input type="radio" name="epe" id="epe-1" value="1" checked><span>Có</span></label>
+        </div></div>
+      <div class="f"><div class="lab" id="svl">Xâm lấn túi tinh</div>
+        <div class="seg" role="radiogroup" aria-labelledby="svl">
+          <label><input type="radio" name="svi" id="svi-0" value="0" checked><span>Không</span></label>
+          <label><input type="radio" name="svi" id="svi-1" value="1"><span>Có</span></label>
+        </div></div>
+    </div>
+    <div class="f"><div class="lab" id="sml">Diện cắt</div>
+      <div class="seg" role="radiogroup" aria-labelledby="sml">
+        <label><input type="radio" name="sm" id="sm-0" value="0" checked><span>Âm tính (R0)</span></label>
+        <label><input type="radio" name="sm" id="sm-1" value="1"><span>Dương tính (R1)</span></label>
+      </div></div>
+    <div class="f"><div class="lab" id="lnl">Hạch chậu</div>
+      <div class="seg" role="radiogroup" aria-labelledby="lnl">
+        <label><input type="radio" name="node" id="node-x" value="x"><span>Không nạo<small>pNx</small></span></label>
+        <label><input type="radio" name="node" id="node-0" value="0" checked><span>Âm tính<small>pN0</small></span></label>
+        <label><input type="radio" name="node" id="node-1" value="1"><span>Dương tính<small>pN1</small></span></label>
+      </div></div>
+    <div class="f" id="f-nodes" hidden><label for="nodes">Số hạch dương tính</label>
+      <input type="number" id="nodes" min="1" max="60" step="1" inputmode="numeric" value="1" aria-describedby="nodes-err"><p class="err" id="nodes-err" role="alert"></p></div>
+  </fieldset>
+  <fieldset>
+    <legend>PSA sau mổ</legend>
+    <div class="f"><div class="lab" id="p1l">PSA đo 4–8 tuần sau mổ (ng/mL)</div>
+      <div class="seg" role="radiogroup" aria-labelledby="p1l">
+        <label><input type="radio" name="psa1" id="psa1-x" value="x"><span>Chưa đo</span></label>
+        <label><input type="radio" name="psa1" id="psa1-0" value="0" checked><span>Dưới 0,1</span></label>
+        <label><input type="radio" name="psa1" id="psa1-1" value="1"><span>Từ 0,1</span></label>
+      </div></div>
+    <div class="f"><label for="free">Số tháng đã qua kể từ mổ mà chưa tái phát</label>
+      <input type="number" id="free" min="0" max="119" step="1" inputmode="numeric" value="0" aria-describedby="free-err"><p class="err" id="free-err" role="alert"></p>
+      <p class="hint">Để 0 khi vừa có kết quả giải phẫu bệnh. Càng lâu chưa tái phát, xác suất về sau càng cao.</p></div>
+  </fieldset>
+  </div>
+
+  <div id="f-fu" style="display:grid;gap:28px" hidden>
+  <div class="carry"><p id="carry-post"></p><button type="button" class="txt" data-go="post">Sửa giải phẫu bệnh</button></div>
+  <fieldset>
+    <legend>Phẫu thuật và xạ trị</legend>
+    <div class="f"><label for="op">Ngày mổ</label><input type="date" id="op" value="2025-03-10" aria-describedby="op-err"><p class="err" id="op-err" role="alert"></p></div>
+    <div class="f"><div class="lab" id="rtl">Đã xạ trị sau mổ</div>
+      <div class="seg" role="radiogroup" aria-labelledby="rtl">
+        <label><input type="radio" name="rt" id="rt-0" value="0" checked><span>Chưa</span></label>
+        <label><input type="radio" name="rt" id="rt-1" value="1"><span>Rồi</span></label>
+      </div></div>
+  </fieldset>
+  <fieldset>
+    <legend>Các lần đo PSA</legend>
+    <div class="rows" id="rows"><div class="rowh" aria-hidden="true"><span>Ngày đo</span><span>PSA (ng/mL)</span></div>
+      <div class="row" id="row0"><input type="date" id="d0" value="2025-04-21" aria-label="Ngày đo lần 1" aria-describedby="rows-err"><input type="text" id="v0" inputmode="text" value="&lt;0,1" aria-label="PSA lần 1" aria-describedby="rows-err"></div>
+      <div class="row" id="row1"><input type="date" id="d1" value="2025-10-06" aria-label="Ngày đo lần 2" aria-describedby="rows-err"><input type="text" id="v1" inputmode="text" value="&lt;0,1" aria-label="PSA lần 2" aria-describedby="rows-err"></div>
+      <div class="row" id="row2"><input type="date" id="d2" value="2026-04-13" aria-label="Ngày đo lần 3" aria-describedby="rows-err"><input type="text" id="v2" inputmode="text" value="0,12" aria-label="PSA lần 3" aria-describedby="rows-err"></div>
+      <div class="row" id="row3"><input type="date" id="d3" value="2026-08-10" aria-label="Ngày đo lần 4" aria-describedby="rows-err"><input type="text" id="v3" inputmode="text" value="0,19" aria-label="PSA lần 4" aria-describedby="rows-err"></div>
+      <div class="row" id="row4"><input type="date" id="d4" value="2026-12-07" aria-label="Ngày đo lần 5" aria-describedby="rows-err"><input type="text" id="v4" inputmode="text" value="0,31" aria-label="PSA lần 5" aria-describedby="rows-err"></div>
+      <div class="row" id="row5"><input type="date" id="d5" value="" aria-label="Ngày đo lần 6" aria-describedby="rows-err"><input type="text" id="v5" inputmode="text" value="" aria-label="PSA lần 6" aria-describedby="rows-err"></div>
+      <div class="row" id="row6" hidden><input type="date" id="d6" value="" aria-label="Ngày đo lần 7" aria-describedby="rows-err"><input type="text" id="v6" inputmode="text" value="" aria-label="PSA lần 7" aria-describedby="rows-err"></div>
+      <div class="row" id="row7" hidden><input type="date" id="d7" value="" aria-label="Ngày đo lần 8" aria-describedby="rows-err"><input type="text" id="v7" inputmode="text" value="" aria-label="PSA lần 8" aria-describedby="rows-err"></div>
+      <div class="row" id="row8" hidden><input type="date" id="d8" value="" aria-label="Ngày đo lần 9" aria-describedby="rows-err"><input type="text" id="v8" inputmode="text" value="" aria-label="PSA lần 9" aria-describedby="rows-err"></div>
+      <div class="row" id="row9" hidden><input type="date" id="d9" value="" aria-label="Ngày đo lần 10" aria-describedby="rows-err"><input type="text" id="v9" inputmode="text" value="" aria-label="PSA lần 10" aria-describedby="rows-err"></div>
+      <div class="row" id="row10" hidden><input type="date" id="d10" value="" aria-label="Ngày đo lần 11" aria-describedby="rows-err"><input type="text" id="v10" inputmode="text" value="" aria-label="PSA lần 11" aria-describedby="rows-err"></div>
+      <div class="row" id="row11" hidden><input type="date" id="d11" value="" aria-label="Ngày đo lần 12" aria-describedby="rows-err"><input type="text" id="v11" inputmode="text" value="" aria-label="PSA lần 12" aria-describedby="rows-err"></div>
+    </div>
+    <div style="margin-top:-6px"><p class="err" id="rows-err" role="alert"></p>
+    <p class="hint">Gõ được số có dấu “&lt;”, ví dụ &lt;0,1. Nên dùng cùng một phòng xét nghiệm. Nếu đã xạ trị, chỉ nhập PSA sau xạ trị.</p></div>
+  </fieldset>
+  </div>
+  <div><button type="button" id="clear">Nhập người bệnh mới</button></div>
+</form>
+
+<section class="res" id="ket-qua" aria-label="Kết quả">
+  <div id="miss" hidden><h2>Còn thiếu số liệu</h2><p style="margin-top:12px" id="miss-t"></p></div>
+
+  <div id="r-pre">
+    <div><h2>Có nên cắt tận gốc không?</h2>
+      <div class="verdict" id="a-v" aria-live="polite"></div><p id="a-why"></p><p class="sub" id="a-risk" style="margin-top:10px"></p></div>
+    <div class="body" id="a-num">
+      <div><h2>Chỉ mổ có đủ không?</h2><p class="sub">Trong 10 năm sau mổ, chưa điều trị gì thêm [1]</p>
+        <div class="two"><div><span class="num" id="a-ok"></span><p>không tái phát sinh hóa</p></div><div><span class="num" id="a-no"></span><p>tái phát sinh hóa, có thể cần điều trị phối hợp</p></div></div>
+        <div class="bar" aria-hidden="true"><i id="a-b1"></i><i id="a-b2"></i></div>
+        <p id="a-multi"></p></div>
+      <div><h2>Tiên lượng nếu mổ</h2>
+        <dl class="facts" id="a-facts"></dl><div id="a-chart"></div></div>
+      <div><h2>Giải phẫu bệnh dự kiến</h2><p class="sub">Xác suất tìm thấy trên bệnh phẩm mổ [1]</p><div class="path" id="a-path"></div></div>
+    </div>
+    <p id="a-off" hidden></p>
+    <div><h2>Diễn giải</h2><ul class="notes" id="a-notes"></ul></div>
+  </div>
+
+  <div id="r-post" hidden>
+    <div><h2>Có cần điều trị phối hợp ngay không?</h2>
+      <div class="verdict" id="b-v" aria-live="polite"></div><p id="b-why"></p></div>
+    <div class="body" id="b-num">
+      <div><h2>Tiên lượng nếu chỉ mổ</h2><p class="sub" id="b-sub"></p>
+        <div class="two"><div><span class="num" id="b-ok"></span><p>không tái phát sinh hóa</p></div><div><span class="num" id="b-no"></span><p>tái phát sinh hóa, khi đó bàn xạ cứu vớt</p></div></div>
+        <div class="bar" aria-hidden="true"><i id="b-b1"></i><i id="b-b2"></i></div>
+        <dl class="facts" id="b-facts"></dl><div id="b-chart"></div></div>
+    </div>
+    <div id="b-cap"><h2>Điểm CAPRA-S</h2><p class="sub" id="b-csub"></p>
+      <table style="margin-top:12px"><thead><tr><th scope="col">Yếu tố</th><th scope="col">Điểm</th></tr></thead><tbody id="b-ct"></tbody></table>
+      <p id="b-cnote" style="margin-top:14px"></p></div>
+    <div><h2>Diễn giải</h2><ul class="notes" id="b-notes"></ul></div>
+  </div>
+
+  <div id="r-fu" hidden>
+    <div><h2>Diễn biến PSA sau mổ</h2>
+      <div class="verdict" id="c-v" aria-live="polite"></div><p id="c-why"></p>
+      <dl class="facts" id="c-facts"></dl></div>
+    <div><h2>PSA theo thời gian</h2><p class="sub">Trục đứng theo thang logarit, ng/mL</p><div id="c-chart"></div></div>
+    <div><h2>Nên làm gì tiếp</h2><ul class="notes" id="c-notes"></ul></div>
+    <div><h2>Lịch khám</h2><p class="sub" id="c-ssub"></p><table style="margin-top:12px" id="c-tab"><thead><tr><th scope="col">Mốc</th><th scope="col">Ngày</th></tr></thead><tbody id="c-sch"></tbody></table>
+      <p class="hint" style="margin-top:12px">Mỗi lần khám hỏi triệu chứng, tình trạng tiểu không kiểm soát và cương dương. Không cần thăm trực tràng hay chụp hình ảnh thường quy khi PSA không tăng. Ngừng theo dõi khi kỳ vọng sống còn dưới 10 năm [5].</p></div>
+  </div>
+
+  <div class="act"><button type="button" id="copy">Sao chép tóm tắt</button><button type="button" id="reset">Về ca ví dụ</button><span id="copied" role="status"></span></div>
+</section>
+</main>
+<a class="mini" href="#ket-qua"><span id="mini-a"></span><span id="mini-b"></span></a>
+
+<section class="low-band" id="phuong-phap">
+  <h2>Cách tính và giới hạn</h2>
+  <div class="cols">
+    <div><h3>Mô hình trước mổ và sau mổ</h3>
+      <p>Các xác suất tính bằng hệ số Memorial Sloan Kettering Cancer Center (MSKCC) công bố, cập nhật ngày 12/12/2024. Khả năng phân biệt của mô hình tái phát (C-index) là 0,77 trước mổ và 0,83 sau mổ [1,2]. Ngày 27/12/2026, 13 ca giả định cho kết quả trùng với máy tính chính thức của MSKCC sau khi làm tròn.</p>
+      <p>MSKCC định nghĩa tái phát sinh hóa là PSA từ 0,2 ng/mL và tiếp tục tăng [2]. Số liệu lấy từ người bệnh mổ tại một trung tâm lớn ở Hoa Kỳ, nên nơi mổ ít ca có thể cho kết quả kém hơn.</p></div>
+    <div><h3>Áp dụng cho người Việt Nam</h3>
+      <p>Tìm trên PubMed ngày 27/12/2026 chưa thấy nghiên cứu kiểm định các mô hình này ở Việt Nam. Ở 637 người bệnh Nhật Bản, hai mô hình trước mổ thế hệ cũ có C-index 0,71–0,72 [17]. CAPRA-S đạt 0,78 và 0,80 trong hai nghiên cứu ở Hàn Quốc [18,19].</p>
+      <p>Kỳ vọng sống tính từ tỷ suất tử vong của nam Việt Nam năm 2023 [6], nhân 0,5; 1 hoặc 1,5 theo nhóm sức khỏe. Cách xếp nhóm bằng cảm nhận của bác sĩ khá thô: trong một nghiên cứu, kết quả chỉ khớp mô hình đã kiểm định ở 41% trường hợp [7].</p></div>
+    <div><h3>Thời gian nhân đôi PSA</h3>
+      <p>PSA-DT bằng ln 2 chia cho độ dốc hồi quy của ln PSA theo thời gian [22]. Trang dùng các lần đo từ 0,1 ng/mL trong 12 tháng tính đến lần cuối, cách nhau ít nhất 4 tuần, và cần đủ 3 lần [5].</p>
+      <p>EAU xếp tái phát sinh hóa sau mổ vào nhóm nguy cơ thấp khi PSA-DT trên 12 tháng và grade group bệnh phẩm dưới 4; các trường hợp còn lại là nguy cơ cao [5,14].</p></div>
+    <div><h3>Khi nào không nên dùng</h3>
+      <p>Các xác suất không áp dụng khi người bệnh đã điều trị nội tiết, xạ trị hoặc hóa trị trước hay ngay sau mổ, khi có cT4, hoặc khi PSA trước mổ ngoài khoảng 0,1–100 ng/mL. Mô hình sau mổ chỉ dùng khi PSA đã xuống mức không đo được [1,2].</p>
+      <p>Trang chưa xét MRI, PSMA PET, thành phần dạng sàng (cribriform) hay xét nghiệm gen. Kết quả cần được bác sĩ điều trị hoặc hội chẩn đa chuyên khoa xem lại.</p>
+      <p>MSKCC cho dùng mô hình để học tập và nghiên cứu, không cho dùng vào mục đích thương mại. Trang này không phải bản chính thức của MSKCC và không phải thiết bị y tế.</p></div>
+  </div>
+  <div><h2>Tài liệu tham khảo</h2>
+  <ol class="refs">
+    <li>Memorial Sloan Kettering Cancer Center. Pre-radical prostatectomy nomogram: coefficients. Cập nhật 12/12/2024. <a href="https://www.mskcc.org/nomograms/prostate/pre_op/coefficients">mskcc.org/nomograms/prostate/pre_op</a>. Truy cập 27/12/2026.</li>
+    <li>Memorial Sloan Kettering Cancer Center. Post-radical prostatectomy nomogram: coefficients. Cập nhật 12/12/2024. <a href="https://www.mskcc.org/nomograms/prostate/post_op/coefficients">mskcc.org/nomograms/prostate/post_op</a>. Truy cập 27/12/2026.</li>
+    <li>Cooperberg MR, Hilton JF, Carroll PR. The CAPRA-S score: a straightforward tool for improved prediction of outcomes after radical prostatectomy. Cancer. 2011;117(22):5039-5046. <a href="https://doi.org/10.1002/cncr.26169">doi:10.1002/cncr.26169</a></li>
+    <li>Punnen S, Freedland SJ, Presti JC, et al. Multi-institutional validation of the CAPRA-S score to predict disease recurrence and mortality after radical prostatectomy. Eur Urol. 2014;65(6):1171-1177. <a href="https://doi.org/10.1016/j.eururo.2013.03.058">doi:10.1016/j.eururo.2013.03.058</a></li>
+    <li>EAU-EANM-ESTRO-ESUR-ISUP-SIOG Guidelines on Prostate Cancer, bản 2026. ISBN 978-94-92671-32-5. Bảng 4.3 và 6.4.1; mục 6.2.2, 6.3.1 đến 6.3.6, 6.4, 6.6 và 7.3. <a href="https://uroweb.org/guidelines/prostate-cancer">uroweb.org/guidelines/prostate-cancer</a>. Truy cập 27/12/2026.</li>
+    <li>United Nations, DESA, Population Division. World Population Prospects 2024 (CC BY 3.0 IGO), qua gói wpp2024. <a href="https://github.com/PPgp/wpp2024">github.com/PPgp/wpp2024</a></li>
+    <li>Chesnut GT, Tin AL, Fleshner KA, et al. Estimating patient health in prostate cancer treatment counseling. Prostate Cancer Prostatic Dis. 2023;26(2):271-275. <a href="https://doi.org/10.1038/s41391-021-00467-5">doi:10.1038/s41391-021-00467-5</a></li>
+    <li>Taplin ME, Gleave M, Shore ND, et al. Perioperative Apalutamide in High-Risk Localized Prostate Cancer. N Engl J Med. 2026;395(6):546-560. <a href="https://doi.org/10.1056/NEJMoa2603878">doi:10.1056/NEJMoa2603878</a></li>
+    <li>Briganti A, Steuber T, Shore ND, et al. Treatment Effect of Perioperative (Neoadjuvant and Adjuvant) Apalutamide plus Androgen-deprivation Therapy Versus Radical Prostatectomy Alone in Patients with High-risk Localized or Locally Advanced Prostate Cancer from the PROTEUS Substudy. Eur Urol. 2026, bản trực tuyến. <a href="https://doi.org/10.1016/j.eururo.2026.10.016">doi:10.1016/j.eururo.2026.10.016</a></li>
+    <li>Vale CL, Fisher D, Kneebone A, et al. Adjuvant or early salvage radiotherapy for the treatment of localised and locally advanced prostate cancer: a prospectively planned systematic review and meta-analysis of aggregate data. Lancet. 2020;396(10260):1422-1431. <a href="https://doi.org/10.1016/S0140-6736(20)31952-8">doi:10.1016/S0140-6736(20)31952-8</a></li>
+    <li>Tilki D, Chen MH, Wu J, et al. Adjuvant Versus Early Salvage Radiation Therapy for Men at High Risk for Recurrence Following Radical Prostatectomy for Prostate Cancer and the Risk of Death. J Clin Oncol. 2021;39(20):2284-2293. <a href="https://doi.org/10.1200/JCO.20.03714">doi:10.1200/JCO.20.03714</a></li>
+    <li>Tilki D, Chen MH, Wu J, et al. Adjuvant Versus Early Salvage Radiation Therapy After Radical Prostatectomy for pN1 Prostate Cancer and the Risk of Death. J Clin Oncol. 2022;40(20):2186-2192. <a href="https://doi.org/10.1200/JCO.21.02800">doi:10.1200/JCO.21.02800</a></li>
+    <li>Tendulkar RD, Agrawal S, Gao T, et al. Contemporary Update of a Multi-Institutional Predictive Nomogram for Salvage Radiotherapy After Radical Prostatectomy. J Clin Oncol. 2016;34(30):3648-3654. <a href="https://doi.org/10.1200/JCO.2016.67.9647">doi:10.1200/JCO.2016.67.9647</a></li>
+    <li>Van den Broeck T, van den Bergh RCN, Arfi N, et al. Prognostic Value of Biochemical Recurrence Following Treatment with Curative Intent for Prostate Cancer: A Systematic Review. Eur Urol. 2019;75(6):967-987. <a href="https://doi.org/10.1016/j.eururo.2018.10.011">doi:10.1016/j.eururo.2018.10.011</a></li>
+    <li>Tilki D, Preisser F, Graefen M, et al. External Validation of the European Association of Urology Biochemical Recurrence Risk Groups to Predict Metastasis and Mortality After Radical Prostatectomy in a European Cohort. Eur Urol. 2019;75(6):896-900. <a href="https://doi.org/10.1016/j.eururo.2019.03.016">doi:10.1016/j.eururo.2019.03.016</a></li>
+    <li>Pak S, Lee DE, You D, et al. Validation of the European association of urology biochemical recurrence risk groups after radical prostatectomy in an Asian cohort and suggestions for refinement. Urol Oncol. 2021;39(5):298.e1-298.e6. <a href="https://doi.org/10.1016/j.urolonc.2020.12.023">doi:10.1016/j.urolonc.2020.12.023</a></li>
+    <li>Tanaka A, Ohori M, Paul L, et al. External validation of preoperative nomograms predicting biochemical recurrence after radical prostatectomy. Jpn J Clin Oncol. 2013;43(12):1255-60. <a href="https://doi.org/10.1093/jjco/hyt154">doi:10.1093/jjco/hyt154</a></li>
+    <li>Seong KT, Lim JH, Park CM, et al. External validation of the cancer of the prostate risk assessment-s score in koreans undergoing radical prostatectomy. Korean J Urol. 2013;54(7):433-6. <a href="https://doi.org/10.4111/kju.2013.54.7.433">doi:10.4111/kju.2013.54.7.433</a></li>
+    <li>Seo WI, Kang PM, Kang DI, et al. Cancer of the Prostate Risk Assessment (CAPRA) Preoperative Score Versus Postoperative Score (CAPRA-S): ability to predict cancer progression and decision-making regarding adjuvant therapy after radical prostatectomy. J Korean Med Sci. 2014;29(9):1212-6. <a href="https://doi.org/10.3346/jkms.2014.29.9.1212">doi:10.3346/jkms.2014.29.9.1212</a></li>
+    <li>Lau R, Lee HJ, Fong KY, et al. Real world prevalence of pelvic lymph node involvement in prostate cancer in Asia: do we need a rethink on normograms? Front Oncol. 2025;15:1583806. <a href="https://doi.org/10.3389/fonc.2025.1583806">doi:10.3389/fonc.2025.1583806</a></li>
+    <li>Haglind E, Carlsson S, Stranne J, et al. Urinary Incontinence and Erectile Dysfunction After Robotic Versus Open Radical Prostatectomy: A Prospective, Controlled, Nonrandomised Trial. Eur Urol. 2015;68(2):216-25. <a href="https://doi.org/10.1016/j.eururo.2015.02.029">doi:10.1016/j.eururo.2015.02.029</a></li>
+    <li>Arlen PM, Bianco F, Dahut WL, et al. Prostate Specific Antigen Working Group guidelines on prostate specific antigen doubling time. J Urol. 2008;179(6):2181-5. <a href="https://doi.org/10.1016/j.juro.2008.01.099">doi:10.1016/j.juro.2008.01.099</a></li>
+    <li>Preisser F, Chun FKH, Pompe RS, et al. Persistent Prostate-Specific Antigen After Radical Prostatectomy and Its Impact on Oncologic Outcomes. Eur Urol. 2019;76(1):106-114. <a href="https://doi.org/10.1016/j.eururo.2019.01.048">doi:10.1016/j.eururo.2019.01.048</a></li>
+    <li>Parker CC, Clarke NW, Cook AD, et al. Adding 6 months of androgen deprivation therapy to postoperative radiotherapy for prostate cancer: a comparison of short-course versus no androgen deprivation therapy in the RADICALS-HD randomised controlled trial. Lancet. 2024;403(10442):2405-2415. <a href="https://doi.org/10.1016/S0140-6736(24)00548-8">doi:10.1016/S0140-6736(24)00548-8</a></li>
+    <li>Parker CC, Kynaston H, Cook AD, et al. Duration of androgen deprivation therapy with postoperative radiotherapy for prostate cancer: a comparison of long-course versus short-course androgen deprivation therapy in the RADICALS-HD randomised trial. Lancet. 2024;403(10442):2416-2425. <a href="https://doi.org/10.1016/S0140-6736(24)00549-X">doi:10.1016/S0140-6736(24)00549-X</a></li>
+    <li>Freedland SJ, de Almeida Luz M, De Giorgi U, et al. Improved Outcomes with Enzalutamide in Biochemically Recurrent Prostate Cancer. N Engl J Med. 2023;389(16):1453-1465. <a href="https://doi.org/10.1056/NEJMoa2303974">doi:10.1056/NEJMoa2303974</a></li>
+    <li>Shore ND, Luz MA, De Giorgi U, et al. Improved Survival with Enzalutamide in Biochemically Recurrent Prostate Cancer. N Engl J Med. 2026;394(6):563-575. <a href="https://doi.org/10.1056/NEJMoa2510310">doi:10.1056/NEJMoa2510310</a></li>
+  </ol></div>
+</section>
+
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), form = $('form');
+const rad = n => form.querySelector(`input[name="${n}"]:checked`)?.value ?? null;
+const vn = (x, d = 0) => x.toLocaleString('vi-VN', {minimumFractionDigits: d, maximumFractionDigits: d});
+const pc = p => p > .99 ? '>99%' : p < .01 ? '<1%' : Math.round(p * 100) + '%';
+const num = s => { s = String(s).trim().replace(',', '.'); return /^\d+(\.\d+)?$/.test(s) ? +s : NaN; };
+const TN = {t1: 'cT1', t2a: 'cT2a', t2b: 'cT2b', t2c: 'cT2c', t3a: 'cT3a', t3b: 'cT3b', t4: 'cT4'};
+const RISK = ['nguy cơ thấp', 'nguy cơ trung bình thuận lợi', 'nguy cơ trung bình không thuận lợi', 'nguy cơ cao, khu trú', 'tiến triển tại chỗ'];
+const li = a => a.filter(Boolean).map(x => `<li>${x}</li>`).join('');
+const facts = a => a.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+const put = (id, h) => { if ($(id).innerHTML !== h) $(id).innerHTML = h; if (id.endsWith('-notes')) $(id).parentElement.hidden = !h; };
+const DAY = 864e5, dnum = s => /^\d{4}-\d\d-\d\d$/.test(s) ? Date.UTC(+s.slice(0, 4), s.slice(5, 7) - 1, +s.slice(8)) / DAY : NaN;
+const dstr = n => { const d = new Date(n * DAY), p = x => String(x).padStart(2, '0'); return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`; };
+const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY; };
+const addM = (n, m) => { const d = new Date(n * DAY), day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + m); d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate())); return d / DAY; };
+let sum = [];                                             // các dòng để sao chép
+
+function field(id, f, msg) {                              // đọc một ô, báo lỗi tại ô đó
+  const s = $(id).value.trim(), v = s === '' ? null : f(num(s)) ? num(s) : NaN, bad = Number.isNaN(v) || $(id).validity.badInput;
+  $(id).setAttribute('aria-invalid', bad); $(id + '-err').textContent = bad ? msg : '';
+  return bad ? null : v;
+}
+function read() {
+  const o = {age: field('age', x => Number.isInteger(x) && x >= 35 && x <= 90, 'Nhập tuổi từ 35 đến 90.'), psa: field('psa', x => x >= .1 && x <= 5000, 'Nhập PSA từ 0,1 ng/mL.')};
+  for (const k of ['health', 'fit', 'gg', 'cn', 'm1', 'pgg', 'epe', 'svi', 'sm']) { const v = rad(k); o[k] = v == null ? null : +v; }
+  for (const k of ['t', 'node', 'psa1', 'rt', 'tab']) o[k] = rad(k);
+  const a = $('taken').value.trim(), b = $('positive').value.trim(), ta = num(a), po = num(b);
+  let e = '';
+  if ((a || b) && !(a && b)) e = 'Nhập cả hai ô, hoặc bỏ trống cả hai.';
+  else if (a && !(Number.isInteger(ta) && Number.isInteger(po) && ta >= 1 && ta <= 100)) e = 'Nhập số nguyên, tối đa 100 mẫu.';
+  else if (a && po > ta) e = 'Số mẫu dương tính không thể lớn hơn tổng số mẫu.';
+  $('core-err').textContent = e; for (const i of ['taken', 'positive']) $(i).setAttribute('aria-invalid', !!e);
+  if (a && b && !e) { o.pos = po; o.neg = ta - po; o.cores = `${po}/${ta} mẫu dương tính`; }
+  o.free = field('free', x => Number.isInteger(x) && x >= 0 && x <= 119, 'Nhập số tháng từ 0 đến 119.');
+  $('f-nodes').hidden = o.node !== '1';
+  o.nodes = o.node === '1' ? field('nodes', x => Number.isInteger(x) && x >= 1 && x <= 60, 'Nhập số hạch từ 1 đến 60.') : 0;
+  o.le = o.age && o.health ? RP.lifeExpectancy(o.age) * o.health : null;
+  o.model = o.psa != null && o.psa <= 100;
+  return o;
+}
+
+/* Biểu đồ đường: xác suất theo năm */
+const charts = {};
+function plot(id, h) { return $(id).firstElementChild ? null : ($(id).innerHTML = h); }
+function curve(id, bfs, css, from) {
+  plot(id, `<div class="key"><span style="--c:var(--live)">Không tái phát sinh hóa</span><span style="--c:var(--pca)">Không tử vong do ung thư</span></div>
+<div class="plot"><svg role="img" aria-label="Biểu đồ xác suất theo số năm sau mổ, số liệu có trong bảng ngay sau"></svg><div class="tip"></div></div>
+<p class="hint" style="text-align:right;margin-top:0">Số năm sau mổ</p>
+<details><summary>Xem số liệu dạng bảng</summary><table><thead><tr><th scope="col">Số năm sau mổ</th><th scope="col">Không tái phát</th><th scope="col">Không tử vong do ung thư</th></tr></thead><tbody></tbody></table></details>`);
+  const host = $(id), svg = host.querySelector('svg'), tip = host.querySelector('.tip');
+  host.querySelector('tbody').innerHTML = [2, 5, 7, 10, 15].map(y => `<tr><td>${y}</td><td>${y > 10 ? 'không có số liệu' : y <= from ? 'đã qua' : pc(bfs(y))}</td><td>${pc(css(y))}</td></tr>`).join('');
+  const draw = () => {
+    const W = svg.clientWidth, H = 240, L = 42, R = 14, T = 12, B = 26; if (!W) return;
+    const X = y => L + y / 15 * (W - L - R), Y = p => T + (1 - p) * (H - T - B);
+    const line = (f, a, b) => { let d = ''; for (let i = 0; i <= 90; i++) { const y = a + (b - a) * i / 90; d += (i ? 'L' : 'M') + X(y).toFixed(1) + ' ' + Y(f(y)).toFixed(1); } return d; };
+    let s = '';
+    for (const p of [0, .25, .5, .75, 1]) s += `<line x1="${L}" x2="${W - R}" y1="${Y(p)}" y2="${Y(p)}" stroke="#2f5678"/><text x="${L - 8}" y="${Y(p) + 4}" text-anchor="end">${p * 100}%</text>`;
+    for (const y of [0, 5, 10, 15]) s += `<text x="${X(y)}" y="${H - 6}" text-anchor="${y === 15 ? 'end' : 'middle'}">${y}</text>`;
+    s += `<path d="${line(css, 0, 15)}" fill="none" stroke="#e0446f" stroke-width="2"/><path d="${line(bfs, 0, 10)}" fill="none" stroke="#3f95e6" stroke-width="2"/>`;
+    s += `<circle cx="${X(10)}" cy="${Y(bfs(10))}" r="4.5" fill="#3f95e6"/><circle cx="${X(15) - 1}" cy="${Y(css(15))}" r="4.5" fill="#e0446f"/>`;
+    s += `<text class="v" x="${X(10) + 9}" y="${Y(bfs(10)) + 15}">${pc(bfs(10))}</text><text class="v" x="${W - R}" y="${Y(css(15)) + 21}" text-anchor="end">${pc(css(15))}</text>`;
+    svg.innerHTML = s + `<g class="x" visibility="hidden"><line y1="${T}" y2="${H - B}" stroke="#fff"/><circle r="4.5" fill="#3f95e6" stroke="#0b2f4f" stroke-width="2"/><circle r="4.5" fill="#e0446f" stroke="#0b2f4f" stroke-width="2"/></g>`;
+    const g = svg.querySelector('.x'), [ln, c1, c2] = g.children;
+    svg.onpointermove = svg.onpointerdown = e => {
+      const y = Math.max(0, Math.min(15, Math.round((e.clientX - svg.getBoundingClientRect().left - L) / (W - L - R) * 15))), x = X(y);
+      ln.setAttribute('x1', x); ln.setAttribute('x2', x); c2.setAttribute('cx', x); c2.setAttribute('cy', Y(css(y)));
+      c1.setAttribute('cx', x); if (y <= 10) c1.setAttribute('cy', Y(bfs(y))); c1.setAttribute('visibility', y <= 10 ? 'inherit' : 'hidden');
+      g.setAttribute('visibility', 'visible');
+      tip.innerHTML = `<b>${y} năm sau mổ</b>${y <= 10 ? `<br>Không tái phát: <b>${bfs(y) === 1 ? '100%' : pc(bfs(y))}</b>` : ''}<br>Không tử vong do ung thư: <b>${y ? pc(css(y)) : '100%'}</b>`;
+      tip.style.visibility = 'visible'; tip.style.transform = `translate(${Math.max(0, Math.min(W - tip.offsetWidth, x > W / 2 ? x - tip.offsetWidth - 12 : x + 12))}px,${H - B - tip.offsetHeight - 6}px)`;
+    };
+    svg.onpointerleave = e => { if (e.pointerType === 'touch') return; g.setAttribute('visibility', 'hidden'); tip.style.visibility = 'hidden'; };
+  };
+  watch(id, svg, draw);
+}
+function watch(id, svg, draw) {
+  const first = !charts[id]; charts[id] = draw; draw();
+  if (first) { const ro = new ResizeObserver(() => charts[id]()); ro.observe(svg); }
+}
+
+/* Tab 1 */
+const CAND = {
+  m1: ['Không phù hợp để cắt tận gốc', 1, 'Bệnh đã di căn xa. EAU khuyến cáo không mổ kèm điều trị nội tiết cho bệnh M1 ngoài thử nghiệm lâm sàng (mức mạnh) [5].'],
+  n1: ['Mổ không phải lựa chọn chuẩn', 1, 'Với cN1 M0, EAU khuyến cáo xạ trị tuyến tiền liệt và hạch chậu, kèm nội tiết (ADT) dài hạn và abiraterone 2 năm (mức mạnh) [5].'],
+  t4: ['Thường không phù hợp để mổ', 1, 'EAU chỉ đặt vấn đề mổ khi u không dính thành chậu và không xâm lấn cơ thắt niệu đạo. Hướng chuẩn là xạ trị kèm ADT ít nhất 2 năm (mức mạnh) [5].'],
+  unfit: ['Không phù hợp để mổ', 1, 'Người bệnh không đủ sức khỏe cho phẫu thuật. Cân nhắc xạ trị nếu kỳ vọng sống trên 10 năm, hoặc theo dõi chờ đợi (watchful waiting) nếu dưới 10 năm [5].'],
+  short: ['Không nên cắt tận gốc', 1, 'Kỳ vọng sống ước tính dưới 10 năm. Với bệnh khu trú chưa có triệu chứng, EAU khuyến cáo theo dõi chờ đợi (watchful waiting) (mức mạnh) [5].'],
+  low: ['Nên theo dõi tích cực trước', 1, 'EAU khuyến cáo theo dõi tích cực (active surveillance) cho nhóm nguy cơ thấp có kỳ vọng sống trên 10 năm (mức mạnh). Mổ ở nhóm này dễ thành điều trị quá mức [5].'],
+  favint: ['Phù hợp để cắt tận gốc', 0, 'EAU khuyến cáo mổ khi kỳ vọng sống trên 10 năm (mức mạnh). Nếu grade group 2, pattern 4 dưới 10%, PSA dưới 10 ng/mL, tới cT2a và ít mẫu dương tính, theo dõi tích cực cũng là một lựa chọn (mức yếu) [5].'],
+  unfint: ['Phù hợp để cắt tận gốc', 0, 'EAU khuyến cáo mổ khi kỳ vọng sống trên 10 năm (mức mạnh) [5]. Nên nói trước với người bệnh về khả năng phải điều trị thêm sau mổ.'],
+  high: ['Có thể mổ nếu chọn lọc', 0, 'EAU khuyến cáo mổ cho người bệnh chọn lọc (mức mạnh), sau khi đã báo trước rằng mổ có thể chỉ là một phần của điều trị đa mô thức [5]. Lựa chọn còn lại là xạ trị kèm ADT 2–3 năm.'],
+  la: ['Chỉ mổ trong kế hoạch đa mô thức', 0, 'Với cT3 cN0, EAU chấp nhận mổ cho người bệnh chọn lọc như một phần của điều trị đa mô thức (mức yếu). Xạ trị kèm ADT dài hạn có khuyến cáo mức mạnh [5].']};
+function pre(o) {
+  const need = [['age', 'tuổi'], ['health', 'sức khỏe chung'], ['fit', 'đủ sức khỏe để mổ hay không'], ['psa', 'PSA'], ['gg', 'grade group'], ['t', 'giai đoạn T'], ['cn', 'hạch chậu'], ['m1', 'di căn xa']].filter(([k]) => o[k] == null).map(x => x[1]);
+  if ($('core-err').textContent) need.push('số mẫu sinh thiết hợp lệ');
+  const sure = o.m1 ? 'm1' : o.cn ? 'n1' : o.t === 't4' ? 't4' : null;
+  if (!sure && need.length) return need;
+  const c = sure || RP.candidate(o), [v, low, why] = CAND[c], full = !need.length, risk = o.psa != null && o.gg && o.t && o.cn != null ? RP.eau(o) : null;
+  const M = !sure && o.model ? RP.preop(o) : null, r10 = M && 100 - Math.round(M.bfs(10) * 100), r5 = M && 100 - Math.round(M.bfs(5) * 100);
+  $('a-v').textContent = v; $('a-v').classList.toggle('low', !!low); $('a-why').textContent = why;
+  $('a-risk').textContent = o.m1 ? '' : [risk != null && `Nhóm EAU: ${RISK[risk]} [5].`, o.le && `Kỳ vọng sống theo tuổi và sức khỏe, chưa tính ung thư: ${vn(o.le, 1)} năm [6].`].filter(Boolean).join(' ');
+  $('a-num').hidden = !M; $('a-off').hidden = !!M;
+  $('a-off').textContent = sure ? 'Không hiện xác suất vì mô hình MSKCC chỉ dùng cho bệnh khu trú hoặc cT3, chưa có hạch và chưa di căn.' : 'PSA trên 100 ng/mL nằm ngoài phạm vi mô hình MSKCC nên không có xác suất.';
+  sum = ['TRƯỚC MỔ', [o.age && `${o.age} tuổi`, o.psa != null && `PSA ${vn(o.psa, o.psa % 1 ? 1 : 0)} ng/mL`, o.gg && `grade group ${o.gg}`, o.t && TN[o.t], o.cores, o.cn != null && 'cN' + o.cn, o.m1 != null && 'M' + o.m1].filter(Boolean).join(', '), `${v}. ${why}`];
+  if (risk != null && !o.m1) sum.push(`Nhóm EAU: ${RISK[risk]}`);
+  if (o.le && !o.m1) sum.push(`Kỳ vọng sống theo tuổi và sức khỏe: ${vn(o.le, 1)} năm`);
+  if (M) {
+    $('a-ok').textContent = pc(M.bfs(10)); $('a-no').textContent = pc(1 - M.bfs(10)); $('a-b1').style.flex = M.bfs(10); $('a-b2').style.flex = 1 - M.bfs(10);
+    $('a-multi').textContent = `Trong 100 người giống người bệnh này, khoảng ${r10} người tái phát sinh hóa trong 10 năm, ${r5} người trong số đó ở 5 năm đầu. Đây là số gần đúng cho nhu cầu điều trị phối hợp: người tái phát được bàn xạ cứu vớt, có hoặc không kèm nội tiết; người nguy cơ thấp sau tái phát có thể chỉ theo dõi [5].`;
+    put('a-facts', facts([['Không tái phát sau 5 năm', pc(M.bfs(5))], ['Không tử vong do ung thư sau 15 năm', pc(M.css(15))]]));
+    put('a-path', [['Còn khu trú trong tuyến', M.ocd], ['Xâm lấn ngoài vỏ bao', M.ece], ['Xâm lấn túi tinh', M.svi], ['Hạch chậu dương tính', M.lni]].map(([k, p]) => `<div class="r"><span>${k}</span><b>${pc(p)}</b><div class="t"><i style="width:${(p * 100).toFixed(1)}%"></i></div></div>`).join(''));
+    curve('a-chart', M.bfs, M.css, 0);
+    sum.push(`Nếu chỉ mổ: không tái phát sinh hóa 5 năm ${pc(M.bfs(5))}, 10 năm ${pc(M.bfs(10))}; không tử vong do ung thư 15 năm ${pc(M.css(15))}`, `Giải phẫu bệnh dự kiến: ngoài vỏ bao ${pc(M.ece)}, túi tinh ${pc(M.svi)}, hạch chậu ${pc(M.lni)}`);
+  }
+  const hi = c === 'high' || c === 'la', op = !low;
+  put('a-notes', li([
+    c === 'm1' && 'Điều trị toàn thân là chính. Xạ trị vào tuyến tiền liệt được bàn riêng khi di căn thể tích thấp [5].',
+    c === 'short' && 'Kỳ vọng sống ở đây chỉ dựa vào tuổi và nhóm sức khỏe do bác sĩ chọn. Kết quả gần mốc 10 năm thì nên đánh giá bệnh kèm kỹ hơn trước khi quyết định [7].',
+    c === 'low' && 'Mổ được đặt ra khi sinh thiết lại lên grade group 3 trở lên, hoặc có dạng sàng (cribriform) hay ung thư trong ống [5].',
+    hi && `Tính chung cả nhóm nguy cơ cao, gần một nửa không tái phát sau 5 năm dù không điều trị đa mô thức [5]${M ? `; xác suất riêng của người bệnh này là ${pc(M.bfs(5))} [1]` : ''}. ADT đơn thuần trước mổ không được chỉ định [5].`,
+    hi && `Thử nghiệm PROTEUS (2.109 người, công bố 2026, sau bản EAU này) thêm apalutamide vào ADT 6 chu kỳ trước và 6 chu kỳ sau mổ. Sống không di căn 5 năm là 78,2% so với 73,5% ở nhóm ADT và giả dược (HR 0,80; KTC 95% 0,67–0,96); tác dụng phụ độ 3–4 là 39,6% so với 31,0% [8]. So với chỉ mổ, trong phân tích phụ trên 408 người, sống không biến cố 3 năm là 63% so với 41% (HR 0,38) [9]. ${o.gg === 5 ? 'Grade group 5 đạt tiêu chuẩn mô học của thử nghiệm.' : o.gg === 4 ? 'Grade group 4 chỉ đạt tiêu chuẩn mô học khi đủ số mẫu nguy cơ cao, cần đối chiếu đề cương.' : 'Người bệnh này không có grade group 4–5; đối chiếu tiêu chuẩn chọn bệnh trước khi áp dụng.'}`,
+    op && M && `Nguy cơ ngoài vỏ bao ${pc(M.ece)} tính cho cả tuyến, không tách từng bên. Bảo tồn thần kinh dành cho bên có nguy cơ ngoài vỏ bao thấp (mức mạnh) [5]; cần xem thêm MRI và vị trí mẫu dương tính.`,
+    op && M && `Nguy cơ hạch dương tính ${pc(M.lni)}. Nếu nạo hạch thì phải nạo rộng (mức mạnh) [5]. Mô hình phương Tây có thể ước tính quá cao ở người châu Á: tại một trung tâm, 66,8% người bệnh vượt ngưỡng 7% của Briganti nhưng chỉ 8,6% có hạch dương tính [20].`,
+    op && 'Sau mổ 12 tháng, nghiên cứu LAPPRO ghi nhận 21% tiểu không kiểm soát và 70–75% rối loạn cương, mổ robot và mổ mở gần như nhau về tiểu không kiểm soát [21].',
+    o.age >= 70 && !['m1', 'n1'].includes(c) && 'Ở người bệnh cao tuổi, sàng lọc sức khỏe bằng G8, mini-COG và Clinical Frailty Scale trước khi quyết định (mức mạnh). G8 từ 14 điểm trở xuống cần đánh giá lão khoa đầy đủ [5].']));
+  $('mini-a').textContent = v; $('mini-b').textContent = M ? pc(M.bfs(10)) + ' sau 10 năm' : '';
+}
+
+/* Tab 2 */
+const ADJ = {
+  watch: ['Chưa cần, theo dõi PSA', 0, 'Không thuộc nhóm EAU khuyến cáo xạ trị bổ trợ. Đo PSA định kỳ và xạ cứu vớt sớm khi PSA tăng. Phân tích gộp ba thử nghiệm cho kết quả tương đương: sống không biến cố 5 năm 89% khi xạ bổ trợ và 88% khi xạ cứu vớt sớm (HR 0,95; KTC 95% 0,75–1,21) [10].'],
+  art: ['Nên bàn xạ trị bổ trợ', 0, 'Trong nghiên cứu hồi cứu 26.118 người, nhóm giải phẫu bệnh xấu không có hạch dương tính tử vong chung thấp hơn khi xạ bổ trợ so với xạ cứu vớt sớm (HR 0,33; KTC 95% 0,13–0,85) [11].'],
+  n1low: ['Hạch dương tính, có ba hướng', 0, 'Sau nạo hạch rộng, EAU đưa ra ba hướng để bàn với người bệnh: ADT bổ trợ, ADT kèm xạ trị, hoặc theo dõi nếu tối đa 2 hạch dương tính và PSA không đo được (mức yếu) [5].'],
+  n1high: ['Nên điều trị phối hợp sau mổ', 1, 'Từ 3 hạch dương tính trở lên, theo dõi đơn thuần không nằm trong khuyến cáo EAU. Hai hướng còn lại là ADT bổ trợ, hoặc ADT kèm xạ trị (mức yếu) [5].'],
+  persist: ['PSA còn đo được sau mổ', 1, 'PSA từ 0,1 ng/mL sau mổ 4–8 tuần là PSA tồn dư, không còn là điều trị bổ trợ. Đo lại để chắc chắn, vì PSA lấy trước tuần thứ 5 hay cao giả. Nếu vẫn cao, chụp PSMA PET và bàn xạ cứu vớt kèm nội tiết (mức yếu) [5].']};
+function post(o) {
+  $('carry-pre').textContent = `Trước mổ: ${o.age ? o.age + ' tuổi' : 'chưa có tuổi'}, ${o.psa != null ? 'PSA ' + vn(o.psa, o.psa % 1 ? 1 : 0) : 'chưa có PSA'}${o.gg ? ', grade group ' + o.gg : ''}${o.t ? ', ' + TN[o.t] : ''}.`;
+  const need = [['age', 'tuổi (tab Trước mổ)'], ['psa', 'PSA trước mổ (tab Trước mổ)'], ['pgg', 'grade group bệnh phẩm'], ['epe', 'xâm lấn ngoài vỏ bao'], ['svi', 'xâm lấn túi tinh'], ['sm', 'diện cắt'], ['node', 'hạch chậu'], ['nodes', 'số hạch dương tính'], ['psa1', 'PSA sau mổ'], ['free', 'số tháng chưa tái phát']].filter(([k]) => o[k] == null).map(x => x[1]);
+  if (need.length) return need;
+  const lni = +(o.node === '1'), persist = o.psa1 === '1', a = RP.adjuvant({...o, psa1: persist, lni}), [v, low, why] = ADJ[a];
+  const pT = o.svi ? 'pT3b' : o.epe ? 'pT3a' : 'pT2', cl = o.gg && o.t && o.t !== 't4';
+  const M = o.model && !persist ? RP.postop({...o, lni, gg: cl ? o.gg : null, t: cl ? o.t : null}) : null, C = RP.capras({...o, lni}), y0 = o.free / 12;
+  $('b-v').textContent = v; $('b-v').classList.toggle('low', !!low);
+  $('b-why').textContent = (a === 'art' ? `Grade group ${o.pgg} và ${pT}: EAU khuyến cáo xạ trị bổ trợ khi pN0 (mức yếu) [5]. ` : '') + why; $('b-num').hidden = !M;
+  sum = ['SAU MỔ', `${pT} ${{x: 'pNx', 0: 'pN0', 1: `pN1 (${o.nodes} hạch)`}[o.node]}, R${o.sm}, grade group ${o.pgg}, PSA sau mổ ${{x: 'chưa đo', 0: 'dưới 0,1', 1: 'từ 0,1'}[o.psa1]} ng/mL`, `${v}. ${$('b-why').textContent}`];
+  if (M) {
+    $('b-sub').textContent = `Đến mốc 10 năm sau mổ${o.free ? `, đã qua ${o.free} tháng chưa tái phát` : ''} [2]`;
+    $('b-ok').textContent = pc(M.bfs(10)); $('b-no').textContent = pc(1 - M.bfs(10)); $('b-b1').style.flex = M.bfs(10); $('b-b2').style.flex = 1 - M.bfs(10);
+    put('b-facts', facts([['Không tái phát đến mốc 5 năm', y0 >= 5 ? 'đã qua' : pc(M.bfs(5))], ['Không tử vong do ung thư sau 15 năm', pc(M.css(15))]]));
+    curve('b-chart', M.bfs, M.css, y0);
+    sum.push(`Nếu chỉ mổ: không tái phát sinh hóa đến 5 năm ${y0 >= 5 ? '(đã qua)' : pc(M.bfs(5))}, 10 năm ${pc(M.bfs(10))}; không tử vong do ung thư 15 năm ${pc(M.css(15))}`);
+  }
+  const G = ['nguy cơ thấp', 'nguy cơ trung bình', 'nguy cơ cao'][C.group];
+  $('b-csub').textContent = `${C.total}/12 điểm, ${G} [3]`;
+  put('b-ct', [['PSA trước mổ', 'psa'], ['Điểm Gleason bệnh phẩm', 'gs'], ['Diện cắt dương tính', 'sm'], ['Xâm lấn ngoài vỏ bao', 'epe'], ['Xâm lấn túi tinh', 'svi'], ['Hạch dương tính', 'lni']].map(([k, i]) => `<tr><td>${k}</td><td>${C.p[i]}</td></tr>`).join('') + `<tr class="on"><td>Tổng</td><td>${C.total}</td></tr>`);
+  $('b-cnote').textContent = `Người bệnh ${C.total >= 9 ? 'từ 9 điểm' : C.total + ' điểm'} trong nghiên cứu gốc (3.837 người) không tiến triển sau 3 năm ${vn(C.pfp[0], 1)}%, sau 5 năm ${vn(C.pfp[1], 1)}% [3]. Khi kiểm định trên 2.670 người của SEARCH, nhóm ${G} chỉ đạt ${C.search5}% sau 5 năm [4].`;
+  sum.push(`CAPRA-S ${C.total}/12, ${G}`);
+  put('b-notes', li([
+    o.psa1 === 'x' && 'Chưa có PSA sau mổ. Đo ở tuần 5–8; kết quả từ 0,1 ng/mL sẽ đổi hẳn hướng xử trí [5].',
+    persist && 'So với người có PSA không đo được, nhóm PSA tồn dư có tỷ lệ sống không di căn 15 năm 53,0% so với 93,2%, sống không tử vong do ung thư 75,5% so với 96,2%. Xạ cứu vớt đi kèm tử vong chung thấp hơn (HR 0,37) [23].',
+    persist && 'Mô hình MSKCC không áp dụng khi PSA còn đo được, nên không hiện xác suất [2].',
+    !persist && !lni && 'Không dùng ADT bổ trợ cho người bệnh pN0 (mức mạnh) [5].',
+    a === 'art' && 'Vì khuyến cáo ở mức yếu, theo dõi sát rồi xạ cứu vớt sớm vẫn là phương án cần trình bày. Phân tích gộp ba thử nghiệm không thấy xạ bổ trợ tốt hơn, nhưng ít người bệnh nguy cơ rất cao [10,11].',
+    a === 'art' && o.node === 'x' && 'Khuyến cáo trên viết cho pN0. Người bệnh này chưa nạo hạch (pNx) nên chưa loại trừ được hạch dương tính.',
+    a === 'watch' && (o.epe || o.svi || o.sm) && `Có yếu tố xấu (${[o.svi || o.epe ? pT : '', o.sm ? 'R1' : ''].filter(Boolean).join(', ')}): đo PSA đúng hẹn để còn xạ cứu vớt được trước khi PSA vượt 0,25 ng/mL [5].`,
+    lni && !persist && (o.nodes >= 4 ? 'Từ 4 hạch dương tính, xạ bổ trợ đi kèm tử vong chung 7 năm 7,7% so với 23,4% khi xạ cứu vớt sớm (nghiên cứu hồi cứu) [12].' : 'Với 1–3 hạch dương tính, tử vong chung 7 năm không khác nhau giữa xạ bổ trợ và xạ cứu vớt sớm: 14,3% và 13,9% [12].'),
+    M && !cl && 'Thiếu grade group sinh thiết hoặc giai đoạn T, hoặc cT4, nên dùng mô hình chỉ có giải phẫu bệnh.',
+    M && 'Xác suất chỉ đúng khi PSA sau mổ dưới 0,05 ng/mL và chưa điều trị thêm [2]. Nếu xạ trị hoặc dùng nội tiết, không dùng các số này nữa.',
+    !o.model && !persist && 'PSA trước mổ trên 100 ng/mL nằm ngoài phạm vi mô hình MSKCC nên không có xác suất.']));
+  $('mini-a').textContent = v; $('mini-b').textContent = M ? pc(M.bfs(10)) + ' sau 10 năm' : '';
+}
+
+/* Tab 3 */
+const N = 12;
+function rows(op) {
+  let last = -1, err = ''; const pts = [];
+  for (let i = 0; i < N; i++) {
+    const d = $('d' + i), v = $('v' + i), ds = d.value, vs = v.value.trim(); if (ds || vs) last = i;
+    let bad = '';
+    if (ds || vs) {
+      const lt = /^[<≤]/.test(vs), x = num(vs.replace(/^[<≤]\s*/, '')), t = dnum(ds);
+      if (Number.isNaN(t) || !vs) bad = 'Mỗi dòng cần cả ngày đo và kết quả.';
+      else if (Number.isNaN(x)) bad = 'Kết quả PSA phải là số, ví dụ 0,12 hoặc <0,1.';
+      else if (lt && x > .1) bad = 'Xét nghiệm chỉ đo được từ trên 0,1 ng/mL không đủ nhạy để theo dõi sau mổ.';
+      else if (t > today()) bad = 'Ngày đo nằm sau hôm nay.';
+      else if (t <= op) bad = 'Ngày đo phải sau ngày mổ.';
+      else if (pts.some(p => p.t === t)) bad = 'Có hai kết quả cùng một ngày.';
+      else pts.push({t, v: lt ? 0 : x, lt, s: lt ? '<' + vn(x, String(x).split('.')[1]?.length || 0) : vn(x, Math.max(1, Math.min(3, String(x).split('.')[1]?.length || 0)))});
+    }
+    d.setAttribute('aria-invalid', !!bad && (!vs || !ds ? !ds : !/số|nhạy/.test(bad))); v.setAttribute('aria-invalid', !!bad && (!vs || /số|nhạy/.test(bad)));
+    err ||= bad;
+  }
+  for (let i = 0; i < N; i++) $('row' + i).hidden = i > Math.max(3, last + 1);
+  $('rows-err').textContent = err;
+  return {pts: pts.sort((a, b) => a.t - b.t), err};
+}
+function psaChart(pts, op) {
+  plot('c-chart', '<div class="plot"><svg role="img" aria-label="Biểu đồ PSA theo thời gian, số liệu là các dòng đã nhập"></svg><div class="tip"></div></div><p class="hint" style="text-align:right;margin-top:0">Số tháng sau mổ</p>');
+  const svg = $('c-chart').querySelector('svg'), tip = $('c-chart').querySelector('.tip');
+  watch('c-chart', svg, () => {
+    const W = svg.clientWidth, H = 240, L = 46, R = 44, T = 16, B = 26; if (!W) return;
+    const mo = p => (p.t - op) / 30.4375, xm = Math.max(12, Math.ceil(mo(pts[pts.length - 1]) / 6) * 6), top = Math.max(.6, ...pts.map(p => p.v)) * 1.25, lo = .06;
+    const X = m => L + m / xm * (W - L - R), Y = v => T + (Math.log(top) - Math.log(Math.max(v, lo))) / (Math.log(top) - Math.log(lo)) * (H - T - B);
+    let s = '';
+    const ticks = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].filter(v => v <= top); let ly = 1e9;
+    for (const v of ticks) { const y = Y(v), on = v === .2; s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="${on ? '#b9cde0' : '#2f5678'}"${on ? ' stroke-dasharray="5 4"' : ''}/>`; if (ly - y > 17) { s += `<text x="${L - 8}" y="${y + 4}" text-anchor="end">${vn(v, v < 1 ? 1 : 0)}</text>`; ly = y; } }
+    s += `<text x="${L - 8}" y="${Y(lo) + 4}" text-anchor="end">&lt;0,1</text>`;
+    const st = xm / 6 > 8 ? 12 * Math.ceil(xm / 12 / 7) : W < 420 && xm > 24 ? 12 : 6;
+    for (let m = 0; m <= xm; m += st) s += `<text x="${X(m)}" y="${H - 6}" text-anchor="middle">${m}</text>`;
+    s += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + X(mo(p)).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('')}" fill="none" stroke="#3f95e6" stroke-width="2"/>`;
+    s += pts.map(p => `<circle cx="${X(mo(p))}" cy="${Y(p.v)}" r="5" fill="${p.v < .1 ? '#0b2f4f' : '#3f95e6'}" stroke="${p.v < .1 ? '#3f95e6' : '#0b2f4f'}" stroke-width="2"/>`).join('');
+    const z = pts[pts.length - 1]; s += `<text class="v" x="${X(mo(z)) + 9}" y="${Y(z.v) + 5}">${z.s.replace('<', '&lt;')}</text>`;
+    svg.innerHTML = s;
+    svg.onpointermove = svg.onpointerdown = e => {
+      const x = e.clientX - svg.getBoundingClientRect().left, p = pts.reduce((a, b) => Math.abs(X(mo(b)) - x) < Math.abs(X(mo(a)) - x) ? b : a), px = X(mo(p));
+      tip.innerHTML = `${dstr(p.t)}<br><b>${p.s.replace('<', '&lt;')} ng/mL</b>, tháng thứ ${vn(mo(p), 1)}`; tip.style.visibility = 'visible';
+      const py = Y(p.v), h = tip.offsetHeight; tip.style.transform = `translate(${Math.max(0, Math.min(W - tip.offsetWidth, px - tip.offsetWidth / 2))}px,${py - h - 12 > 0 ? py - h - 12 : py + 14}px)`;
+    };
+    svg.onpointerleave = e => { if (e.pointerType === 'touch') return; tip.style.visibility = 'hidden'; };
+  });
+}
+function fu(o) {
+  $('carry-post').textContent = o.pgg ? `Grade group bệnh phẩm: ${o.pgg}.` : 'Chưa có grade group bệnh phẩm.';
+  const ops = $('op').value, op = dnum(ops), badOp = !Number.isNaN(op) && op > today(); $('op').setAttribute('aria-invalid', badOp); $('op-err').textContent = badOp ? 'Ngày mổ nằm sau hôm nay.' : '';
+  const {pts, err} = rows(Number.isNaN(op) ? -1e9 : op), need = [];
+  if (Number.isNaN(op) || badOp) need.push('ngày mổ'); if (!o.pgg) need.push('grade group bệnh phẩm (tab Sau mổ)'); if (o.rt == null) need.push('đã xạ trị hay chưa');
+  if (err) need.push('kết quả PSA hợp lệ'); else if (!pts.length) need.push('ít nhất một kết quả PSA');
+  if (need.length) return need;
+  const rt = o.rt === '1', s0 = RP.status(pts, op), s = rt && s0 === 'early' ? 'persist' : s0, z = pts[pts.length - 1], dp = RP.dtPoints(pts), D = dp.length >= 3 ? RP.psadt(dp) : null, dt = D ? D.months : null, rise = dt != null && dt < Infinity;
+  const rec = s === 'bcr', risk = rec && !rt ? RP.bcrRisk(dt, o.pgg) : null, up = rec || (rt && rise), flat = rt && !up && dt === Infinity;
+  let v, low = 0, why;
+  if (s === 'clear') { v = 'PSA không đo được'; why = 'PSA dưới 0,1 ng/mL. Theo dõi tiếp theo lịch, chưa cần thăm dò hay điều trị thêm [5].'; }
+  else if (s === 'ultra') { v = 'PSA tăng dần nhưng còn dưới 0,1'; why = 'Ba lần đo siêu nhạy liên tiếp tăng dần. Chưa đủ để gọi là tái phát sinh hóa; đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.'; }
+  else if (s === 'early') { v = 'Đo quá sớm, cần đo lại'; why = 'Trong nhóm đo PSA trong 3 tuần đầu sau mổ, 77% có PSA trên 0,1 ng/mL nhưng chỉ 21% còn đo được khi thử lại [5]. Đo lại từ tuần thứ 5.'; }
+  else if (up && rt) { v = 'PSA tăng sau xạ trị'; low = 1; why = 'Đã xạ trị sau mổ nên hướng tiếp theo là tìm vị trí tái phát và cân nhắc điều trị toàn thân theo PSA-DT.'; }
+  else if (flat) { v = 'PSA không tăng sau xạ trị'; why = 'Các lần đo trong 12 tháng gần nhất không tăng. Đo tiếp mỗi 6 tháng trong 3 năm đầu [5].'; }
+  else if (rt) { v = 'PSA đo được sau xạ trị, cần đo thêm'; why = 'Chưa đủ số lần đo để biết PSA đang giảm hay tăng. Đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.'; }
+  else if (s === 'persist') { v = 'PSA tồn dư sau mổ'; low = 1; why = 'PSA chưa lần nào xuống dưới 0,1 ng/mL. Chụp PSMA PET và bàn xạ cứu vớt kèm nội tiết (mức yếu) [5].'; }
+  else if (s === 'check') { v = 'PSA đo được, cần đo lại'; why = 'Chưa đủ hai lần tăng liên tiếp để kết luận tái phát sinh hóa. Đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.'; }
+  else if (risk === 0) { v = 'Tái phát sinh hóa, nguy cơ thấp'; low = 1; why = 'PSA đã tăng hai lần liên tiếp. PSA-DT trên 12 tháng và grade group dưới 4: EAU cho phép theo dõi PSA (mức yếu); xạ cứu vớt sớm vẫn là lựa chọn [5].'; }
+  else if (risk === 1) { v = 'Tái phát sinh hóa, nguy cơ cao'; low = 1; why = 'PSA đã tăng hai lần liên tiếp. Nên xạ cứu vớt sớm, ít nhất 64 Gy, không chờ PSA đạt một ngưỡng nào (mức mạnh) [5].'; }
+  else { v = 'Tái phát sinh hóa'; low = 1; why = 'PSA đã tăng hai lần liên tiếp nhưng chưa đủ số liệu tính PSA-DT để xếp nhóm nguy cơ. EAU khuyến cáo xạ cứu vớt sớm sau hai lần tăng liên tiếp (mức mạnh) [5].'; }
+  $('c-v').textContent = v; $('c-v').classList.toggle('low', !!low); $('c-why').textContent = why;
+  put('c-facts', facts([['PSA gần nhất (ng/mL)', z.s.replace('<', '&lt;')], ['Thời gian nhân đôi PSA', dt == null ? 'chưa tính được' : rise ? vn(dt, 1) + ' tháng' : 'không tăng']]));
+  psaChart(pts, op);
+  const srt = !rt && ['bcr', 'persist'].includes(s), far = rt && up;
+  put('c-notes', li([
+    dt == null && z.v >= .1 && s !== 'early' && 'Để tính PSA-DT cần ít nhất 3 kết quả từ 0,1 ng/mL trong 12 tháng, cách nhau từ 4 tuần [5].',
+    risk === 1 && `Xếp nguy cơ cao vì ${[dt != null && dt <= 12 && 'PSA-DT không quá 12 tháng', o.pgg >= 4 && `grade group bệnh phẩm ${o.pgg}`].filter(Boolean).join(' và ')}. Trong 1.125 người tái phát sau mổ, nhóm này có nguy cơ di căn cao gấp 3,5 lần và tử vong do ung thư gấp 5,1 lần nhóm nguy cơ thấp [15].`,
+    risk === 1 && o.pgg < 4 && dt > 6 && 'Ở hai nhóm người bệnh châu Á, PSA-DT 6–12 tháng với điểm Gleason tới 7 có tiên lượng gần giống nhóm nguy cơ thấp; tác giả đề nghị lấy mốc 6 tháng [16].',
+    srt && `Nếu xạ cứu vớt lúc này (PSA ${z.s} ng/mL), khoảng ${RP.srt5(z.v)}% không thất bại sinh hóa sau 5 năm${z.v > 2 ? '' : `; con số này ${z.v > .2 ? 'là 71% khi PSA tới 0,2 và ' : ''}giảm còn 37% khi PSA trên 2 ng/mL`} [13]. Xạ khi PSA trên 0,25 ng/mL đi kèm tử vong chung cao hơn (AHR 1,49; KTC 95% 1,11–2,00) [5].`,
+    srt && 'Nội tiết kèm xạ cứu vớt được EAU khuyến cáo ở mức yếu [5]. Trong RADICALS-HD, thêm 6 tháng không cải thiện sống không di căn 10 năm so với không dùng (79,2% và 80,4%) [24]; 24 tháng tốt hơn 6 tháng (78,1% và 71,9%; HR 0,77) [25].',
+    srt && (z.v > .2 ? 'PSA trên 0,2 ng/mL: chụp PSMA PET nếu kết quả làm thay đổi điều trị (mức yếu). Vẫn xạ cứu vớt sớm kể cả khi PET âm tính [5].' : 'PSMA PET được đặt ra khi PSA trên 0,2 ng/mL và kết quả làm thay đổi điều trị (mức yếu) [5].'),
+    (far || risk === 0) && dt > 12 && 'Không dùng ADT khi chưa di căn và PSA-DT trên 12 tháng (mức mạnh) [5].',
+    (far || risk === 1) && dt != null && dt <= 9 && `PSA-DT không quá 9 tháng${rt ? '' : ' (tính cho trường hợp đã xạ trị hoặc không xạ trị được)'}: enzalutamide kèm ADT nếu chưa di căn trên hình ảnh quy ước (mức mạnh) [5]. EMBARK chọn người có PSA từ 1 ng/mL sau mổ; sống còn toàn bộ 8 năm 78,9% so với 69,5% khi chỉ dùng leuprolide (HR 0,60) [26,27].${z.v < 1 ? ` PSA hiện tại ${z.s} ng/mL chưa tới mức đó.` : ''}`,
+    far && dt > 9 && dt <= 12 && 'PSA-DT trên 9 đến 12 tháng: nằm ngoài tiêu chuẩn EMBARK, nên hội chẩn đa chuyên khoa và chụp PSMA PET nếu kết quả làm thay đổi điều trị [5].',
+    s === 'check' && !rt && 'Nếu lần đo tới tiếp tục tăng, bàn xạ cứu vớt ngay, không chờ PSA tới 0,2 ng/mL [5].',
+    s === 'clear' && 'Khoảng một nửa số tái phát xuất hiện sau năm thứ 3, có trường hợp sau 20 năm, nên vẫn đo PSA hằng năm về sau [5].',
+    s === 'clear' && 'Nếu PSA đo được trở lại, đo lại sau ít nhất 4 tuần rồi nhập thêm vào đây để tính PSA-DT.']));
+  /* Lịch */
+  let sch = [];
+  if (s === 'clear') {
+    $('c-ssub').textContent = 'PSA và khám mỗi 6 tháng trong 3 năm đầu, sau đó mỗi năm [5]';
+    const ms = [6, 12, 18, 24, 30, 36]; for (let m = 48; m <= 360; m += 12) ms.push(m);
+    const cut = z.t + 60; sch = ms.map(m => [m < 36 || m === 36 ? `Tháng thứ ${m}` : `Năm thứ ${m / 12}`, addM(op, m)]).filter(x => x[1] > cut).slice(0, 4).map(([k, d]) => [k, dstr(d) + (d < today() ? ' (đã quá hẹn)' : '')]);
+  } else if (s === 'early') { $('c-ssub').textContent = 'Đo lại PSA trước khi quyết định'; sch = [['Đo lại PSA', `${dstr(op + 35)} đến ${dstr(op + 56)}`]]; }
+  else if ((s === 'check' && !rt) || s === 'ultra') { $('c-ssub').textContent = 'Đo lại PSA để xác nhận'; sch = [['Đo lại PSA', `từ ${dstr(z.t + 28)}`]]; }
+  else if (rt && !up) { $('c-ssub').textContent = flat ? 'PSA và khám mỗi 6 tháng trong 3 năm đầu, sau đó mỗi năm [5]' : 'Đo lại PSA để xác nhận'; sch = [['Đo lại PSA', flat ? dstr(addM(z.t, 6)) : `từ ${dstr(z.t + 28)}`]]; }
+  else $('c-ssub').textContent = rt ? 'Đo PSA mỗi 3–6 tháng, nhất là khi đang dùng ADT [5].' : risk === 0 ? 'Hội chẩn để chọn giữa theo dõi PSA và xạ cứu vớt sớm.' : 'Hẹn hội chẩn với bác sĩ xạ trị ngay trong đợt này. Sau xạ trị, đo PSA mỗi 6 tháng trong 3 năm đầu [5].';
+  $('c-tab').hidden = !sch.length; put('c-sch', sch.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join(''));
+  sum = ['THEO DÕI PSA', `Mổ ngày ${dstr(op)}, grade group bệnh phẩm ${o.pgg}, ${rt ? 'đã' : 'chưa'} xạ trị sau mổ`, 'PSA: ' + pts.map(p => `${dstr(p.t)}: ${p.s}`).join('; '), `PSA-DT: ${dt == null ? 'chưa tính được' : rise ? vn(dt, 1) + ' tháng' : 'PSA không tăng'}`, `${v}. ${why}`, ...sch.slice(0, 1).map(x => `Mốc tiếp theo: ${x[0].toLowerCase()}, ${x[1]}`)];
+  $('mini-a').textContent = v; $('mini-b').textContent = rise ? 'PSA-DT ' + vn(dt, 1) + ' tháng' : '';
+}
+
+function render() {
+  const o = read(), k = o.tab || 'pre', need = {pre, post, fu}[k](o);
+  for (const t of ['pre', 'post', 'fu']) { $('f-' + t).hidden = t !== k; $('r-' + t).hidden = t !== k || !!need; }
+  $('miss').hidden = !need; $('copy').hidden = !!need;
+  if (need) { $('miss-t').textContent = need.join(', ').replace(/^./, c => c.toUpperCase()) + '.'; $('mini-a').textContent = 'Còn thiếu số liệu'; $('mini-b').textContent = ''; }
+  else for (const id of ['a-chart', 'b-chart', 'c-chart']) charts[id]?.();       // vẽ lại sau khi khung hiện ra
+  $('le-hint').textContent = o.le ? `Kỳ vọng sống ước tính ${vn(o.le, 1)} năm. Nhóm tốt cộng 50%, nhóm kém trừ 50% so với bảng sống [6,7].` : 'Nhóm tốt cộng 50%, nhóm kém trừ 50% kỳ vọng sống so với bảng sống [6,7].';
+  $('copied').textContent = '';
+}
+const tabTo = k => { $('tab-' + k).checked = true; $('tab-' + k).dispatchEvent(new Event('input', {bubbles: true})); };
+form.addEventListener('submit', e => e.preventDefault());
+form.addEventListener('input', render);
+form.addEventListener('change', render);
+for (const b of form.querySelectorAll('[data-go]')) b.onclick = () => { tabTo(b.dataset.go); $('tab-' + b.dataset.go).focus(); };
+$('clear').onclick = () => {
+  for (const e of form.querySelectorAll('input')) if (e.name !== 'tab') { if (e.type === 'radio') e.checked = false; else e.value = ''; }
+  render(); (rad('tab') === 'fu' ? $('op') : rad('tab') === 'post' ? $('pgg-1') : $('age')).focus();
+};
+$('reset').onclick = () => { const k = rad('tab'); form.reset(); $('tab-' + k).checked = true; render(); };
+$('copy').onclick = async () => {
+  const t = [...sum.map(x => x.replace(/ \[\d+(,\d+)*\]/g, '')), 'Công cụ hỗ trợ tham khảo. Nguồn: nomogram MSKCC, CAPRA-S, EAU 2026.'].join('\n');
+  try { await navigator.clipboard.writeText(t); $('copied').textContent = 'Đã sao chép'; } catch { $('copied').textContent = 'Trình duyệt chưa cho sao chép'; }
+};
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

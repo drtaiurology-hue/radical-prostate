@@ -1,0 +1,41 @@
+import {createRequire} from 'module'; import {readFileSync} from 'fs'; import assert from 'assert';
+const RP = createRequire(import.meta.url)('./engine.js'), fx = JSON.parse(readFileSync(new URL('./mskcc-fixtures.json', import.meta.url)));
+const r = x => Math.min(99, Math.max(1, Math.round(100 * x)));   // MSKCC hiển thị số nguyên, chặn 1-99
+let n = 0; const eq = (a, b, m) => { assert.strictEqual(a, b, m); n++; };
+for (const {in: c, msk: m} of fx.pre) { const o = RP.preop(c), k = JSON.stringify(c);
+  eq(r(o.bfs(5)), m.b5, k + ' b5'); eq(r(o.bfs(10)), m.b10, k + ' b10'); eq(r(o.css(15)), m.css15, k + ' css15');
+  for (const f of ['ocd', 'ece', 'lni', 'svi']) eq(r(o[f]), m[f], k + ' ' + f); }
+for (const {in: c, msk: m} of fx.post) { const o = RP.postop(c), k = JSON.stringify(c);
+  for (const y of [2, 5, 7, 10]) if (m['b' + y] != null) eq(r(o.bfs(y)), m['b' + y], k + ' b' + y);
+  eq(r(o.css(15)), m.css15, k + ' css15'); }
+// CAPRA-S: điểm biên và tổng tối đa 12
+const base = {psa: 6, pgg: 1, sm: 0, epe: 0, svi: 0, lni: 0};
+eq(RP.capras(base).total, 0); eq(RP.capras({...base, psa: 6.01}).total, 1); eq(RP.capras({...base, psa: 10.01}).total, 2); eq(RP.capras({...base, psa: 20.01}).total, 3);
+eq(RP.capras({...base, pgg: 2}).total, 1); eq(RP.capras({...base, pgg: 3}).total, 2); eq(RP.capras({...base, pgg: 4}).total, 3); eq(RP.capras({...base, pgg: 5}).total, 3);
+eq(RP.capras({psa: 30, pgg: 5, sm: 1, epe: 1, svi: 1, lni: 1}).total, 12); eq(RP.capras({psa: 30, pgg: 5, sm: 1, epe: 1, svi: 1, lni: 1}).group, 2);
+// Nhóm nguy cơ EAU 2026, bảng 4.3
+const g = (psa, gg, t = 't1', cn = 0) => RP.eau({psa, gg, t, cn});
+eq(g(9.9, 1), 0); eq(g(10, 1), 1); eq(g(20, 1), 1); eq(g(9.9, 2), 1); eq(g(10, 2), 2); eq(g(5, 3), 2); eq(g(20.1, 1), 3); eq(g(5, 4), 3); eq(g(5, 1, 't3a'), 4); eq(g(5, 1, 't2a', 1), 4);
+// PSA-DT: dãy nhân đôi mỗi 6 tháng
+const d = 30.4375 * 6; assert(Math.abs(RP.psadt([{t: 0, v: .1}, {t: d, v: .2}, {t: 2 * d, v: .4}]).months - 6) < 1e-9); n++;
+eq(RP.psadt([{t: 0, v: .2}, {t: 90, v: .1}]).months, Infinity); eq(RP.psadt([{t: 0, v: .2}]), null);
+// Tính đơn điệu: xác suất không tái phát giảm theo thời gian, theo độ biệt hóa
+for (let y = 1; y < 15; y++) { const o = RP.preop({age: 65, psa: 12, gg: 3, t: 't2a'}); assert(o.bfs(y) > o.bfs(y + 1) && o.css(y) > o.css(y + 1)); } n++;
+// Mức phù hợp phẫu thuật
+const c0 = {m1: 0, cn: 0, t: 't2a', fit: 1, le: 15, psa: 12, gg: 3}, C = o => RP.candidate({...c0, ...o});
+eq(C({}), 'unfint'); eq(C({m1: 1, cn: 1}), 'm1'); eq(C({cn: 1}), 'n1'); eq(C({t: 't4'}), 't4'); eq(C({fit: 0}), 'unfit'); eq(C({le: 9.9}), 'short'); eq(C({le: 10}), 'unfint');
+eq(C({psa: 6, gg: 1}), 'low'); eq(C({psa: 6, gg: 2}), 'favint'); eq(C({gg: 4}), 'high'); eq(C({t: 't3a'}), 'la');
+// Sau mổ
+const a0 = {psa1: 0, lni: 0, nodes: 0, pgg: 3, epe: 1, svi: 0}, A = o => RP.adjuvant({...a0, ...o});
+eq(A({}), 'watch'); eq(A({pgg: 4}), 'art'); eq(A({pgg: 5, epe: 0}), 'watch'); eq(A({pgg: 4, epe: 0, svi: 1}), 'art'); eq(A({lni: 1, nodes: 2}), 'n1low'); eq(A({lni: 1, nodes: 3}), 'n1high'); eq(A({psa1: 1, lni: 1, nodes: 3}), 'persist');
+// Diễn biến PSA, ngày mổ = 0
+const S = (...v) => RP.status(v.map(([t, x]) => ({t, v: x})), 0);
+eq(S(), 'none'); eq(S([42, 0]), 'clear'); eq(S([42, 0], [180, .02], [360, .04]), 'clear'); eq(S([42, .01], [180, .02], [360, .04]), 'ultra');
+eq(S([14, .4]), 'early'); eq(S([42, .3]), 'persist'); eq(S([42, .3], [90, .5]), 'persist'); eq(S([42, .15], [120, 0]), 'clear');
+eq(S([42, 0], [180, .15]), 'check'); eq(S([42, 0], [180, .15], [270, .25]), 'bcr'); eq(S([42, 0], [180, .25], [270, .2]), 'check'); eq(S([42, 0], [180, 0], [270, .3], [330, .5]), 'bcr'); eq(S([200, .3]), 'check'); eq(S([42, 0], [180, .4], [270, .3], [360, .35]), 'bcr');
+const D = (...v) => RP.dtPoints(v.map(([t, x]) => ({t, v: x}))).length;
+eq(D([42, 0], [400, .12], [520, .19], [638, .31]), 3); eq(D([100, .1], [520, .19], [638, .31]), 2); eq(D([500, .12], [510, .15], [638, .31]), 2); eq(D([400, .2], [500, 0], [600, .2]), 1);
+eq(RP.bcrRisk(5, 3), 1); eq(RP.bcrRisk(12, 3), 1); eq(RP.bcrRisk(12.1, 3), 0); eq(RP.bcrRisk(20, 4), 1); eq(RP.bcrRisk(null, 3), null); eq(RP.bcrRisk(Infinity, 2), 0);
+// Kỳ vọng sống: cùng số với công cụ Kỳ vọng sống 10 năm
+assert(Math.abs(RP.lifeExpectancy(65) - 14.6) < 1.5); n++;
+console.log(n + ' phép kiểm đều đạt');
