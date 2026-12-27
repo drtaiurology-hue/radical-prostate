@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cắt tuyến tiền liệt tận gốc</title>
-<meta name="claude:search" content="Công cụ cho bác sĩ tiết niệu, dùng cho một người bệnh ung thư tuyến tiền liệt. Trước mổ: đánh giá có phù hợp cắt tận gốc, xác suất không tái phát nếu chỉ mổ, giải phẫu bệnh dự kiến. Sau mổ: nhu cầu điều trị bổ trợ, điểm CAPRA-S, tiên lượng. Theo dõi PSA: thời gian nhân đôi PSA, nhóm nguy cơ tái phát, lịch khám. Biểu mẫu nền sáng cạnh bảng kết quả xanh đậm. Radical prostatectomy nomogram, MSKCC, CAPRA-S, PSA doubling time calculator.">
+<meta name="claude:search" content="Công cụ cho bác sĩ tiết niệu, dùng cho một người bệnh ung thư tuyến tiền liệt. Trước mổ: có phù hợp cắt tận gốc, nhóm nguy cơ EAU và NCCN, xác suất không tái phát, ngoài vỏ bao từng bên theo MRI, nguy cơ hạch theo Briganti 2019 và PSMA PET, Decipher, xét nghiệm BRCA. Sau mổ: điều trị bổ trợ, CAPRA-S, tiên lượng. Theo dõi PSA: PSA-DT, vị trí tái phát trên PET, lịch khám. Radical prostatectomy nomogram, MSKCC, MRI, PSMA PET, genomic classifier.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Literata:opsz,wght@7..72,600&display=swap">
 <style>
@@ -75,6 +75,9 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
 .path .r{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:4px 10px;font-size:15px}
 .path .r b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .path .t{grid-column:1/-1;height:10px;background:#16406a;border-radius:0 4px 4px 0}.path .t i{display:block;height:100%;background:var(--live);border-radius:0 4px 4px 0}
+.path.cut .t{position:relative}.path.cut .t::after{content:"";position:absolute;left:20%;top:-3px;bottom:-3px;width:2px;background:#fff}.path+p:not(:empty){margin-top:14px}
+.grp{display:grid;gap:18px}
+#a-ln th{white-space:nowrap}
 .notes{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:12px}.notes li{padding-top:12px;border-top:1px solid var(--dline)}
 .act{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.act #copy{background:#fff;color:#0b2f4f;border-color:#fff}
 .mini{position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px max(16px,5vw,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,5vw,env(safe-area-inset-left));background:var(--deep);color:#fff;text-decoration:none;font-weight:600;line-height:1.35;border-top:2px solid var(--live)}
@@ -139,24 +142,126 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
         <label><input type="radio" name="t" id="t-3a" value="t3a"><span>T3a</span></label>
         <label><input type="radio" name="t" id="t-3b" value="t3b"><span>T3b</span></label>
         <label><input type="radio" name="t" id="t-4" value="t4"><span>T4</span></label>
-      </div><p class="hint">Phân nhóm nguy cơ EAU và mô hình MSKCC dùng cT khi thăm trực tràng, không dùng T trên MRI.</p></div>
+      </div><p class="hint">Nhóm nguy cơ EAU và mô hình MSKCC dùng cT khi thăm trực tràng. T trên MRI nhập ở phần dưới.</p></div>
     <div class="pair">
       <div class="f"><label for="taken">Số mẫu sinh thiết</label><input type="number" id="taken" min="1" max="100" step="1" inputmode="numeric" value="12" aria-describedby="core-err"></div>
       <div class="f"><label for="positive">Số mẫu dương tính</label><input type="number" id="positive" min="0" max="100" step="1" inputmode="numeric" value="5" aria-describedby="core-err"></div>
     </div>
     <div style="margin-top:-12px"><p class="err" id="core-err" role="alert"></p><p class="hint">Có thể bỏ trống cả hai ô; khi đó dùng mô hình không cần số mẫu.</p></div>
     <div class="pair">
-      <div class="f"><div class="lab" id="nl">Hạch chậu trên hình ảnh</div>
+      <div class="f"><div class="lab" id="nl">Hạch chậu trên CT hoặc MRI</div>
         <div class="seg" role="radiogroup" aria-labelledby="nl">
           <label><input type="radio" name="cn" id="cn-0" value="0" checked><span>N0</span></label>
           <label><input type="radio" name="cn" id="cn-1" value="1"><span>N1</span></label>
         </div></div>
-      <div class="f"><div class="lab" id="ml">Di căn xa</div>
+      <div class="f"><div class="lab" id="ml">Di căn xa trên CT, xạ hình xương</div>
         <div class="seg" role="radiogroup" aria-labelledby="ml">
           <label><input type="radio" name="m1" id="m1-0" value="0" checked><span>M0</span></label>
           <label><input type="radio" name="m1" id="m1-1" value="1"><span>M1</span></label>
         </div></div>
     </div>
+  </fieldset>
+  <fieldset>
+    <legend>MRI và sinh thiết nhắm đích</legend>
+    <div class="f"><div class="lab" id="mil">Kết quả MRI tuyến tiền liệt</div>
+      <div class="seg" role="radiogroup" aria-labelledby="mil">
+        <label><input type="radio" name="mri" id="mri-0" value="0" data-none><span>Chưa có</span></label>
+        <label><input type="radio" name="mri" id="mri-1" value="1" checked><span>Đã có</span></label>
+      </div></div>
+    <div class="grp" id="f-mri">
+    <div class="f"><label for="vol">Thể tích tuyến tiền liệt (mL)</label>
+      <input type="text" id="vol" inputmode="decimal" value="40" aria-describedby="vol-err"><p class="err" id="vol-err" role="alert"></p></div>
+    <div class="f"><div class="lab" id="mrrl">MRI bên phải</div>
+      <div class="seg" role="radiogroup" aria-labelledby="mrrl">
+        <label><input type="radio" name="mrr" id="mrr-0" value="0" checked><span>Không thấy u</span></label>
+        <label><input type="radio" name="mrr" id="mrr-1" value="1"><span>Khu trú</span></label>
+        <label><input type="radio" name="mrr" id="mrr-2" value="2"><span>Ngoài vỏ bao</span></label>
+        <label><input type="radio" name="mrr" id="mrr-3" value="3"><span>Túi tinh</span></label>
+      </div></div>
+    <div class="f"><div class="lab" id="ggrl">Grade group cao nhất ở mẫu bên phải</div>
+      <div class="seg" role="radiogroup" aria-labelledby="ggrl">
+        <label><input type="radio" name="ggr" id="ggr-0" value="0"><span>Lành</span></label>
+        <label><input type="radio" name="ggr" id="ggr-1" value="1" checked><span>1</span></label>
+        <label><input type="radio" name="ggr" id="ggr-2" value="2"><span>2</span></label>
+        <label><input type="radio" name="ggr" id="ggr-3" value="3"><span>3</span></label>
+        <label><input type="radio" name="ggr" id="ggr-4" value="4"><span>4</span></label>
+        <label><input type="radio" name="ggr" id="ggr-5" value="5"><span>5</span></label>
+      </div></div>
+    <div class="f"><div class="lab" id="mrll">MRI bên trái</div>
+      <div class="seg" role="radiogroup" aria-labelledby="mrll">
+        <label><input type="radio" name="mrl" id="mrl-0" value="0"><span>Không thấy u</span></label>
+        <label><input type="radio" name="mrl" id="mrl-1" value="1" checked><span>Khu trú</span></label>
+        <label><input type="radio" name="mrl" id="mrl-2" value="2"><span>Ngoài vỏ bao</span></label>
+        <label><input type="radio" name="mrl" id="mrl-3" value="3"><span>Túi tinh</span></label>
+      </div></div>
+    <div class="f"><div class="lab" id="ggll">Grade group cao nhất ở mẫu bên trái</div>
+      <div class="seg" role="radiogroup" aria-labelledby="ggll">
+        <label><input type="radio" name="ggl" id="ggl-0" value="0"><span>Lành</span></label>
+        <label><input type="radio" name="ggl" id="ggl-1" value="1"><span>1</span></label>
+        <label><input type="radio" name="ggl" id="ggl-2" value="2"><span>2</span></label>
+        <label><input type="radio" name="ggl" id="ggl-3" value="3" checked><span>3</span></label>
+        <label><input type="radio" name="ggl" id="ggl-4" value="4"><span>4</span></label>
+        <label><input type="radio" name="ggl" id="ggl-5" value="5"><span>5</span></label>
+      </div></div>
+    <p class="err" id="side-err" role="alert"></p>
+    <div class="f"><div class="lab" id="tbl">Có sinh thiết nhắm đích theo MRI</div>
+      <div class="seg" role="radiogroup" aria-labelledby="tbl">
+        <label><input type="radio" name="tb" id="tb-0" value="0" data-none><span>Không</span></label>
+        <label><input type="radio" name="tb" id="tb-1" value="1" checked><span>Có</span></label>
+      </div></div>
+    <div class="grp" id="f-tb">
+    <div class="f"><div class="lab" id="ggtl">Grade group cao nhất ở mẫu nhắm đích</div>
+      <div class="seg" role="radiogroup" aria-labelledby="ggtl">
+        <label><input type="radio" name="ggt" id="ggt-1" value="1"><span>1</span></label>
+        <label><input type="radio" name="ggt" id="ggt-2" value="2"><span>2</span></label>
+        <label><input type="radio" name="ggt" id="ggt-3" value="3" checked><span>3</span></label>
+        <label><input type="radio" name="ggt" id="ggt-4" value="4"><span>4</span></label>
+        <label><input type="radio" name="ggt" id="ggt-5" value="5"><span>5</span></label>
+      </div></div>
+    <div class="f"><label for="mm">Đường kính lớn nhất của u chính trên MRI (mm)</label>
+      <input type="text" id="mm" inputmode="decimal" value="14" aria-describedby="mm-err"><p class="err" id="mm-err" role="alert"></p></div>
+    <div class="pair">
+      <div class="f"><label for="sys">Số mẫu hệ thống</label><input type="number" id="sys" min="1" max="100" step="1" inputmode="numeric" value="12" aria-describedby="sys-err"></div>
+      <div class="f"><label for="syscs">Số mẫu hệ thống có grade group từ 2</label><input type="number" id="syscs" min="0" max="100" step="1" inputmode="numeric" value="4" aria-describedby="sys-err"></div>
+    </div>
+    <p class="err" id="sys-err" role="alert"></p>
+    </div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>PSMA PET</legend>
+    <div class="f"><div class="lab" id="petl">Kết quả PSMA PET trước mổ</div>
+      <div class="seg" role="radiogroup" aria-labelledby="petl">
+        <label><input type="radio" name="pet" id="pet-x" value="x" data-none><span>Chưa chụp</span></label>
+        <label><input type="radio" name="pet" id="pet-0" value="0" checked><span>N0 M0</span></label>
+        <label><input type="radio" name="pet" id="pet-n1" value="n1"><span>N1<small>hạch chậu</small></span></label>
+        <label><input type="radio" name="pet" id="pet-m1" value="m1"><span>M1<small>di căn xa</small></span></label>
+      </div></div>
+    <div id="f-petn" hidden>
+    <div class="f"><div class="lab" id="petnl">Số hạch bắt PSMA</div>
+      <div class="seg" role="radiogroup" aria-labelledby="petnl">
+        <label><input type="radio" name="petn" id="petn-0" value="0"><span>1–2 hạch</span></label>
+        <label><input type="radio" name="petn" id="petn-1" value="1"><span>Từ 3 hạch</span></label>
+      </div></div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Xét nghiệm gen</legend>
+    <div class="f"><label for="dec">Điểm Decipher trên mẫu sinh thiết (0 đến 1)</label>
+      <input type="text" id="dec" inputmode="decimal" value="0,52" aria-describedby="dec-err"><p class="err" id="dec-err" role="alert"></p><p class="hint">Để trống nếu chưa làm. Prolaris và Oncotype DX dùng thang điểm khác, không nhập vào đây.</p></div>
+    <div class="f"><div class="lab" id="germl">Gen di truyền (đột biến dòng mầm)</div>
+      <div class="seg" role="radiogroup" aria-labelledby="germl">
+        <label><input type="radio" name="germ" id="germ-x" value="x" checked data-none><span>Chưa làm</span></label>
+        <label><input type="radio" name="germ" id="germ-0" value="0"><span>Không có</span></label>
+        <label><input type="radio" name="germ" id="germ-brca" value="brca"><span>BRCA1/2</span></label>
+        <label><input type="radio" name="germ" id="germ-khac" value="khac"><span>Gen khác</span></label>
+      </div></div>
+    <div class="f"><div class="lab" id="faml">Gốc Ashkenazi hoặc tiền sử gia đình</div>
+      <div class="seg" role="radiogroup" aria-labelledby="faml">
+        <label><input type="radio" name="fam" id="fam-x" value="x" data-none><span>Chưa hỏi</span></label>
+        <label><input type="radio" name="fam" id="fam-0" value="0" checked><span>Không</span></label>
+        <label><input type="radio" name="fam" id="fam-1" value="1"><span>Có</span></label>
+      </div><p class="hint">Chọn “Có” khi có ít nhất 1 người thân bị ung thư vú từ 50 tuổi trở xuống, ung thư vú ở nam, ung thư buồng trứng, ung thư tụy, hoặc ung thư tuyến tiền liệt nguy cơ cao hay di căn. Cũng chọn “Có” khi cùng một bên gia đình có từ 3 người, kể cả người bệnh, bị ung thư tuyến tiền liệt hay ung thư vú [38].</p></div>
   </fieldset>
   </div>
 
@@ -210,6 +315,11 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
       <input type="number" id="free" min="0" max="119" step="1" inputmode="numeric" value="0" aria-describedby="free-err"><p class="err" id="free-err" role="alert"></p>
       <p class="hint">Để 0 khi vừa có kết quả giải phẫu bệnh. Càng lâu chưa tái phát, xác suất về sau càng cao.</p></div>
   </fieldset>
+  <fieldset>
+    <legend>Xét nghiệm gen trên bệnh phẩm mổ</legend>
+    <div class="f"><label for="decp">Điểm Decipher (0 đến 1)</label>
+      <input type="text" id="decp" inputmode="decimal" value="0,52" aria-describedby="decp-err"><p class="err" id="decp-err" role="alert"></p><p class="hint">Để trống nếu chưa làm.</p></div>
+  </fieldset>
   </div>
 
   <div id="f-fu" style="display:grid;gap:28px" hidden>
@@ -242,6 +352,17 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
     <div style="margin-top:-6px"><p class="err" id="rows-err" role="alert"></p>
     <p class="hint">Gõ được số có dấu “&lt;”, ví dụ &lt;0,1. Nên dùng cùng một phòng xét nghiệm. Nếu đã xạ trị, chỉ nhập PSA sau xạ trị.</p></div>
   </fieldset>
+  <fieldset>
+    <legend>PSMA PET khi PSA tăng</legend>
+    <div class="f"><div class="lab" id="petfl">Vị trí thấy tổn thương</div>
+      <div class="seg" role="radiogroup" aria-labelledby="petfl">
+        <label><input type="radio" name="petf" id="petf-x" value="x" checked data-none><span>Chưa chụp</span></label>
+        <label><input type="radio" name="petf" id="petf-0" value="0"><span>Âm tính</span></label>
+        <label><input type="radio" name="petf" id="petf-b" value="b"><span>Giường tuyến</span></label>
+        <label><input type="radio" name="petf" id="petf-n" value="n"><span>Hạch chậu</span></label>
+        <label><input type="radio" name="petf" id="petf-m" value="m"><span>Di căn xa</span></label>
+      </div></div>
+  </fieldset>
   </div>
   <div><button type="button" id="clear">Nhập người bệnh mới</button></div>
 </form>
@@ -262,6 +383,9 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
       <div><h2>Giải phẫu bệnh dự kiến</h2><p class="sub">Xác suất tìm thấy trên bệnh phẩm mổ [1]</p><div class="path" id="a-path"></div></div>
     </div>
     <p id="a-off" hidden></p>
+    <div id="a-side" hidden><h2>Ngoài vỏ bao từng bên</h2><p class="sub">Mô hình Soeterik: PSA density, MRI và sinh thiết [28,29]. Vạch trắng là ngưỡng 20%.</p><div class="path cut" id="a-sideb"></div><p id="a-sidet"></p></div>
+    <div id="a-ln" hidden><h2>Nguy cơ hạch chậu dương tính</h2><table style="margin-top:12px"><thead><tr><th scope="col">Cách tính</th><th scope="col">Nguy cơ</th></tr></thead><tbody id="a-lnt"></tbody></table><p id="a-lnn" style="margin-top:14px"></p></div>
+    <div id="a-gen" hidden><h2>Nhóm lâm sàng–gen</h2><p class="sub" id="a-gs"></p><dl class="facts" id="a-gf"></dl><p id="a-gn" style="margin-top:14px"></p></div>
     <div><h2>Diễn giải</h2><ul class="notes" id="a-notes"></ul></div>
   </div>
 
@@ -274,6 +398,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
         <div class="bar" aria-hidden="true"><i id="b-b1"></i><i id="b-b2"></i></div>
         <dl class="facts" id="b-facts"></dl><div id="b-chart"></div></div>
     </div>
+    <div id="b-gen" hidden><h2>Decipher trên bệnh phẩm mổ</h2><p class="sub" id="b-gs"></p><dl class="facts" id="b-gf"></dl><p id="b-gn" style="margin-top:14px"></p></div>
     <div id="b-cap"><h2>Điểm CAPRA-S</h2><p class="sub" id="b-csub"></p>
       <table style="margin-top:12px"><thead><tr><th scope="col">Yếu tố</th><th scope="col">Điểm</th></tr></thead><tbody id="b-ct"></tbody></table>
       <p id="b-cnote" style="margin-top:14px"></p></div>
@@ -307,9 +432,15 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
     <div><h3>Thời gian nhân đôi PSA</h3>
       <p>PSA-DT bằng ln 2 chia cho độ dốc hồi quy của ln PSA theo thời gian [22]. Trang dùng các lần đo từ 0,1 ng/mL trong 12 tháng tính đến lần cuối, cách nhau ít nhất 4 tuần, và cần đủ 3 lần [5].</p>
       <p>EAU xếp tái phát sinh hóa sau mổ vào nhóm nguy cơ thấp khi PSA-DT trên 12 tháng và grade group bệnh phẩm dưới 4; các trường hợp còn lại là nguy cơ cao [5,14].</p></div>
+    <div><h3>MRI, PSMA PET và gen</h3>
+      <p>Hệ số MSKCC không có MRI, PET hay gen, nên nhập các mục này không làm đổi xác suất tái phát 5 và 10 năm. Trang tính chúng bằng các mô hình riêng đã công bố và không tự nhân hệ số nguy cơ vào nhau.</p>
+      <p>Ước tính sau PSMA PET giả định độ nhạy như nhau ở mọi mức nguy cơ. Thử lại trên hai nhóm nguy cơ trung bình và cao trong cùng một nghiên cứu, giá trị tiên đoán tính ra lệch tối đa 1,1 điểm phần trăm so với số đo được [35]. Thêm PSMA PET vào mô hình ngoài vỏ bao từng bên không tốt hơn khi kiểm định (AUC 0,85 và 0,86), nên trang không dùng PET cho phần này [29].</p></div>
+    <div><h3>Hai hướng dẫn EAU và NCCN</h3>
+      <p>Kết luận chính theo EAU 2026 [5]. NCCN bổ sung nhóm nguy cơ, tiêu chuẩn xét nghiệm gen di truyền và hướng xử trí theo vị trí tái phát; chỗ hai bên khác nhau được ghi trong phần diễn giải.</p>
+      <p>Nội dung NCCN lấy từ bản dành cho người bệnh, soạn theo bản chuyên môn 5.2026 [37] và 3.2026 [38]. Bản chuyên môn cần tài khoản nên chưa đối chiếu trực tiếp.</p></div>
     <div><h3>Khi nào không nên dùng</h3>
       <p>Các xác suất không áp dụng khi người bệnh đã điều trị nội tiết, xạ trị hoặc hóa trị trước hay ngay sau mổ, khi có cT4, hoặc khi PSA trước mổ ngoài khoảng 0,1–100 ng/mL. Mô hình sau mổ chỉ dùng khi PSA đã xuống mức không đo được [1,2].</p>
-      <p>Trang chưa xét MRI, PSMA PET, thành phần dạng sàng (cribriform) hay xét nghiệm gen. Kết quả cần được bác sĩ điều trị hoặc hội chẩn đa chuyên khoa xem lại.</p>
+      <p>Trang chưa xét thành phần dạng sàng (cribriform), điểm Prolaris hay Oncotype DX. Kết quả cần được bác sĩ điều trị hoặc hội chẩn đa chuyên khoa xem lại.</p>
       <p>MSKCC cho dùng mô hình để học tập và nghiên cứu, không cho dùng vào mục đích thương mại. Trang này không phải bản chính thức của MSKCC và không phải thiết bị y tế.</p></div>
   </div>
   <div><h2>Tài liệu tham khảo</h2>
@@ -341,6 +472,25 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
     <li>Parker CC, Kynaston H, Cook AD, et al. Duration of androgen deprivation therapy with postoperative radiotherapy for prostate cancer: a comparison of long-course versus short-course androgen deprivation therapy in the RADICALS-HD randomised trial. Lancet. 2024;403(10442):2416-2425. <a href="https://doi.org/10.1016/S0140-6736(24)00549-X">doi:10.1016/S0140-6736(24)00549-X</a></li>
     <li>Freedland SJ, de Almeida Luz M, De Giorgi U, et al. Improved Outcomes with Enzalutamide in Biochemically Recurrent Prostate Cancer. N Engl J Med. 2023;389(16):1453-1465. <a href="https://doi.org/10.1056/NEJMoa2303974">doi:10.1056/NEJMoa2303974</a></li>
     <li>Shore ND, Luz MA, De Giorgi U, et al. Improved Survival with Enzalutamide in Biochemically Recurrent Prostate Cancer. N Engl J Med. 2026;394(6):563-575. <a href="https://doi.org/10.1056/NEJMoa2510310">doi:10.1056/NEJMoa2510310</a></li>
+    <li>Soeterik TFW, van Melick HHE, Dijksman LM, et al. Development and External Validation of a Novel Nomogram to Predict Side-specific Extraprostatic Extension in Patients with Prostate Cancer Undergoing Radical Prostatectomy. Eur Urol Oncol. 2022;5(3):328-337. <a href="https://doi.org/10.1016/j.euo.2020.08.008">doi:10.1016/j.euo.2020.08.008</a></li>
+    <li>Sweere V, Slot AB, Heetman JG, et al. Development and External Validation of an Updated Nomogram Including Both MRI and Local PSMA PET/CT Information for the Prediction of Side-specific Extraprostatic Extension in Patients Treated with Radical Prostatectomy. Eur Urol Open Sci. 2026;94:52-63. <a href="https://doi.org/10.1016/j.euros.2026.10.003">doi:10.1016/j.euros.2026.10.003</a></li>
+    <li>Stępka J, Milecki T, Kujawska A, et al. Validation of Popular, Side Specific, MRI Inclusive Nomograms for Predicting Extraprostatic Extension on a Large Cohort. Prostate. 2026, bản trực tuyến. <a href="https://doi.org/10.1002/pros.70270">doi:10.1002/pros.70270</a></li>
+    <li>Gandaglia G, Ploussard G, Valerio M, et al. A Novel Nomogram to Identify Candidates for Extended Pelvic Lymph Node Dissection Among Patients with Clinically Localized Prostate Cancer Diagnosed with Magnetic Resonance Imaging-targeted and Systematic Biopsies. Eur Urol. 2019;75(3):506-514. <a href="https://doi.org/10.1016/j.eururo.2018.10.012">doi:10.1016/j.eururo.2018.10.012</a></li>
+    <li>Peyrottes A, Orlhac F, Colau A, et al. Multicentre Validation of the 2019 Briganti Nomogram: One Threshold Does Not Fit All. Int Braz J Urol. 2026;52(4):e20260023. <a href="https://doi.org/10.1590/S1677-5538.IBJU.2026.0023">doi:10.1590/S1677-5538.IBJU.2026.0023</a></li>
+    <li>Fukagawa E, Yamamoto S, Ohde S, et al. External validation of the Briganti 2019 nomogram to identify candidates for extended pelvic lymph node dissection among patients with high-risk clinically localized prostate cancer. Int J Clin Oncol. 2021;26(9):1736-1744. <a href="https://doi.org/10.1007/s10147-021-01954-4">doi:10.1007/s10147-021-01954-4</a></li>
+    <li>Hope TA, Eiber M, Armstrong WR, et al. Diagnostic Accuracy of 68Ga-PSMA-11 PET for Pelvic Nodal Metastasis Detection Prior to Radical Prostatectomy and Pelvic Lymph Node Dissection: A Multicenter Prospective Phase 3 Imaging Trial. JAMA Oncol. 2021;7(11):1635-1642. <a href="https://doi.org/10.1001/jamaoncol.2021.3771">doi:10.1001/jamaoncol.2021.3771</a></li>
+    <li>Van Bergen TD, Braat AJAT, Hermsen R, et al. External validation of nomograms including PSMA PET information for the prediction of lymph node involvement of prostate cancer. Eur J Nucl Med Mol Imaging. 2025;52(10):3744-3756. <a href="https://doi.org/10.1007/s00259-025-07241-y">doi:10.1007/s00259-025-07241-y</a></li>
+    <li>Mazzone E, Gandaglia G, Robesti D, et al. Which Patients with Prostate Cancer and Lymph Node Uptake at Preoperative Prostate-specific Membrane Antigen Positron Emission Tomography/Computerized Tomography Scan Are at a Higher Risk of Prostate-specific Antigen Persistence After Radical Prostatectomy? Identifying Indicators of Systemic Disease by Integrating Clinical, Magnetic Resonance Imaging, and Functional Imaging Parameters. Eur Urol Oncol. 2024;7(2):231-240. <a href="https://doi.org/10.1016/j.euo.2023.08.010">doi:10.1016/j.euo.2023.08.010</a></li>
+    <li>National Comprehensive Cancer Network. NCCN Guidelines for Patients: Early-Stage Prostate Cancer, 2026. Dựa trên NCCN Guidelines Prostate Cancer, bản 5.2026 (23/01/2026). <a href="https://www.nccn.org/patients/guidelines/content/PDF/prostate-early-patient.pdf">nccn.org/patients/guidelines</a>. Truy cập 27/12/2026.</li>
+    <li>National Comprehensive Cancer Network. NCCN Guidelines for Patients: Genetic Testing for Hereditary Breast, Ovarian, Pancreatic, and Prostate Cancers, 2026. Dựa trên bản 3.2026 (19/02/2026). <a href="https://www.nccn.org/patients/guidelines/content/PDF/genetics-patient.pdf">nccn.org/patients/guidelines</a>. Truy cập 27/12/2026.</li>
+    <li>Spratt DE, Zhang J, Santiago-Jiménez M, et al. Development and Validation of a Novel Integrated Clinical-Genomic Risk Group Classification for Localized Prostate Cancer. J Clin Oncol. 2018;36(6):581-590. <a href="https://doi.org/10.1200/JCO.2017.74.2940">doi:10.1200/JCO.2017.74.2940</a></li>
+    <li>Stoyanova R, Zavala-Romero O, Kwon D, et al. Clinical-Genomic Risk Group Classification of Suspicious Lesions on Prostate Multiparametric-MRI. Cancers (Basel). 2023;15(21):5240. <a href="https://doi.org/10.3390/cancers15215240">doi:10.3390/cancers15215240</a></li>
+    <li>Spratt DE, Yousefi K, Deheshi S, et al. Individual Patient-Level Meta-Analysis of the Performance of the Decipher Genomic Classifier in High-Risk Men After Prostatectomy to Predict Development of Metastatic Disease. J Clin Oncol. 2017;35(18):1991-1998. <a href="https://doi.org/10.1200/JCO.2016.70.2811">doi:10.1200/JCO.2016.70.2811</a></li>
+    <li>Morgan TM, Daignault-Newton S, Spratt DE, et al. Impact of Gene Expression Classifier Testing on Adjuvant Treatment Following Radical Prostatectomy: The G-MINOR Prospective Randomized Cluster-crossover Trial. Eur Urol. 2025;87(2):228-237. <a href="https://doi.org/10.1016/j.eururo.2024.09.011">doi:10.1016/j.eururo.2024.09.011</a></li>
+    <li>Feng FY, Huang HC, Spratt DE, et al. Validation of a 22-Gene Genomic Classifier in Patients With Recurrent Prostate Cancer: An Ancillary Study of the NRG/RTOG 9601 Randomized Clinical Trial. JAMA Oncol. 2021;7(4):544-552. <a href="https://doi.org/10.1001/jamaoncol.2020.7671">doi:10.1001/jamaoncol.2020.7671</a></li>
+    <li>Castro E, Goh C, Leongamornlert D, et al. Effect of BRCA Mutations on Metastatic Relapse and Cause-specific Survival After Radical Treatment for Localised Prostate Cancer. Eur Urol. 2015;68(2):186-93. <a href="https://doi.org/10.1016/j.eururo.2014.10.022">doi:10.1016/j.eururo.2014.10.022</a></li>
+    <li>Fendler WP, Calais J, Eiber M, et al. Assessment of 68Ga-PSMA-11 PET Accuracy in Localizing Recurrent Prostate Cancer: A Prospective Single-Arm Clinical Trial. JAMA Oncol. 2019;5(6):856-863. <a href="https://doi.org/10.1001/jamaoncol.2019.0096">doi:10.1001/jamaoncol.2019.0096</a></li>
+    <li>Belliveau C, Saad F, Duplan D, et al. Prostate-Specific Membrane Antigen PET-Guided Intensification of Salvage Radiotherapy After Radical Prostatectomy: A Phase 2 Randomized Clinical Trial. JAMA Oncol. 2025;11(12):1431-1438. <a href="https://doi.org/10.1001/jamaoncol.2025.3746">doi:10.1001/jamaoncol.2025.3746</a></li>
   </ol></div>
 </section>
 
@@ -354,6 +504,9 @@ const pc = p => p > .99 ? '>99%' : p < .01 ? '<1%' : Math.round(p * 100) + '%';
 const num = s => { s = String(s).trim().replace(',', '.'); return /^\d+(\.\d+)?$/.test(s) ? +s : NaN; };
 const TN = {t1: 'cT1', t2a: 'cT2a', t2b: 'cT2b', t2c: 'cT2c', t3a: 'cT3a', t3b: 'cT3b', t4: 'cT4'};
 const RISK = ['nguy cơ thấp', 'nguy cơ trung bình thuận lợi', 'nguy cơ trung bình không thuận lợi', 'nguy cơ cao, khu trú', 'tiến triển tại chỗ'];
+const NC = {low: 'nguy cơ thấp', fav: 'nguy cơ trung bình thuận lợi', unfav: 'nguy cơ trung bình không thuận lợi', int: 'nguy cơ trung bình (cần số mẫu sinh thiết để chia tiếp)', high: 'nguy cơ cao', vhigh: 'nguy cơ rất cao'};
+const DEC = ['thấp', 'trung bình', 'cao'], d2 = x => vn(x, 2), p1 = x => vn(x, 1) + '%';
+const span = ([a, b]) => pc(a) === pc(b) ? pc(a) : `${pc(a).replace('%', '')}–${pc(b)}`;
 const li = a => a.filter(Boolean).map(x => `<li>${x}</li>`).join('');
 const facts = a => a.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 const put = (id, h) => { if ($(id).innerHTML !== h) $(id).innerHTML = h; if (id.endsWith('-notes')) $(id).parentElement.hidden = !h; };
@@ -384,6 +537,21 @@ function read() {
   o.nodes = o.node === '1' ? field('nodes', x => Number.isInteger(x) && x >= 1 && x <= 60, 'Nhập số hạch từ 1 đến 60.') : 0;
   o.le = o.age && o.health ? RP.lifeExpectancy(o.age) * o.health : null;
   o.model = o.psa != null && o.psa <= 100;
+  /* MRI, PSMA PET, gen: ô nào thiếu cũng không chặn kết quả chính */
+  o.mri = rad('mri') === '1'; o.tb = o.mri && rad('tb') === '1'; $('f-mri').hidden = !o.mri; $('f-tb').hidden = !o.tb;
+  for (const k of ['mrr', 'mrl', 'ggr', 'ggl', 'ggt']) { const v = rad(k); o[k] = o.mri && v != null ? +v : null; }
+  o.vol = field('vol', x => x >= 5 && x <= 500, 'Nhập thể tích từ 5 đến 500 mL.'); o.mm = field('mm', x => x >= 1 && x <= 100, 'Nhập đường kính từ 1 đến 100 mm.');
+  const c = $('sys').value.trim(), d = $('syscs').value.trim(), sy = num(c), cs = num(d); e = '';
+  if ((c || d) && !(c && d)) e = 'Nhập cả hai ô số mẫu hệ thống.';
+  else if (c && !(Number.isInteger(sy) && Number.isInteger(cs) && sy >= 1 && sy <= 100)) e = 'Nhập số nguyên, tối đa 100 mẫu.';
+  else if (c && cs > sy) e = 'Số mẫu có grade group từ 2 không thể lớn hơn tổng số mẫu.';
+  $('sys-err').textContent = e; for (const i of ['sys', 'syscs']) $(i).setAttribute('aria-invalid', !!e);
+  o.pct = c && d && !e ? cs / sy * 100 : null;
+  const top = Math.max(o.ggr ?? 0, o.ggl ?? 0);
+  $('side-err').textContent = o.gg && o.ggr != null && o.ggl != null && top !== o.gg ? `Grade group cao nhất của hai bên là ${top || 'lành tính'}, khác grade group sinh thiết đã chọn ở trên (${o.gg}). Cần kiểm tra lại.` : '';
+  for (const k of ['pet', 'germ', 'fam', 'petf']) o[k] = rad(k) ?? 'x';
+  $('f-petn').hidden = o.pet !== 'n1'; o.petn = o.pet === 'n1' ? rad('petn') : null;
+  for (const k of ['dec', 'decp']) o[k] = field(k, x => x >= 0 && x <= 1, 'Nhập điểm từ 0 đến 1.');
   return o;
 }
 
@@ -433,6 +601,8 @@ const CAND = {
   t4: ['Thường không phù hợp để mổ', 1, 'EAU chỉ đặt vấn đề mổ khi u không dính thành chậu và không xâm lấn cơ thắt niệu đạo. Hướng chuẩn là xạ trị kèm ADT ít nhất 2 năm (mức mạnh) [5].'],
   unfit: ['Không phù hợp để mổ', 1, 'Người bệnh không đủ sức khỏe cho phẫu thuật. Cân nhắc xạ trị nếu kỳ vọng sống trên 10 năm, hoặc theo dõi chờ đợi (watchful waiting) nếu dưới 10 năm [5].'],
   short: ['Không nên cắt tận gốc', 1, 'Kỳ vọng sống ước tính dưới 10 năm. Với bệnh khu trú chưa có triệu chứng, EAU khuyến cáo theo dõi chờ đợi (watchful waiting) (mức mạnh) [5].'],
+  mim1: ['Cần hội chẩn trước khi quyết định mổ', 1, 'PSMA PET nghi di căn xa, còn CT và xạ hình xương chưa thấy. EAU ghi nhận chưa biết cách xử trí tối ưu khi di căn chỉ thấy trên hình ảnh nhạy hơn [5]. Nên xác nhận ổ nghi ngờ trước khi bỏ hay giữ kế hoạch mổ, vì tổn thương lành cũng có thể bắt PSMA [5].'],
+  min1: ['Chỉ mổ trong kế hoạch đa mô thức', 1, 'PSMA PET thấy hạch chậu, còn CT hoặc MRI chưa thấy. EAU đặt chỉ định mổ theo cN0 trên hình ảnh quy ước và ghi nhận còn thiếu dữ liệu về cách điều trị tốt nhất khi hạch bắt PSMA nhưng kích thước bình thường [5]. Trong 88 người được mổ khi PET có hạch, 72% có hạch dương tính và 36% còn PSA sau mổ [36].'],
   low: ['Nên theo dõi tích cực trước', 1, 'EAU khuyến cáo theo dõi tích cực (active surveillance) cho nhóm nguy cơ thấp có kỳ vọng sống trên 10 năm (mức mạnh). Mổ ở nhóm này dễ thành điều trị quá mức [5].'],
   favint: ['Phù hợp để cắt tận gốc', 0, 'EAU khuyến cáo mổ khi kỳ vọng sống trên 10 năm (mức mạnh). Nếu grade group 2, pattern 4 dưới 10%, PSA dưới 10 ng/mL, tới cT2a và ít mẫu dương tính, theo dõi tích cực cũng là một lựa chọn (mức yếu) [5].'],
   unfint: ['Phù hợp để cắt tận gốc', 0, 'EAU khuyến cáo mổ khi kỳ vọng sống trên 10 năm (mức mạnh) [5]. Nên nói trước với người bệnh về khả năng phải điều trị thêm sau mổ.'],
@@ -443,14 +613,15 @@ function pre(o) {
   if ($('core-err').textContent) need.push('số mẫu sinh thiết hợp lệ');
   const sure = o.m1 ? 'm1' : o.cn ? 'n1' : o.t === 't4' ? 't4' : null;
   if (!sure && need.length) return need;
-  const c = sure || RP.candidate(o), [v, low, why] = CAND[c], full = !need.length, risk = o.psa != null && o.gg && o.t && o.cn != null ? RP.eau(o) : null;
-  const M = !sure && o.model ? RP.preop(o) : null, r10 = M && 100 - Math.round(M.bfs(10) * 100), r5 = M && 100 - Math.round(M.bfs(5) * 100);
+  const c = sure || RP.candidate(o), [v, low, why] = CAND[c], full = !need.length, risk = o.psa != null && o.gg && o.t && o.cn != null ? RP.eau(o) : null, nc = risk != null && o.m1 != null ? RP.nccn(o) : null;
+  const M = !sure && c !== 'mim1' && o.model ? RP.preop(o) : null, r10 = M && 100 - Math.round(M.bfs(10) * 100), r5 = M && 100 - Math.round(M.bfs(5) * 100);
   $('a-v').textContent = v; $('a-v').classList.toggle('low', !!low); $('a-why').textContent = why;
-  $('a-risk').textContent = o.m1 ? '' : [risk != null && `Nhóm EAU: ${RISK[risk]} [5].`, o.le && `Kỳ vọng sống theo tuổi và sức khỏe, chưa tính ung thư: ${vn(o.le, 1)} năm [6].`].filter(Boolean).join(' ');
+  $('a-risk').textContent = o.m1 ? '' : [risk != null && `Nhóm EAU: ${RISK[risk]} [5].`, nc && `Nhóm NCCN: ${NC[nc]} [37].`, o.le && `Kỳ vọng sống theo tuổi và sức khỏe, chưa tính ung thư: ${vn(o.le, 1)} năm [6].`].filter(Boolean).join(' ');
   $('a-num').hidden = !M; $('a-off').hidden = !!M;
-  $('a-off').textContent = sure ? 'Không hiện xác suất vì mô hình MSKCC chỉ dùng cho bệnh khu trú hoặc cT3, chưa có hạch và chưa di căn.' : 'PSA trên 100 ng/mL nằm ngoài phạm vi mô hình MSKCC nên không có xác suất.';
+  $('a-off').textContent = sure ? 'Không hiện xác suất vì mô hình MSKCC chỉ dùng cho bệnh khu trú hoặc cT3, chưa có hạch và chưa di căn.' : c === 'mim1' ? 'Không hiện xác suất vì mô hình MSKCC lập từ người bệnh được mổ khi chưa có di căn.' : 'PSA trên 100 ng/mL nằm ngoài phạm vi mô hình MSKCC nên không có xác suất.';
   sum = ['TRƯỚC MỔ', [o.age && `${o.age} tuổi`, o.psa != null && `PSA ${vn(o.psa, o.psa % 1 ? 1 : 0)} ng/mL`, o.gg && `grade group ${o.gg}`, o.t && TN[o.t], o.cores, o.cn != null && 'cN' + o.cn, o.m1 != null && 'M' + o.m1].filter(Boolean).join(', '), `${v}. ${why}`];
-  if (risk != null && !o.m1) sum.push(`Nhóm EAU: ${RISK[risk]}`);
+  if (risk != null && !o.m1) sum.push(`Nhóm EAU: ${RISK[risk]}${nc ? `; nhóm NCCN: ${NC[nc]}` : ''}`);
+  if (o.pet !== 'x') sum.push(`PSMA PET: ${{0: 'N0 M0', n1: `N1${o.petn ? o.petn === '1' ? ', từ 3 hạch' : ', 1–2 hạch' : ''}`, m1: 'M1'}[o.pet]}`);
   if (o.le && !o.m1) sum.push(`Kỳ vọng sống theo tuổi và sức khỏe: ${vn(o.le, 1)} năm`);
   if (M) {
     $('a-ok').textContent = pc(M.bfs(10)); $('a-no').textContent = pc(1 - M.bfs(10)); $('a-b1').style.flex = M.bfs(10); $('a-b2').style.flex = 1 - M.bfs(10);
@@ -460,15 +631,56 @@ function pre(o) {
     curve('a-chart', M.bfs, M.css, 0);
     sum.push(`Nếu chỉ mổ: không tái phát sinh hóa 5 năm ${pc(M.bfs(5))}, 10 năm ${pc(M.bfs(10))}; không tử vong do ung thư 15 năm ${pc(M.css(15))}`, `Giải phẫu bệnh dự kiến: ngoài vỏ bao ${pc(M.ece)}, túi tinh ${pc(M.svi)}, hạch chậu ${pc(M.lni)}`);
   }
-  const hi = c === 'high' || c === 'la', op = !low;
+  /* Ngoài vỏ bao từng bên */
+  const mst = Math.max(o.mrr ?? 0, o.mrl ?? 0), SD = [['Bên phải', o.mrr, o.ggr], ['Bên trái', o.mrl, o.ggl]];
+  $('a-side').hidden = !(M && o.mri); let side = null;
+  if (M && o.mri) {
+    const lack = [o.vol == null && 'thể tích tuyến', ...SD.flatMap(([k, a, b]) => [a == null && `MRI ${k.toLowerCase()}`, b == null && `grade group ${k.toLowerCase()}`])].filter(Boolean);
+    if (!lack.length) side = SD.map(([k, mri, gg]) => [k, RP.epeSide({d: o.psa / o.vol, mri, gg})]);
+    put('a-sideb', side ? side.map(([k, p]) => `<div class="r"><span>${k}: ${p < .2 ? 'dưới ngưỡng, có thể bảo tồn thần kinh' : 'từ ngưỡng trở lên, thận trọng khi bảo tồn thần kinh'}</span><b>${pc(p)}</b><div class="t"><i style="width:${(p * 100).toFixed(1)}%"></i></div></div>`).join('') : '');
+    $('a-sidet').textContent = side ? 'Với ngưỡng 20%, 68% số bên không có xâm lấn ngoài vỏ bao được xếp vào nhóm bảo tồn được, và 77% số bên có xâm lấn được khuyên không bảo tồn [28]. Kiểm định trên 1.273 người ở Ba Lan cho AUC 0,705 và xác suất khớp thực tế nhất trong ba mô hình được so sánh [30]. ' + `Con số ${pc(M.ece)} của MSKCC là cho cả tuyến và chưa có MRI, nên khi quyết định từng bên thì dùng kết quả ở đây.` : `Cần thêm: ${lack.join(', ')}.`;
+    if (side) sum.push(`Nguy cơ ngoài vỏ bao (Soeterik): ${side.map(([k, p]) => `${k.toLowerCase()} ${pc(p)}`).join(', ')}`);
+  }
+  /* Hạch chậu: MSKCC, Briganti 2019, rồi PSMA PET */
+  const bl = o.tb ? [o.mrr == null || o.mrl == null ? 'MRI cả hai bên' : !mst && 'u thấy được trên MRI', o.ggt == null && 'grade group ở mẫu nhắm đích', o.mm == null && 'đường kính u', o.pct == null && 'số mẫu hệ thống'].filter(Boolean) : null;
+  const B = M && bl && !bl.length ? RP.briganti19({psa: o.psa, mri: mst, gg: o.ggt, mm: o.mm, pct: o.pct}) : null, base = B ?? M?.lni, pn = o.pet === 'n1', after = M && (pn || o.pet === '0') ? RP.afterPet(base, pn) : null, ln = !!(M && (bl || after));
+  $('a-ln').hidden = !ln;
+  if (ln) {
+    put('a-lnt', [['MSKCC, không dùng MRI [1]', pc(M.lni)], B != null && ['Briganti 2019, có MRI và mẫu nhắm đích [31,32]', pc(B)], after && [`Sau khi PSMA PET ${pn ? 'thấy hạch' : 'âm tính'} [34,35]`, span(after)]].filter(Boolean).map(([a, b], i, z) => `<tr${i === z.length - 1 ? ' class="on"' : ''}><td>${a}</td><td>${b}</td></tr>`).join(''));
+    $('a-lnn').textContent = [bl?.length && `Mô hình Briganti 2019 cần thêm: ${bl.join(', ')}.`,
+      B != null && 'Tác giả Briganti 2019 đề nghị nạo hạch từ ngưỡng 7%: bỏ được 57% ca nạo và sót 1,6% người có hạch [31]. Khi kiểm định ở ba trung tâm tại Pháp, tỷ lệ sót là 0–8,9% [32]. Ở 278 người Nhật Bản nguy cơ cao, độ nhạy là 94,7% nhưng độ đặc hiệu chỉ 32,0% [33].',
+      after && `Dòng PET tính bằng công thức Bayes từ kết quả ${B != null ? 'Briganti 2019' : 'MSKCC'}, với độ nhạy 40–48% và độ đặc hiệu 95% đo được ở hai nghiên cứu có đối chiếu nạo hạch [34,35]. ${pn ? '' : 'PET âm tính chưa loại trừ được di căn hạch nhỏ.'}`].filter(Boolean).join(' ');
+    sum.push(`Nguy cơ hạch chậu: MSKCC ${pc(M.lni)}${B != null ? `, Briganti 2019 ${pc(B)}` : ''}${after ? `, sau PSMA PET ${span(after)}` : ''}`);
+  }
+  /* Decipher */
+  const cg = M && o.dec != null ? RP.clinGen(nc, o.dec) : null; $('a-gen').hidden = !(M && o.dec != null);
+  if (M && o.dec != null) {
+    $('a-gs').textContent = `Decipher ${d2(o.dec)} (${DEC[RP.decCls(o.dec)]})` + (cg ? ` cộng nhóm NCCN ${NC[nc]}: ${cg.pts}/5 điểm [39,40]` : '');
+    put('a-gf', cg ? facts([['Nhóm lâm sàng–gen', DEC[cg.tier]], ['Di căn xa 10 năm trong nghiên cứu gốc', p1(cg.dm[0])]]) : '');
+    $('a-gn').textContent = cg ? `KTC 95% ${vn(cg.dm[1], 1)}–${p1(cg.dm[2])}. Khi kiểm định trên mẫu sinh thiết của 235 người, tỷ lệ là ${['0%', '25,9%', '55,2%'][cg.tier]} [39]. Nhóm nghiên cứu gốc (756 người mổ ở Hoa Kỳ) có tỷ lệ di căn cao: riêng nhóm NCCN trung bình không thuận lợi đã là 38,0% sau 10 năm [39]. Vì vậy nên đọc theo bậc nguy cơ, chưa nên lấy làm xác suất của từng người. EAU xem Decipher là xét nghiệm hứa hẹn, cần thêm dữ liệu trước khi dùng thường quy [5].` : 'Cần số mẫu sinh thiết để biết nhóm NCCN trung bình là thuận lợi hay không, rồi mới cộng điểm được.';
+    sum.push(`Decipher ${d2(o.dec)} (${DEC[RP.decCls(o.dec)]})${cg ? `, nhóm lâm sàng–gen ${DEC[cg.tier]}, di căn xa 10 năm trong nghiên cứu gốc ${p1(cg.dm[0])}` : ''}`);
+  }
+  const why2 = [o.m1 && 'bệnh di căn', o.cn && 'có hạch chậu', (nc === 'high' || nc === 'vhigh') && NC[nc], o.fam === '1' && 'gốc Ashkenazi hoặc tiền sử gia đình'].filter(Boolean);
+  if (o.germ === 'brca') sum.push('Mang đột biến BRCA1/2 dòng mầm'); else if (o.germ === 'x' && why2.length) sum.push('Đạt tiêu chuẩn NCCN để xét nghiệm gen di truyền');
+  const p3 = [o.petn === '1' && 'từ 3 hạch trên PET', mst === 3 && 'xâm lấn túi tinh trên MRI', o.gg >= 4 && `grade group ${o.gg}`].filter(Boolean);
+  const hi = c === 'high' || c === 'la', op = !low || c === 'min1';
   put('a-notes', li([
     c === 'm1' && 'Điều trị toàn thân là chính. Xạ trị vào tuyến tiền liệt được bàn riêng khi di căn thể tích thấp [5].',
+    c === 'min1' && `Ba yếu tố dự báo PSA còn đo được sau mổ là trên 2 hạch trên PET, xâm lấn túi tinh trên MRI và grade group trên 3 [36]. ${p3.length ? `Người bệnh này có ${p3.join(', ')}, nên cần nghĩ tới khả năng đã có bệnh toàn thân.` : 'Theo số liệu đã nhập, người bệnh này chưa có yếu tố nào.'}`,
+    c === 'min1' && M && 'Xác suất MSKCC ở trên không tính hạch thấy trên PET nên có thể cao hơn thực tế. N1 trên PSMA PET đi kèm nguy cơ thất bại điều trị gấp đôi (HR 2,0; KTC 95% 1,10–3,64) [5].',
+    c === 'short' && (nc === 'high' || nc === 'vhigh') && o.le > 5 && 'Hai hướng dẫn khác nhau ở nhóm này: NCCN cho phép bàn mổ khi kỳ vọng sống trên 5 năm [37], còn EAU khuyến cáo theo dõi chờ đợi khi dưới 10 năm và chưa có triệu chứng [5].',
     c === 'short' && 'Kỳ vọng sống ở đây chỉ dựa vào tuổi và nhóm sức khỏe do bác sĩ chọn. Kết quả gần mốc 10 năm thì nên đánh giá bệnh kèm kỹ hơn trước khi quyết định [7].',
     c === 'low' && 'Mổ được đặt ra khi sinh thiết lại lên grade group 3 trở lên, hoặc có dạng sàng (cribriform) hay ung thư trong ống [5].',
     hi && `Tính chung cả nhóm nguy cơ cao, gần một nửa không tái phát sau 5 năm dù không điều trị đa mô thức [5]${M ? `; xác suất riêng của người bệnh này là ${pc(M.bfs(5))} [1]` : ''}. ADT đơn thuần trước mổ không được chỉ định [5].`,
     hi && `Thử nghiệm PROTEUS (2.109 người, công bố 2026, sau bản EAU này) thêm apalutamide vào ADT 6 chu kỳ trước và 6 chu kỳ sau mổ. Sống không di căn 5 năm là 78,2% so với 73,5% ở nhóm ADT và giả dược (HR 0,80; KTC 95% 0,67–0,96); tác dụng phụ độ 3–4 là 39,6% so với 31,0% [8]. So với chỉ mổ, trong phân tích phụ trên 408 người, sống không biến cố 3 năm là 63% so với 41% (HR 0,38) [9]. ${o.gg === 5 ? 'Grade group 5 đạt tiêu chuẩn mô học của thử nghiệm.' : o.gg === 4 ? 'Grade group 4 chỉ đạt tiêu chuẩn mô học khi đủ số mẫu nguy cơ cao, cần đối chiếu đề cương.' : 'Người bệnh này không có grade group 4–5; đối chiếu tiêu chuẩn chọn bệnh trước khi áp dụng.'}`,
-    op && M && `Nguy cơ ngoài vỏ bao ${pc(M.ece)} tính cho cả tuyến, không tách từng bên. Bảo tồn thần kinh dành cho bên có nguy cơ ngoài vỏ bao thấp (mức mạnh) [5]; cần xem thêm MRI và vị trí mẫu dương tính.`,
-    op && M && `Nguy cơ hạch dương tính ${pc(M.lni)}. Nếu nạo hạch thì phải nạo rộng (mức mạnh) [5]. Mô hình phương Tây có thể ước tính quá cao ở người châu Á: tại một trung tâm, 66,8% người bệnh vượt ngưỡng 7% của Briganti nhưng chỉ 8,6% có hạch dương tính [20].`,
+    M && mst >= 2 && !/^t3/.test(o.t) && `MRI nghi ${mst === 3 ? 'xâm lấn túi tinh' : 'xâm lấn ngoài vỏ bao'}, nhưng nhóm EAU vẫn xếp theo thăm trực tràng [5]. So với bệnh phẩm mổ, MRI có độ nhạy 57% và độ đặc hiệu 91% với xâm lấn ngoài vỏ bao; với túi tinh là 58% và 96% [5]. Nên nói trước khả năng phải điều trị thêm sau mổ.`,
+    (op || c === 'low') && o.pet === 'x' && risk != null && (risk <= 1 ? 'Nhóm này không cần chụp thêm để xếp giai đoạn (mức mạnh) [5].' : `Chưa có PSMA PET. Ở nhóm này EAU khuyến cáo chụp nếu có sẵn, nếu không thì chụp cắt lớp bụng chậu và xạ hình xương (mức ${risk === 2 ? 'yếu' : 'mạnh'}) [5].`),
+    o.germ === 'x' && why2.length && `Đạt tiêu chuẩn NCCN để xét nghiệm gen di truyền (${why2.join(', ')}). Các gen cần xét gồm ATM, BRCA1, BRCA2, CHEK2, HOXB13, PALB2 và TP53 [38]. Cần tư vấn di truyền trước khi xét nghiệm [5].`,
+    o.germ === 'x' && !why2.length && o.age != null && o.age <= 55 && 'Được chẩn đoán từ 55 tuổi trở xuống: NCCN xem đây là trường hợp có thể xét nghiệm gen di truyền [38].',
+    o.germ === 'brca' && `Người mang đột biến BRCA1/2 có tiên lượng kém hơn sau mổ hoặc xạ trị triệt căn: sống không di căn 10 năm 50% so với 84%, sống không tử vong do ung thư 61% so với 85% [44].${M ? ' Xác suất MSKCC ở trên chưa tính yếu tố này.' : ''}${c === 'low' ? ' EAU không loại người mang BRCA2 khỏi theo dõi tích cực khi khối u thuận lợi, nhưng phải theo dõi chặt [5].' : ''}`,
+    (o.germ === 'brca' || o.germ === 'khac') && 'Kết quả gen cần được bác sĩ di truyền đọc và tư vấn cho người thân cùng huyết thống [38].',
+    op && M && !side && `Nguy cơ ngoài vỏ bao ${pc(M.ece)} tính cho cả tuyến, không tách từng bên. Bảo tồn thần kinh dành cho bên có nguy cơ ngoài vỏ bao thấp (mức mạnh) [5]; nhập MRI và grade group từng bên để trang tính riêng mỗi bên.`,
+    op && M && `${ln ? '' : `Nguy cơ hạch dương tính ${pc(M.lni)}. `}Nạo hạch chậu chưa được chứng minh cải thiện sống còn; EAU đề nghị bàn lợi ích xếp giai đoạn và biến chứng trước khi nạo, và nếu nạo thì phải nạo rộng (mức mạnh) [5]. Mô hình phương Tây có thể ước tính quá cao ở người châu Á: tại một trung tâm, 66,8% người bệnh vượt ngưỡng 7% của Briganti nhưng chỉ 8,6% có hạch dương tính [20].`,
     op && 'Sau mổ 12 tháng, nghiên cứu LAPPRO ghi nhận 21% tiểu không kiểm soát và 70–75% rối loạn cương, mổ robot và mổ mở gần như nhau về tiểu không kiểm soát [21].',
     o.age >= 70 && !['m1', 'n1'].includes(c) && 'Ở người bệnh cao tuổi, sàng lọc sức khỏe bằng G8, mini-COG và Clinical Frailty Scale trước khi quyết định (mức mạnh). G8 từ 14 điểm trở xuống cần đánh giá lão khoa đầy đủ [5].']));
   $('mini-a').textContent = v; $('mini-b').textContent = M ? pc(M.bfs(10)) + ' sau 10 năm' : '';
@@ -498,6 +710,13 @@ function post(o) {
     curve('b-chart', M.bfs, M.css, y0);
     sum.push(`Nếu chỉ mổ: không tái phát sinh hóa đến 5 năm ${y0 >= 5 ? '(đã qua)' : pc(M.bfs(5))}, 10 năm ${pc(M.bfs(10))}; không tử vong do ung thư 15 năm ${pc(M.css(15))}`);
   }
+  $('b-gen').hidden = o.decp == null;
+  if (o.decp != null) {
+    const [m5, m10] = RP.decPost(o.decp), k = DEC[RP.decCls(o.decp)];
+    $('b-gs').textContent = `Điểm ${d2(o.decp)}, nguy cơ ${k} [41]`; put('b-gf', facts([['Di căn sau 5 năm', p1(m5)], ['Di căn sau 10 năm', p1(m10)]]));
+    $('b-gn').textContent = 'Tỷ lệ này tính chung cho cả nhóm điểm, từ 855 người mổ được theo dõi trung vị 8 năm, chưa xét yếu tố riêng của người bệnh [41]. Trong thử nghiệm ngẫu nhiên G-MINOR, có Decipher hay không thì tỷ lệ điều trị bổ trợ vẫn gần như nhau (9,7% và 8,7%), và chưa có kết quả về kiểm soát ung thư [42]. Vì vậy trang không đổi khuyến cáo theo điểm này.';
+    sum.push(`Decipher trên bệnh phẩm mổ ${d2(o.decp)} (${k}): di căn 10 năm ${p1(m10)}`);
+  }
   const G = ['nguy cơ thấp', 'nguy cơ trung bình', 'nguy cơ cao'][C.group];
   $('b-csub').textContent = `${C.total}/12 điểm, ${G} [3]`;
   put('b-ct', [['PSA trước mổ', 'psa'], ['Điểm Gleason bệnh phẩm', 'gs'], ['Diện cắt dương tính', 'sm'], ['Xâm lấn ngoài vỏ bao', 'epe'], ['Xâm lấn túi tinh', 'svi'], ['Hạch dương tính', 'lni']].map(([k, i]) => `<tr><td>${k}</td><td>${C.p[i]}</td></tr>`).join('') + `<tr class="on"><td>Tổng</td><td>${C.total}</td></tr>`);
@@ -509,6 +728,9 @@ function post(o) {
     persist && 'Mô hình MSKCC không áp dụng khi PSA còn đo được, nên không hiện xác suất [2].',
     !persist && !lni && 'Không dùng ADT bổ trợ cho người bệnh pN0 (mức mạnh) [5].',
     a === 'art' && 'Vì khuyến cáo ở mức yếu, theo dõi sát rồi xạ cứu vớt sớm vẫn là phương án cần trình bày. Phân tích gộp ba thử nghiệm không thấy xạ bổ trợ tốt hơn, nhưng ít người bệnh nguy cơ rất cao [10,11].',
+    a === 'art' && 'NCCN ưu tiên theo dõi PSA khi có yếu tố xấu mà không có hạch dương tính; nếu cần điều trị thêm thì thường là xạ trị, có hoặc không kèm ADT [37].',
+    lni && o.germ === 'x' && 'Có hạch dương tính nên đạt tiêu chuẩn NCCN để xét nghiệm gen di truyền [38].',
+    o.germ === 'brca' && 'Người mang đột biến BRCA1/2 có sống không di căn 10 năm 50% so với 84% ở người không mang đột biến [44]. Mô hình MSKCC và CAPRA-S không tính yếu tố này.',
     a === 'art' && o.node === 'x' && 'Khuyến cáo trên viết cho pN0. Người bệnh này chưa nạo hạch (pNx) nên chưa loại trừ được hạch dương tính.',
     a === 'watch' && (o.epe || o.svi || o.sm) && `Có yếu tố xấu (${[o.svi || o.epe ? pT : '', o.sm ? 'R1' : ''].filter(Boolean).join(', ')}): đo PSA đúng hẹn để còn xạ cứu vớt được trước khi PSA vượt 0,25 ng/mL [5].`,
     lni && !persist && (o.nodes >= 4 ? 'Từ 4 hạch dương tính, xạ bổ trợ đi kèm tử vong chung 7 năm 7,7% so với 23,4% khi xạ cứu vớt sớm (nghiên cứu hồi cứu) [12].' : 'Với 1–3 hạch dương tính, tử vong chung 7 năm không khác nhau giữa xạ bổ trợ và xạ cứu vớt sớm: 14,3% và 13,9% [12].'),
@@ -576,8 +798,10 @@ function fu(o) {
   if (need.length) return need;
   const rt = o.rt === '1', s0 = RP.status(pts, op), s = rt && s0 === 'early' ? 'persist' : s0, z = pts[pts.length - 1], dp = RP.dtPoints(pts), D = dp.length >= 3 ? RP.psadt(dp) : null, dt = D ? D.months : null, rise = dt != null && dt < Infinity;
   const rec = s === 'bcr', risk = rec && !rt ? RP.bcrRisk(dt, o.pgg) : null, up = rec || (rt && rise), flat = rt && !up && dt === Infinity;
+  const pet = z.v >= .1 && s !== 'early' ? o.petf : 'x', met = pet === 'm';
   let v, low = 0, why;
-  if (s === 'clear') { v = 'PSA không đo được'; why = 'PSA dưới 0,1 ng/mL. Theo dõi tiếp theo lịch, chưa cần thăm dò hay điều trị thêm [5].'; }
+  if (met) { v = 'Di căn xa trên PSMA PET'; low = 1; why = 'NCCN chuyển sang phác đồ bệnh tiến triển khi tái phát có di căn xa [37]. EAU ghi nhận chưa biết cách xử trí tối ưu khi di căn chỉ thấy trên hình ảnh nhạy hơn [5], nên cần hội chẩn đa chuyên khoa.'; }
+  else if (s === 'clear') { v = 'PSA không đo được'; why = 'PSA dưới 0,1 ng/mL. Theo dõi tiếp theo lịch, chưa cần thăm dò hay điều trị thêm [5].'; }
   else if (s === 'ultra') { v = 'PSA tăng dần nhưng còn dưới 0,1'; why = 'Ba lần đo siêu nhạy liên tiếp tăng dần. Chưa đủ để gọi là tái phát sinh hóa; đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.'; }
   else if (s === 'early') { v = 'Đo quá sớm, cần đo lại'; why = 'Trong nhóm đo PSA trong 3 tuần đầu sau mổ, 77% có PSA trên 0,1 ng/mL nhưng chỉ 21% còn đo được khi thử lại [5]. Đo lại từ tuần thứ 5.'; }
   else if (up && rt) { v = 'PSA tăng sau xạ trị'; low = 1; why = 'Đã xạ trị sau mổ nên hướng tiếp theo là tìm vị trí tái phát và cân nhắc điều trị toàn thân theo PSA-DT.'; }
@@ -585,20 +809,25 @@ function fu(o) {
   else if (rt) { v = 'PSA đo được sau xạ trị, cần đo thêm'; why = 'Chưa đủ số lần đo để biết PSA đang giảm hay tăng. Đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.'; }
   else if (s === 'persist') { v = 'PSA tồn dư sau mổ'; low = 1; why = 'PSA chưa lần nào xuống dưới 0,1 ng/mL. Chụp PSMA PET và bàn xạ cứu vớt kèm nội tiết (mức yếu) [5].'; }
   else if (s === 'check') { v = 'PSA đo được, cần đo lại'; why = 'Chưa đủ hai lần tăng liên tiếp để kết luận tái phát sinh hóa. Đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.'; }
-  else if (risk === 0) { v = 'Tái phát sinh hóa, nguy cơ thấp'; low = 1; why = 'PSA đã tăng hai lần liên tiếp. PSA-DT trên 12 tháng và grade group dưới 4: EAU cho phép theo dõi PSA (mức yếu); xạ cứu vớt sớm vẫn là lựa chọn [5].'; }
+  else if (risk === 0) { v = 'Tái phát sinh hóa, nguy cơ thấp'; low = 1; why = 'PSA đã tăng hai lần liên tiếp. PSA-DT trên 12 tháng và grade group dưới 4: EAU cho phép theo dõi PSA (mức yếu); xạ cứu vớt sớm vẫn là lựa chọn [5].' + (pet === 'n' ? ' PSMA PET đã thấy hạch chậu, nên bàn xạ trị theo NCCN [37].' : ''); }
   else if (risk === 1) { v = 'Tái phát sinh hóa, nguy cơ cao'; low = 1; why = 'PSA đã tăng hai lần liên tiếp. Nên xạ cứu vớt sớm, ít nhất 64 Gy, không chờ PSA đạt một ngưỡng nào (mức mạnh) [5].'; }
   else { v = 'Tái phát sinh hóa'; low = 1; why = 'PSA đã tăng hai lần liên tiếp nhưng chưa đủ số liệu tính PSA-DT để xếp nhóm nguy cơ. EAU khuyến cáo xạ cứu vớt sớm sau hai lần tăng liên tiếp (mức mạnh) [5].'; }
   $('c-v').textContent = v; $('c-v').classList.toggle('low', !!low); $('c-why').textContent = why;
   put('c-facts', facts([['PSA gần nhất (ng/mL)', z.s.replace('<', '&lt;')], ['Thời gian nhân đôi PSA', dt == null ? 'chưa tính được' : rise ? vn(dt, 1) + ' tháng' : 'không tăng']]));
   psaChart(pts, op);
-  const srt = !rt && ['bcr', 'persist'].includes(s), far = rt && up;
+  const srt = !rt && !met && ['bcr', 'persist'].includes(s), far = rt && up, yl = RP.petYield(z.v);
   put('c-notes', li([
     dt == null && z.v >= .1 && s !== 'early' && 'Để tính PSA-DT cần ít nhất 3 kết quả từ 0,1 ng/mL trong 12 tháng, cách nhau từ 4 tuần [5].',
     risk === 1 && `Xếp nguy cơ cao vì ${[dt != null && dt <= 12 && 'PSA-DT không quá 12 tháng', o.pgg >= 4 && `grade group bệnh phẩm ${o.pgg}`].filter(Boolean).join(' và ')}. Trong 1.125 người tái phát sau mổ, nhóm này có nguy cơ di căn cao gấp 3,5 lần và tử vong do ung thư gấp 5,1 lần nhóm nguy cơ thấp [15].`,
     risk === 1 && o.pgg < 4 && dt > 6 && 'Ở hai nhóm người bệnh châu Á, PSA-DT 6–12 tháng với điểm Gleason tới 7 có tiên lượng gần giống nhóm nguy cơ thấp; tác giả đề nghị lấy mốc 6 tháng [16].',
     srt && `Nếu xạ cứu vớt lúc này (PSA ${z.s} ng/mL), khoảng ${RP.srt5(z.v)}% không thất bại sinh hóa sau 5 năm${z.v > 2 ? '' : `; con số này ${z.v > .2 ? 'là 71% khi PSA tới 0,2 và ' : ''}giảm còn 37% khi PSA trên 2 ng/mL`} [13]. Xạ khi PSA trên 0,25 ng/mL đi kèm tử vong chung cao hơn (AHR 1,49; KTC 95% 1,11–2,00) [5].`,
     srt && 'Nội tiết kèm xạ cứu vớt được EAU khuyến cáo ở mức yếu [5]. Trong RADICALS-HD, thêm 6 tháng không cải thiện sống không di căn 10 năm so với không dùng (79,2% và 80,4%) [24]; 24 tháng tốt hơn 6 tháng (78,1% và 71,9%; HR 0,77) [25].',
-    srt && (z.v > .2 ? 'PSA trên 0,2 ng/mL: chụp PSMA PET nếu kết quả làm thay đổi điều trị (mức yếu). Vẫn xạ cứu vớt sớm kể cả khi PET âm tính [5].' : 'PSMA PET được đặt ra khi PSA trên 0,2 ng/mL và kết quả làm thay đổi điều trị (mức yếu) [5].'),
+    srt && pet === '0' && `PSMA PET âm tính không loại trừ tái phát: ở mức PSA này PET chỉ thấy tổn thương ở ${yl}% người [45]. Vẫn xạ cứu vớt sớm [5].`,
+    srt && pet === 'b' && 'PSMA PET chỉ thấy tổn thương ở giường tuyến: NCCN ưu tiên xạ trị, có hoặc không kèm ADT [37].',
+    (srt || far) && pet === 'n' && 'PSMA PET thấy hạch chậu: NCCN đề nghị xạ trị, có thể kèm ADT và thêm một thuốc nội tiết khác [37]. Trong PEACE V-STORM (196 người tái phát ít hạch), xạ cả vùng hạch chậu cho sống không di căn 4 năm 76%, điều trị riêng hạch thấy trên hình ảnh cho 63% (HR 0,62; p = 0,063) [5].',
+    srt && (pet === 'b' || pet === 'n') && 'Trong thử nghiệm pha 2 trên 128 người, tăng cường xạ cứu vớt theo PSMA PET giảm thất bại điều trị so với xạ chuẩn (HR 0,50; KTC 95% 0,27–0,94); còn chờ thử nghiệm pha 3 xác nhận [46].',
+    srt && o.decp != null && `Decipher ${d2(o.decp)} (${DEC[RP.decCls(o.decp)]}): trong RTOG 9601, thêm bicalutamide 2 năm vào xạ cứu vớt làm tăng sống còn toàn bộ 12 năm thêm 2,4 điểm phần trăm ở người có điểm thấp và 8,9 ở người có điểm cao hơn.${z.v < .7 ? ' Khi xạ lúc PSA dưới 0,7 ng/mL, chênh lệch là −7,8 và 4,6 điểm phần trăm.' : ''} Nghiên cứu không đủ cỡ mẫu để khẳng định sự khác biệt này [43].`,
+    srt && pet === 'x' && (z.v > .2 ? `PSA trên 0,2 ng/mL: chụp PSMA PET nếu kết quả làm thay đổi điều trị (mức yếu) [5]. Ở mức PSA này, PET thấy tổn thương ở ${yl}% người [45]. Vẫn xạ cứu vớt sớm kể cả khi PET âm tính [5].` : 'PSMA PET được đặt ra khi PSA trên 0,2 ng/mL và kết quả làm thay đổi điều trị (mức yếu) [5].'),
     (far || risk === 0) && dt > 12 && 'Không dùng ADT khi chưa di căn và PSA-DT trên 12 tháng (mức mạnh) [5].',
     (far || risk === 1) && dt != null && dt <= 9 && `PSA-DT không quá 9 tháng${rt ? '' : ' (tính cho trường hợp đã xạ trị hoặc không xạ trị được)'}: enzalutamide kèm ADT nếu chưa di căn trên hình ảnh quy ước (mức mạnh) [5]. EMBARK chọn người có PSA từ 1 ng/mL sau mổ; sống còn toàn bộ 8 năm 78,9% so với 69,5% khi chỉ dùng leuprolide (HR 0,60) [26,27].${z.v < 1 ? ` PSA hiện tại ${z.s} ng/mL chưa tới mức đó.` : ''}`,
     far && dt > 9 && dt <= 12 && 'PSA-DT trên 9 đến 12 tháng: nằm ngoài tiêu chuẩn EMBARK, nên hội chẩn đa chuyên khoa và chụp PSMA PET nếu kết quả làm thay đổi điều trị [5].',
@@ -607,8 +836,9 @@ function fu(o) {
     s === 'clear' && 'Nếu PSA đo được trở lại, đo lại sau ít nhất 4 tuần rồi nhập thêm vào đây để tính PSA-DT.']));
   /* Lịch */
   let sch = [];
-  if (s === 'clear') {
-    $('c-ssub').textContent = 'PSA và khám mỗi 6 tháng trong 3 năm đầu, sau đó mỗi năm [5]';
+  if (met) $('c-ssub').textContent = 'Hẹn hội chẩn đa chuyên khoa ngay trong đợt này.';
+  else if (s === 'clear') {
+    $('c-ssub').textContent = 'PSA và khám mỗi 6 tháng trong 3 năm đầu, sau đó mỗi năm [5]. NCCN: PSA mỗi 6–12 tháng trong 5 năm, sau đó mỗi năm [37].';
     const ms = [6, 12, 18, 24, 30, 36]; for (let m = 48; m <= 360; m += 12) ms.push(m);
     const cut = z.t + 60; sch = ms.map(m => [m < 36 || m === 36 ? `Tháng thứ ${m}` : `Năm thứ ${m / 12}`, addM(op, m)]).filter(x => x[1] > cut).slice(0, 4).map(([k, d]) => [k, dstr(d) + (d < today() ? ' (đã quá hẹn)' : '')]);
   } else if (s === 'early') { $('c-ssub').textContent = 'Đo lại PSA trước khi quyết định'; sch = [['Đo lại PSA', `${dstr(op + 35)} đến ${dstr(op + 56)}`]]; }
@@ -616,7 +846,7 @@ function fu(o) {
   else if (rt && !up) { $('c-ssub').textContent = flat ? 'PSA và khám mỗi 6 tháng trong 3 năm đầu, sau đó mỗi năm [5]' : 'Đo lại PSA để xác nhận'; sch = [['Đo lại PSA', flat ? dstr(addM(z.t, 6)) : `từ ${dstr(z.t + 28)}`]]; }
   else $('c-ssub').textContent = rt ? 'Đo PSA mỗi 3–6 tháng, nhất là khi đang dùng ADT [5].' : risk === 0 ? 'Hội chẩn để chọn giữa theo dõi PSA và xạ cứu vớt sớm.' : 'Hẹn hội chẩn với bác sĩ xạ trị ngay trong đợt này. Sau xạ trị, đo PSA mỗi 6 tháng trong 3 năm đầu [5].';
   $('c-tab').hidden = !sch.length; put('c-sch', sch.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join(''));
-  sum = ['THEO DÕI PSA', `Mổ ngày ${dstr(op)}, grade group bệnh phẩm ${o.pgg}, ${rt ? 'đã' : 'chưa'} xạ trị sau mổ`, 'PSA: ' + pts.map(p => `${dstr(p.t)}: ${p.s}`).join('; '), `PSA-DT: ${dt == null ? 'chưa tính được' : rise ? vn(dt, 1) + ' tháng' : 'PSA không tăng'}`, `${v}. ${why}`, ...sch.slice(0, 1).map(x => `Mốc tiếp theo: ${x[0].toLowerCase()}, ${x[1]}`)];
+  sum = ['THEO DÕI PSA', `Mổ ngày ${dstr(op)}, grade group bệnh phẩm ${o.pgg}, ${rt ? 'đã' : 'chưa'} xạ trị sau mổ`, 'PSA: ' + pts.map(p => `${dstr(p.t)}: ${p.s}`).join('; '), `PSA-DT: ${dt == null ? 'chưa tính được' : rise ? vn(dt, 1) + ' tháng' : 'PSA không tăng'}`, ...(pet === 'x' ? [] : [`PSMA PET: ${{0: 'âm tính', b: 'giường tuyến', n: 'hạch chậu', m: 'di căn xa'}[pet]}`]), `${v}. ${why}`, ...sch.slice(0, 1).map(x => `Mốc tiếp theo: ${x[0].toLowerCase()}, ${x[1]}`)];
   $('mini-a').textContent = v; $('mini-b').textContent = rise ? 'PSA-DT ' + vn(dt, 1) + ' tháng' : '';
 }
 
@@ -635,12 +865,12 @@ form.addEventListener('input', render);
 form.addEventListener('change', render);
 for (const b of form.querySelectorAll('[data-go]')) b.onclick = () => { tabTo(b.dataset.go); $('tab-' + b.dataset.go).focus(); };
 $('clear').onclick = () => {
-  for (const e of form.querySelectorAll('input')) if (e.name !== 'tab') { if (e.type === 'radio') e.checked = false; else e.value = ''; }
+  for (const e of form.querySelectorAll('input')) if (e.name !== 'tab') { if (e.type === 'radio') e.checked = 'none' in e.dataset; else e.value = ''; }
   render(); (rad('tab') === 'fu' ? $('op') : rad('tab') === 'post' ? $('pgg-1') : $('age')).focus();
 };
 $('reset').onclick = () => { const k = rad('tab'); form.reset(); $('tab-' + k).checked = true; render(); };
 $('copy').onclick = async () => {
-  const t = [...sum.map(x => x.replace(/ \[\d+(,\d+)*\]/g, '')), 'Công cụ hỗ trợ tham khảo. Nguồn: nomogram MSKCC, CAPRA-S, EAU 2026.'].join('\n');
+  const t = [...sum.map(x => x.replace(/ \[\d+(,\d+)*\]/g, '')), 'Công cụ hỗ trợ tham khảo. Nguồn: MSKCC, Soeterik, Briganti 2019, CAPRA-S, EAU 2026, NCCN 2026; chi tiết trên trang.'].join('\n');
   try { await navigator.clipboard.writeText(t); $('copied').textContent = 'Đã sao chép'; } catch { $('copied').textContent = 'Trình duyệt chưa cho sao chép'; }
 };
 render();

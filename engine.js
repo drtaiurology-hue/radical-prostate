@@ -1,5 +1,6 @@
 /* Phần tính toán, không phụ thuộc giao diện. Kiểm thử: test.mjs
-   Hệ số: Memorial Sloan Kettering Cancer Center, bản 12/12/2024 (nguồn 1, 2). CAPRA-S: nguồn 3. */
+   Hệ số: Memorial Sloan Kettering Cancer Center, bản 12/12/2024 (nguồn 1, 2). CAPRA-S: nguồn 3.
+   MRI, PSMA PET và gen: mô hình riêng, không nhân vào xác suất MSKCC (nguồn 28 đến 46). */
 var RP = (() => {
   // Thứ tự: hằng số, tuổi, PSA, spline 1, spline 2, [GG2..GG5], [cT2a, cT2b, cT2c, cT3], mẫu dương, mẫu âm
   const PRE = {
@@ -65,6 +66,40 @@ var RP = (() => {
     if (gg === 3 || (gg === 2 && psa >= 10)) return 2;
     return gg === 2 || psa >= 10 ? 1 : 0;
   }
+  // Nhóm nguy cơ NCCN 5.2026 (nguồn 37): low, fav, unfav, high, vhigh; 'int' khi cần tỷ lệ mẫu dương tính để phân nhóm; null khi cN1 hoặc M1
+  function nccn({psa, gg, t, cn, m1, pos, neg}) {
+    if (cn || m1) return null;
+    const t34 = /^t[34]/.test(t), g45 = gg >= 4;
+    if ((psa > 40) + t34 + g45 >= 2) return 'vhigh';
+    if (psa > 20 || t34 || g45) return 'high';
+    const f = (psa >= 10) + (gg >= 2) + (t === 't2b' || t === 't2c');
+    if (!f) return 'low';
+    if (f >= 2 || gg === 3) return 'unfav';
+    if (pos == null || neg == null) return 'int';
+    return pos / (pos + neg) >= .5 ? 'unfav' : 'fav';
+  }
+  // Xâm lấn ngoài vỏ bao từng bên, mô hình Soeterik dùng MRI (nguồn 28, hệ số ở nguồn 29).
+  // d: PSA chia thể tích tuyến; mri: 0 không thấy u, 1 khu trú, 2 ngoài vỏ bao, 3 túi tinh; gg: cao nhất ở bên đó, 0 là lành tính
+  const epeSide = ({d, mri, gg}) => logit(-3.065 + .819 * d + [0, .857, 2.134, 2.134][mri] + [0, .393, 1.109, 1.494, 1.790, 2.295][gg]);
+  // Hạch chậu dương tính, mô hình Briganti 2019 (nguồn 31, hệ số ở nguồn 32). mri: 1 khu trú, 2 ngoài vỏ bao, 3 túi tinh;
+  // gg: grade group ở mẫu nhắm đích; mm: đường kính lớn nhất của u chính; pct: % mẫu hệ thống có grade group từ 2
+  const briganti19 = ({psa, mri, gg, mm, pct}) => logit(-4.5974 + .0416 * psa + [0, 0, 1.2214, 1.4672][mri] + [0, 0, 0, 1.2032, 1.8063, 1.8063][gg] + .0311 * mm + .0119 * pct);
+  // Nguy cơ hạch sau khi có PSMA PET, công thức Bayes. PET: [độ nhạy, độ đặc hiệu] ở nguồn 34 và 35
+  const PET = [[.40, .95], [.477, .954]];
+  const bayes = (p, pos, [se, sp]) => pos ? p * se / (p * se + (1 - p) * (1 - sp)) : p * (1 - se) / (p * (1 - se) + (1 - p) * sp);
+  const afterPet = (p, pos) => PET.map(a => bayes(p, pos, a)).sort((a, b) => a - b);
+  // Decipher: 0 thấp (dưới 0,45), 1 trung bình (0,45-0,60), 2 cao (trên 0,60)
+  const decCls = x => x < .45 ? 0 : x <= .6 ? 1 : 2;
+  // Nhóm lâm sàng-gen (nguồn 39, cách cộng điểm ở nguồn 40): điểm NCCN 0-3 cộng điểm Decipher 0-2; % di căn xa 10 năm [ước tính, KTC 95%]
+  function clinGen(risk, dec) {
+    const a = {low: 0, fav: 1, unfav: 2, high: 3, vhigh: 3}[risk]; if (a == null || dec == null) return null;
+    const pts = a + decCls(dec), tier = pts >> 1;
+    return {pts, tier, dm: [[3.5, .7, 6.3], [29.4, 23.8, 35], [54.6, 45.6, 63.6]][tier]};
+  }
+  // Di căn sau mổ theo Decipher trên bệnh phẩm: % sau 5 và 10 năm (nguồn 41)
+  const decPost = x => [[2.4, 5.5], [5.8, 15], [15.2, 26.7]][decCls(x)];
+  // Tỷ lệ PSMA PET thấy tổn thương khi tái phát sinh hóa, theo PSA (nguồn 45)
+  const petYield = v => v < .5 ? 38 : v < 1 ? 57 : v < 2 ? 84 : v < 5 ? 86 : 97;
   // Thời gian nhân đôi PSA (tháng): ln2 / độ dốc hồi quy tuyến tính của ln(PSA) theo thời gian. pts: [{t: ngày, v}]
   function psadt(pts) {
     const n = pts.length; if (n < 2) return null;
@@ -83,12 +118,15 @@ var RP = (() => {
     return T + l / MX[100];
   }
   // Mức phù hợp với cắt tận gốc, theo EAU 2026 (nguồn 5). le: kỳ vọng sống (năm)
-  function candidate({m1, cn, t, fit, le, psa, gg}) {
+  // pet: 'x' chưa chụp, '0' âm tính, 'n1' hạch chậu, 'm1' di căn xa; m1 và cn theo hình ảnh quy ước
+  function candidate({m1, cn, t, fit, le, psa, gg, pet}) {
     if (m1) return 'm1';
     if (cn) return 'n1';
     if (t === 't4') return 't4';
     if (!fit) return 'unfit';
     if (Math.round(le * 10) < 100) return 'short';
+    if (pet === 'm1') return 'mim1';
+    if (pet === 'n1') return 'min1';
     return ['low', 'favint', 'unfint', 'high', 'la'][eau({psa, gg, t, cn})];
   }
   // Điều trị sau mổ khi đã có giải phẫu bệnh (nguồn 5). psa1: 0 dưới 0,1; 1 từ 0,1; nodes: số hạch dương
@@ -116,6 +154,7 @@ var RP = (() => {
   // Nhóm nguy cơ tái phát sinh hóa EAU: 1 cao, 0 thấp, null chưa đủ dữ liệu. dt: tháng
   const bcrRisk = (dt, pgg) => pgg >= 4 || (dt != null && dt <= 12) ? 1 : dt == null ? null : 0;
   const srt5 = v => v <= 0.2 ? 71 : v <= 0.5 ? 63 : v <= 1 ? 54 : v <= 2 ? 43 : 37; // % không thất bại sinh hóa 5 năm sau xạ cứu vớt (nguồn 13)
-  return {preop, postop, capras, eau, psadt, srt5, lifeExpectancy, candidate, adjuvant, status, dtPoints, bcrRisk};
+  return {preop, postop, capras, eau, psadt, srt5, lifeExpectancy, candidate, adjuvant, status, dtPoints, bcrRisk,
+    nccn, epeSide, briganti19, bayes, afterPet, decCls, clinGen, decPost, petYield};
 })();
 if (typeof module !== 'undefined') module.exports = RP;

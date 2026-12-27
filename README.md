@@ -1,10 +1,11 @@
 # radical-prostate
 
-Trang web hỗ trợ bác sĩ tiết niệu tư vấn cắt tuyến tiền liệt tận gốc cho người bệnh ung thư tuyến tiền liệt. Trang có ba phần:
+Trang web hỗ trợ bác sĩ tiết niệu tư vấn cắt tuyến tiền liệt tận gốc cho người bệnh ung thư tuyến tiền liệt. Trang có các phần sau:
 
-- Trước mổ: mức phù hợp để mổ theo EAU 2026, kỳ vọng sống, xác suất không tái phát sinh hóa sau 5 và 10 năm nếu chỉ mổ, giải phẫu bệnh dự kiến.
-- Sau mổ: có cần điều trị bổ trợ không, tiên lượng tính lại theo giải phẫu bệnh, điểm CAPRA-S.
-- Theo dõi PSA: PSA không đo được, tồn dư hay tái phát sinh hóa; thời gian nhân đôi PSA, nhóm nguy cơ EAU, lịch khám.
+- Trước mổ: mức phù hợp để mổ theo EAU 2026, nhóm nguy cơ EAU và NCCN, kỳ vọng sống, xác suất không tái phát sinh hóa sau 5 và 10 năm nếu chỉ mổ, giải phẫu bệnh dự kiến.
+- MRI, PSMA PET và gen (có thể bỏ trống): nguy cơ ngoài vỏ bao từng bên, nguy cơ hạch chậu trước và sau PSMA PET, nhóm lâm sàng–gen theo Decipher, tiêu chuẩn xét nghiệm gen di truyền.
+- Sau mổ: có cần điều trị bổ trợ không, tiên lượng tính lại theo giải phẫu bệnh, điểm CAPRA-S, nguy cơ di căn theo Decipher trên bệnh phẩm.
+- Theo dõi PSA: PSA không đo được, tồn dư hay tái phát sinh hóa; thời gian nhân đôi PSA, nhóm nguy cơ EAU, hướng xử trí theo vị trí thấy trên PSMA PET, lịch khám.
 
 ## Cách dùng
 
@@ -14,9 +15,9 @@ Tải kho về, giữ `index.html` và `engine.js` trong cùng thư mục, rồi
 
 | Tệp | Nội dung |
 |---|---|
-| `index.html` | Giao diện, phần diễn giải và 27 tài liệu tham khảo |
+| `index.html` | Giao diện, phần diễn giải và 46 tài liệu tham khảo |
 | `engine.js` | Hệ số mô hình, công thức và luật phân nhóm |
-| `test.mjs` | 145 phép kiểm, chạy bằng `node test.mjs` |
+| `test.mjs` | 205 phép kiểm, chạy bằng `node test.mjs` |
 | `mskcc-fixtures.json` | 13 ca giả định và kết quả từ máy tính chính thức của MSKCC, lấy ngày 27/12/2026 |
 
 Kho không chứa dữ liệu người bệnh thật. Đừng đưa hồ sơ hay kết quả xét nghiệm của người bệnh vào đây.
@@ -26,7 +27,10 @@ Kho không chứa dữ liệu người bệnh thật. Đừng đưa hồ sơ hay
 - Tìm trên PubMed ngày 27/12/2026 chưa thấy nghiên cứu kiểm định các mô hình này ở Việt Nam.
 - Tỷ lệ tái phát sinh hóa là số gần đúng cho nhu cầu điều trị đa mô thức; mô hình không tính trực tiếp nhu cầu đó.
 - Các xác suất không áp dụng khi đã điều trị nội tiết, xạ trị hoặc hóa trị trước hay ngay sau mổ, hoặc khi có cT4.
-- Trang chưa xét MRI, PSMA PET, dạng sàng (cribriform) và xét nghiệm gen.
+- MRI, PSMA PET và gen được tính bằng mô hình riêng, không làm đổi xác suất của MSKCC. Trang không tự nhân hệ số nguy cơ vào nhau.
+- Nguy cơ hạch sau PSMA PET là ước tính theo công thức Bayes, giả định độ nhạy như nhau ở mọi mức nguy cơ.
+- Nội dung NCCN lấy từ bản dành cho người bệnh, soạn theo bản chuyên môn 5.2026; bản chuyên môn cần tài khoản nên chưa đối chiếu trực tiếp.
+- Trang chưa xét dạng sàng (cribriform), điểm Prolaris và Oncotype DX.
 - Đây không phải thiết bị y tế và không thay quyết định của bác sĩ điều trị hoặc hội chẩn đa chuyên khoa.
 
 ## Nguồn số liệu và điều khoản
@@ -34,4 +38,9 @@ Kho không chứa dữ liệu người bệnh thật. Đừng đưa hồ sơ hay
 - Hệ số nomogram trước và sau mổ: Memorial Sloan Kettering Cancer Center, cập nhật 12/12/2024, [mskcc.org/nomograms/prostate](https://www.mskcc.org/nomograms/prostate). MSKCC chỉ cho dùng để học tập và nghiên cứu, không cho dùng vào mục đích thương mại hoặc đưa vào sản phẩm thương mại. Kho này không phải bản chính thức của MSKCC.
 - CAPRA-S: Cooperberg MR, Hilton JF, Carroll PR. Cancer. 2011;117(22):5039-5046. [doi:10.1002/cncr.26169](https://doi.org/10.1002/cncr.26169)
 - Phân nhóm nguy cơ và khuyến cáo: EAU-EANM-ESTRO-ESUR-ISUP-SIOG Guidelines on Prostate Cancer, bản 2026. [uroweb.org/guidelines/prostate-cancer](https://uroweb.org/guidelines/prostate-cancer)
+- Ngoài vỏ bao từng bên: Soeterik TFW, et al. Eur Urol Oncol. 2022;5(3):328-337. [doi:10.1016/j.euo.2020.08.008](https://doi.org/10.1016/j.euo.2020.08.008). Hệ số lấy từ phụ lục của Sweere V, et al. Eur Urol Open Sci. 2026;94:52-63. [doi:10.1016/j.euros.2026.10.003](https://doi.org/10.1016/j.euros.2026.10.003)
+- Hạch chậu, mô hình Briganti 2019: Gandaglia G, et al. Eur Urol. 2019;75(3):506-514. [doi:10.1016/j.eururo.2018.10.012](https://doi.org/10.1016/j.eururo.2018.10.012). Hệ số lấy từ phụ lục của Peyrottes A, et al. Int Braz J Urol. 2026;52(4):e20260023. [doi:10.1590/S1677-5538.IBJU.2026.0023](https://doi.org/10.1590/S1677-5538.IBJU.2026.0023). Ca tính tay dùng để kiểm thử lấy từ Chilukuri S, et al. Clin Transl Radiat Oncol. 2027;62:101377. [doi:10.1016/j.ctro.2026.101377](https://doi.org/10.1016/j.ctro.2026.101377)
+- Độ nhạy và độ đặc hiệu của PSMA PET: Hope TA, et al. JAMA Oncol. 2021;7(11):1635-1642. [doi:10.1001/jamaoncol.2021.3771](https://doi.org/10.1001/jamaoncol.2021.3771); Van Bergen TD, et al. Eur J Nucl Med Mol Imaging. 2025;52(10):3744-3756. [doi:10.1007/s00259-025-07241-y](https://doi.org/10.1007/s00259-025-07241-y)
+- Nhóm lâm sàng–gen và Decipher: Spratt DE, et al. J Clin Oncol. 2018;36(6):581-590. [doi:10.1200/JCO.2017.74.2940](https://doi.org/10.1200/JCO.2017.74.2940); Spratt DE, et al. J Clin Oncol. 2017;35(18):1991-1998. [doi:10.1200/JCO.2016.70.2811](https://doi.org/10.1200/JCO.2016.70.2811)
+- Nhóm nguy cơ và tiêu chuẩn xét nghiệm gen di truyền: NCCN Guidelines for Patients, Early-Stage Prostate Cancer 2026 và Genetic Testing 2026. [nccn.org/patientguidelines](https://www.nccn.org/patientguidelines)
 - Tỷ suất tử vong nam Việt Nam 2023: United Nations, World Population Prospects 2024, CC BY 3.0 IGO. [github.com/PPgp/wpp2024](https://github.com/PPgp/wpp2024)

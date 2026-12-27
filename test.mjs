@@ -38,4 +38,27 @@ eq(D([42, 0], [400, .12], [520, .19], [638, .31]), 3); eq(D([100, .1], [520, .19
 eq(RP.bcrRisk(5, 3), 1); eq(RP.bcrRisk(12, 3), 1); eq(RP.bcrRisk(12.1, 3), 0); eq(RP.bcrRisk(20, 4), 1); eq(RP.bcrRisk(null, 3), null); eq(RP.bcrRisk(Infinity, 2), 0);
 // Kỳ vọng sống: cùng số với công cụ Kỳ vọng sống 10 năm
 assert(Math.abs(RP.lifeExpectancy(65) - 14.6) < 1.5); n++;
+// Nhóm nguy cơ NCCN 5.2026
+const K = (psa, gg, t = 't1', pos = 2, neg = 10, o = {}) => RP.nccn({psa, gg, t, cn: 0, m1: 0, pos, neg, ...o});
+eq(K(9.9, 1, 't2a'), 'low'); eq(K(10, 1), 'fav'); eq(K(20, 1), 'fav'); eq(K(5, 2), 'fav'); eq(K(5, 1, 't2b'), 'fav'); eq(K(5, 2, 't1', 6, 6), 'unfav'); eq(K(5, 2, 't1', 5, 7), 'fav');
+eq(K(12, 2), 'unfav'); eq(K(5, 3), 'unfav'); eq(K(5, 2, 't2c'), 'unfav'); eq(K(5, 2, 't1', null, null), 'int'); eq(K(12, 3, 't1', null, null), 'unfav');
+eq(K(20.1, 1), 'high'); eq(K(5, 4), 'high'); eq(K(5, 1, 't3a'), 'high'); eq(K(41, 1), 'high'); eq(K(41, 4), 'vhigh'); eq(K(5, 5, 't3b'), 'vhigh'); eq(K(40, 4), 'high');
+eq(K(5, 1, 't1', 2, 10, {cn: 1}), null); eq(K(5, 1, 't1', 2, 10, {m1: 1}), null);
+// Briganti 2019: ca tính tay ở phụ lục D.3 của Chilukuri 2026 (logit -2,0089; 11,8%; sau PET âm tính 7,8%)
+const near = (a, b, e, m) => { assert(Math.abs(a - b) <= e, `${m}: ${a} khác ${b}`); n++; };
+const bg = RP.briganti19({psa: 15, mri: 1, gg: 3, mm: 13, pct: 30}); near(Math.log(bg / (1 - bg)), -2.0089, 2e-4, 'Briganti logit'); near(bg, .118, 5e-4, 'Briganti'); near(RP.bayes(bg, 0, [.4, .95]), .078, 5e-4, 'Bayes');
+eq(RP.briganti19({psa: 9, mri: 1, gg: 1, mm: 10, pct: 0}), RP.briganti19({psa: 9, mri: 1, gg: 2, mm: 10, pct: 0})); eq(RP.briganti19({psa: 9, mri: 2, gg: 4, mm: 10, pct: 0}), RP.briganti19({psa: 9, mri: 2, gg: 5, mm: 10, pct: 0}));
+// Bayes phải cho lại giá trị tiên đoán đo được ở từng tầng của Van Bergen 2025: trung bình 22/174 người pN1, cao 64/260
+const VB = [.477, .954]; near(RP.bayes(22 / 174, 1, VB), .588, .02, 'PPV TB'); near(1 - RP.bayes(22 / 174, 0, VB), .924, .01, 'NPV TB'); near(RP.bayes(64 / 260, 1, VB), .775, .01, 'PPV cao'); near(1 - RP.bayes(64 / 260, 0, VB), .85, .01, 'NPV cao');
+const ap = RP.afterPet(.118, 0); assert(ap[0] < ap[1] && ap[1] < .118 && RP.afterPet(.118, 1)[0] > .118); n++;
+// Soeterik: cộng tay hệ số, và tăng dần theo từng yếu tố
+near(RP.epeSide({d: .3, mri: 1, gg: 3}), 1 / (1 + Math.exp(3.065 - .2457 - .857 - 1.494)), 1e-12, 'Soeterik'); near(RP.epeSide({d: 0, mri: 0, gg: 0}), 1 / (1 + Math.exp(3.065)), 1e-12, 'Soeterik nền'); eq(RP.epeSide({d: .1, mri: 2, gg: 2}), RP.epeSide({d: .1, mri: 3, gg: 2}));
+for (let i = 0; i < 5; i++) assert(RP.epeSide({d: .2, mri: 1, gg: i}) < RP.epeSide({d: .2, mri: 1, gg: i + 1})); n++;
+// Decipher
+eq(RP.decCls(.44), 0); eq(RP.decCls(.45), 1); eq(RP.decCls(.6), 1); eq(RP.decCls(.61), 2);
+const cg = (r, d) => RP.clinGen(r, d)?.pts + '/' + RP.clinGen(r, d)?.tier; eq(cg('low', .2), '0/0'); eq(cg('fav', .2), '1/0'); eq(cg('low', .7), '2/1'); eq(cg('unfav', .5), '3/1'); eq(cg('high', .2), '3/1'); eq(cg('unfav', .7), '4/2'); eq(cg('vhigh', .9), '5/2'); eq(RP.clinGen('int', .5), null); eq(RP.clinGen('low', null), null);
+eq(RP.decPost(.3)[1], 5.5); eq(RP.decPost(.5)[0], 5.8); eq(RP.decPost(.8)[1], 26.7);
+// PET trong quyết định mổ: hình ảnh quy ước, cT4, sức khỏe và kỳ vọng sống xét trước
+eq(C({pet: 'x'}), 'unfint'); eq(C({pet: '0'}), 'unfint'); eq(C({pet: 'n1'}), 'min1'); eq(C({pet: 'm1'}), 'mim1'); eq(C({pet: 'm1', m1: 1}), 'm1'); eq(C({pet: 'n1', cn: 1}), 'n1'); eq(C({pet: 'n1', le: 8}), 'short'); eq(C({pet: 'n1', t: 't4'}), 't4');
+eq([.49, .5, 1, 2, 5].map(RP.petYield).join(), '38,57,84,86,97');
 console.log(n + ' phép kiểm đều đạt');
