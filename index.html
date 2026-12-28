@@ -574,6 +574,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
       <p>MSKCC cho dùng mô hình để học tập và nghiên cứu, không cho dùng vào mục đích thương mại. Trang này không phải bản chính thức của MSKCC và không phải thiết bị y tế.</p></div>
   </div></details></div>
   <div><h2 class="muc">Tài liệu tham khảo</h2>
+  <p class="hint" id="rasoat" style="margin:0 0 10px"></p>
   <details class="src"><summary><span class="mo">Xem 51 tài liệu</span><span class="dong">Ẩn 51 tài liệu</span></summary>
   <ol class="refs">
     <li>Memorial Sloan Kettering Cancer Center. Pre-radical prostatectomy nomogram: coefficients. Cập nhật 12/12/2024. <a href="https://www.mskcc.org/nomograms/prostate/pre_op/coefficients">mskcc.org/nomograms/prostate/pre_op</a>. Truy cập 27/12/2026.</li>
@@ -773,6 +774,10 @@ function watch(id, svg, draw) {
   const first = !charts[id]; charts[id] = draw; draw();
   if (first) { const ro = new ResizeObserver(() => charts[id]()); ro.observe(svg); }
 }
+
+/* Ngày rà soát tài liệu gần nhất. Quy trình ở RA-SOAT.md; chỉ sửa ngày này khi đã rà soát xong */
+const RA_SOAT = '2026-12-28';
+{ const a = dnum(RA_SOAT), b = addM(a, 3); $('rasoat').textContent = `Rà soát mỗi 3 tháng, lần gần nhất ${dstr(a)}. ` + (today() > b + 14 ? `Đã quá hạn rà soát từ ${dstr(b)}: hãy đối chiếu với bản EAU và NCCN mới nhất trước khi dùng.` : `Lần tới: ${dstr(b)}.`); }
 
 /* Màu theo mức độ ở phần Điều trị và Tái khám: xanh lá (go) < vàng (warn) < hồng (ask) < đỏ (stop); trắng (calm) là chỉ theo dõi.
    nang: [[mức tối thiểu, lý do hoặc giá trị rỗng]]. Màu được nâng thì ghi lý do dưới kết luận. */

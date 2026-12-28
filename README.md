@@ -68,6 +68,7 @@ Mỗi bác sĩ đăng nhập bằng tài khoản của mình và có bảng tín
 | `luu.js` | Hỏi lưu dữ liệu, đăng nhập Google, ghi và mở hồ sơ trong bảng tính |
 | `rieng-tu.html` | Quyền riêng tư và điều khoản sử dụng, có tóm tắt tiếng Anh |
 | `test.mjs` | 245 phép kiểm, chạy bằng `node test.mjs` |
+| `ra-soat.mjs`, `RA-SOAT.md` | Công cụ, quy trình và sổ rà soát tài liệu tham khảo, 3 tháng một lần |
 | `mskcc-fixtures.json` | 13 ca giả định và kết quả từ máy tính chính thức của MSKCC, lấy ngày 27/12/2026 |
 
 Kho không chứa dữ liệu người bệnh thật. Đừng đưa hồ sơ hay kết quả xét nghiệm của người bệnh vào đây.
