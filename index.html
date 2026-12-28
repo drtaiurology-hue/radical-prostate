@@ -74,9 +74,9 @@ button.txt{border:0;padding:0 4px;color:var(--key);text-decoration:underline;tex
 .res>div[id^=r-],.res>div[id^=r-]>.body{display:grid;gap:34px}
 .res .hint,.res .sub{color:var(--dsoft)}.sub{font-size:15px;margin-top:4px}
 .verdict{display:inline-block;margin:12px 0 10px;padding:8px 14px;border-radius:6px;background:#fff;color:#0b2f4f;font-weight:700;font-size:18px;line-height:1.35}
-.verdict.low{background:#c22c58;color:#fff}.verdict.warn{background:#f4c550;color:#0f1c28}.verdict.stop{background:#d11a2a;color:#fff}.verdict.go{background:#17773f;color:#fff}
-.res div:has(>:is(.verdict.stop,.verdict.warn,.verdict.go)){border:3px solid #ff5c5c;border-radius:10px;padding:16px;background:#4a1626}
-.res div:has(>.verdict.warn){border-color:#f4c550;background:#413617}.res div:has(>.verdict.go){border-color:#4cd283;background:#0d3f30}
+.verdict.low{background:#c22c58;color:#fff}.verdict.warn{background:#f4c550;color:#0f1c28}.verdict.stop{background:#d11a2a;color:#fff}.verdict.go{background:#17773f;color:#fff}.verdict.ask{background:#ffa3cf;color:#0f1c28}
+.res div:has(>:is(.verdict.stop,.verdict.warn,.verdict.go,.verdict.calm,.verdict.ask)){border:3px solid #ff5c5c;border-radius:10px;padding:16px;background:#4a1626}
+.res div:has(>.verdict.warn){border-color:#f4c550;background:#413617}.res div:has(>.verdict.go){border-color:#4cd283;background:#0d3f30}.res div:has(>.verdict.calm){border-color:#fff;background:#23435f}.res div:has(>.verdict.ask){border-color:#ffa3cf;background:#4d2547}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
 .two .num{font-size:clamp(46px,7vw,68px);display:block}
 .two>div:last-child{text-align:right}
@@ -109,7 +109,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
 .lh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:last baseline;gap:20px 40px}.lh p{margin:0}.lh address{font-style:normal;line-height:1.7;max-width:44ch}.lh address a{display:inline-block;padding-block:3px}
 .mini{position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px max(16px,5vw,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,5vw,env(safe-area-inset-left));background:var(--deep);color:#fff;text-decoration:none;font-weight:600;line-height:1.35;border-top:2px solid var(--live)}
 .mini span+span{white-space:nowrap;flex:none}
-.mini.stop{background:#b3141f;border-top-color:#ff9a9a}.mini.go{background:#17683a;border-top-color:#4cd283}.mini.warn{background:#f4c550;border-top-color:#a87a00;color:#0f1c28}
+.mini.stop{background:#b3141f;border-top-color:#ff9a9a}.mini.go{background:#17683a;border-top-color:#4cd283}.mini.warn{background:#f4c550;border-top-color:#a87a00;color:#0f1c28}.mini.calm{background:#fff;color:#0b2f4f}.mini.ask{background:#ffa3cf;border-top-color:#b83e7c;color:#0f1c28}
 .low-band{padding:44px max(16px,5vw,env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px,5vw,env(safe-area-inset-left));display:grid;gap:36px;max-width:1240px;margin:auto}
 .cols{margin-top:16px;display:grid;gap:28px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
 .cols h3{margin-bottom:8px}.cols p+p{margin-top:12px}
@@ -771,16 +771,16 @@ function watch(id, svg, draw) {
 }
 
 /* Tab 1 */
-/* Số thứ hai là màu khung: 0 xanh lá, mổ được; 1 vàng, mổ kèm đa mô thức hoặc cần cân nhắc thêm; 2 đỏ, không nên cắt */
+/* Số thứ hai là màu khung: 0 xanh lá, mổ được; 1 vàng, mổ kèm đa mô thức; 2 đỏ, không nên cắt; 3 trắng, nguy cơ thấp; 4 hồng, PSMA PET nghi di căn xa */
 const CAND = {
   m1: ['Không phù hợp để cắt tận gốc', 2, 'Bệnh đã di căn xa. EAU khuyến cáo không mổ kèm điều trị nội tiết cho bệnh M1 ngoài thử nghiệm lâm sàng (mức mạnh) [5].'],
   n1: ['Mổ không phải lựa chọn chuẩn', 2, 'Với cN1 M0, EAU khuyến cáo xạ trị tuyến tiền liệt và hạch chậu, kèm nội tiết (ADT) dài hạn và abiraterone 2 năm (mức mạnh) [5].'],
   t4: ['Thường không phù hợp để mổ', 2, 'EAU chỉ đặt vấn đề mổ khi u không dính thành chậu và không xâm lấn cơ thắt niệu đạo. Hướng chuẩn là xạ trị kèm ADT ít nhất 2 năm (mức mạnh) [5].'],
   unfit: ['Không phù hợp để mổ', 2, 'Người bệnh không đủ sức khỏe cho phẫu thuật. Cân nhắc xạ trị nếu kỳ vọng sống trên 10 năm, hoặc theo dõi chờ đợi (watchful waiting) nếu dưới 10 năm [5].'],
   short: ['Không nên cắt tận gốc', 2, 'Kỳ vọng sống ước tính dưới 10 năm. Với bệnh khu trú chưa có triệu chứng, EAU khuyến cáo theo dõi chờ đợi (watchful waiting) (mức mạnh) [5].'],
-  mim1: ['Cần hội chẩn trước khi quyết định mổ', 1, 'PSMA PET nghi di căn xa, còn CT và xạ hình xương chưa thấy. EAU ghi nhận chưa biết cách xử trí tối ưu khi di căn chỉ thấy trên hình ảnh nhạy hơn [5]. Nên xác nhận ổ nghi ngờ trước khi bỏ hay giữ kế hoạch mổ, vì tổn thương lành cũng có thể bắt PSMA [5].'],
+  mim1: ['Cần hội chẩn trước khi quyết định mổ', 4, 'PSMA PET nghi di căn xa, còn CT và xạ hình xương chưa thấy. EAU ghi nhận chưa biết cách xử trí tối ưu khi di căn chỉ thấy trên hình ảnh nhạy hơn [5]. Nên xác nhận ổ nghi ngờ trước khi bỏ hay giữ kế hoạch mổ, vì tổn thương lành cũng có thể bắt PSMA [5].'],
   min1: ['Chỉ mổ trong kế hoạch đa mô thức', 1, 'PSMA PET thấy hạch chậu, còn CT hoặc MRI chưa thấy. EAU đặt chỉ định mổ theo cN0 trên hình ảnh quy ước và ghi nhận còn thiếu dữ liệu về cách điều trị tốt nhất khi hạch bắt PSMA nhưng kích thước bình thường [5]. Trong 88 người được mổ khi PET có hạch, 72% có hạch dương tính và 36% còn PSA sau mổ [36].'],
-  low: ['Nên theo dõi tích cực trước', 1, 'EAU khuyến cáo theo dõi tích cực (active surveillance) cho nhóm nguy cơ thấp có kỳ vọng sống trên 10 năm (mức mạnh). Mổ ở nhóm này dễ thành điều trị quá mức [5].'],
+  low: ['Nên theo dõi tích cực trước', 3, 'EAU khuyến cáo theo dõi tích cực (active surveillance) cho nhóm nguy cơ thấp có kỳ vọng sống trên 10 năm (mức mạnh). Mổ ở nhóm này dễ thành điều trị quá mức [5].'],
   favint: ['Phù hợp để cắt tận gốc', 0, 'EAU khuyến cáo mổ khi kỳ vọng sống trên 10 năm (mức mạnh). Nếu ISUP 2, pattern 4 dưới 10%, PSA dưới 10 ng/mL, tới cT2a và ít mẫu dương tính, theo dõi tích cực cũng là một lựa chọn (mức yếu) [5].'],
   unfint: ['Phù hợp để cắt tận gốc', 0, 'EAU khuyến cáo mổ khi kỳ vọng sống trên 10 năm (mức mạnh) [5]. Nên nói trước với người bệnh về khả năng phải điều trị thêm sau mổ.'],
   high: ['Có thể mổ nếu chọn lọc', 1, 'EAU khuyến cáo mổ cho người bệnh chọn lọc (mức mạnh), sau khi đã báo trước rằng mổ có thể chỉ là một phần của điều trị đa mô thức [5]. Lựa chọn còn lại là xạ trị kèm ADT 2–3 năm.'],
@@ -793,7 +793,7 @@ function pre(o) {
   const c = sure || RP.candidate(o), [v, low, why] = CAND[c], full = !need.length, risk = o.psa != null && o.gg && o.t && o.cn != null ? RP.eau(o) : null, nc = risk != null && o.m1 != null ? RP.nccn(o) : null;
   const M = !sure && c !== 'mim1' && o.model ? RP.preop(o) : null, r10 = M && 100 - Math.round(M.bfs(10) * 100), r5 = M && 100 - Math.round(M.bfs(5) * 100);
   $('to-ko').hidden = low !== 2 && c !== 'low'; $('to-ko').textContent = o.tx === 'ko' ? 'Xem hướng không mổ' : 'Chọn không mổ';
-  $('a-v').textContent = v; $('a-v').className = 'verdict' + [' go', ' warn', ' stop'][low]; $('a-why').textContent = why;
+  $('a-v').textContent = v; $('a-v').className = 'verdict' + [' go', ' warn', ' stop', ' calm', ' ask'][low]; $('a-why').textContent = why;
   $('a-risk').textContent = o.m1 ? '' : [risk != null && `Nhóm EAU: ${RISK[risk]} [5].`, nc && `Nhóm NCCN: ${NC[nc]} [37].`, o.le && `Kỳ vọng sống theo tuổi và sức khỏe, chưa tính ung thư: ${vn(o.le, 1)} năm [6].`].filter(Boolean).join(' ');
   $('a-num').hidden = !M; $('a-off').hidden = !!M;
   $('a-off').textContent = sure ? 'Không hiện xác suất vì mô hình MSKCC chỉ dùng cho bệnh khu trú hoặc cT3, chưa có hạch và chưa di căn.' : c === 'mim1' ? 'Không hiện xác suất vì mô hình MSKCC lập từ người bệnh được mổ khi chưa có di căn.' : 'PSA trên 100 ng/mL nằm ngoài phạm vi mô hình MSKCC nên không có xác suất.';
@@ -1277,7 +1277,7 @@ function render() {
   $('r-ko').hidden = k !== 'post' || !!need || !ko;
   $('r-fn').hidden = k !== 'fu'; $('r-sch').hidden = k !== 'fu' || !!need;
   $('kq').textContent = {pre: 'Kết quả đánh giá trước mổ', post: ko ? 'Hướng điều trị không mổ' : 'Kết quả sau mổ cắt tận gốc', fu: 'Kết quả tái khám'}[k];
-  for (const m of ['go', 'warn', 'stop']) document.querySelector('.mini').classList.toggle(m, !need && k === 'pre' && $('a-v').classList.contains(m));
+  for (const m of ['go', 'warn', 'stop', 'calm', 'ask']) document.querySelector('.mini').classList.toggle(m, !need && k === 'pre' && $('a-v').classList.contains(m));
   $('miss').hidden = !need; $('copy').hidden = !!need;
   if (need) { $('miss-t').textContent = need.join(', ').replace(/^./, c => c.toUpperCase()) + '.'; $('mini-a').textContent = 'Còn thiếu số liệu'; $('mini-b').textContent = ''; }
   else for (const id of ['a-chart', 'b-chart', 'c-chart']) charts[id]?.();       // vẽ lại sau khi khung hiện ra
