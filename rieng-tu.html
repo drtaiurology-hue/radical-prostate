@@ -21,7 +21,7 @@ a:focus-visible{outline:3px solid var(--key);outline-offset:2px}.ve{display:inli
 <main>
 <a class="ve" href="./">Về trang tính</a>
 <h1>Quyền riêng tư và điều khoản sử dụng</h1>
-<p class="soft">Áp dụng cho trang Cắt tuyến tiền liệt tận gốc tại drtaiurology-hue.github.io/radical-prostate. Cập nhật ngày 27/12/2026.</p>
+<p class="soft">Áp dụng cho trang Cắt tuyến tiền liệt tận gốc tại drtaiurology-hue.github.io/radical-prostate. Cập nhật ngày 28/12/2026.</p>
 
 <h2>Khi không lưu dữ liệu</h2>
 <p>Trang tính ngay trong trình duyệt. Số liệu nhập vào không được gửi đi và mất khi đóng trang. Trình duyệt tải phông chữ từ Google Fonts; yêu cầu này không kèm số liệu đã nhập.</p>
@@ -29,7 +29,7 @@ a:focus-visible{outline:3px solid var(--key);outline-offset:2px}.ve{display:inli
 <h2>Khi bật lưu vào Google Drive</h2>
 <p>Trang chỉ xin một quyền của Google là <code>drive.file</code>. Với quyền này, trang làm các việc sau:</p>
 <ul>
-<li>Tạo một bảng tính trong Drive của người đăng nhập, ghi thêm dòng khi bác sĩ bấm “Lưu hồ sơ” và đọc lại khi bác sĩ bấm “Mở hồ sơ đã lưu”.</li>
+<li>Tạo một bảng tính trong Drive của người đăng nhập, ghi hoặc cập nhật dòng của người bệnh khi bác sĩ bấm “Lưu hồ sơ”, và đọc lại khi bác sĩ bấm “Mở hồ sơ đã lưu” hoặc nhập mã người bệnh. Nếu một mã có nhiều dòng, trang chỉ xóa dòng cũ khi bác sĩ đồng ý.</li>
 <li>Đọc địa chỉ email của tài khoản để hiện trên màn hình, giúp bác sĩ biết đang lưu vào Drive nào. Địa chỉ này không được ghi vào bảng tính.</li>
 </ul>
 <p>Trang không xem được các tệp khác trong Drive.</p>
@@ -61,7 +61,7 @@ a:focus-visible{outline:3px solid var(--key);outline-offset:2px}.ve{display:inli
 <section lang="en">
 <h2>Summary in English</h2>
 <p>This page helps urologists counsel men with prostate cancer about radical prostatectomy. All calculations run in the browser. Nothing is stored unless the user turns on saving to Google Drive.</p>
-<p>When saving is on, the page requests only the <code>drive.file</code> scope. It creates one spreadsheet in the user's own Google Drive, adds a row when the user presses save, and reads the rows back when the user opens a saved record. It reads the account's email address only to show which Drive is in use. The page has no server. Google user data is not sent to the developer or to any third party, is not sold, and is not used for advertising or to train AI models. The access token stays in page memory and expires after about one hour.</p>
+<p>When saving is on, the page requests only the <code>drive.file</code> scope. It creates one spreadsheet in the user's own Google Drive, adds or updates one row per patient code when the user presses save, and reads the rows back when the user opens a saved record or enters a patient code. If a code has several rows, older rows are deleted only after the user agrees. It reads the account's email address only to show which Drive is in use. The page has no server. Google user data is not sent to the developer or to any third party, is not sold, and is not used for advertising or to train AI models. The access token stays in page memory and expires after about one hour.</p>
 <p>Use of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. Users can delete the spreadsheet in Drive and revoke access at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
 </section>
 </main>
