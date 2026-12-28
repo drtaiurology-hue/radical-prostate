@@ -20,6 +20,18 @@ Tải kho về, giữ `index.html` và `engine.js` trong cùng thư mục, rồi
 
 Khi có bản mới, trang hiện thanh thông báo kèm nút Tải lại. Trang chỉ giữ sẵn tệp của trang và phông chữ trên máy, không giữ số liệu đã nhập.
 
+### Màu của kết luận
+
+| Màu | Trước mổ | Điều trị và Tái khám |
+|---|---|---|
+| Xanh lá | Mổ được | Ổn, đi tiếp theo lịch |
+| Trắng | Nguy cơ thấp, nên theo dõi tích cực trước | Chỉ cần theo dõi |
+| Vàng | Mổ kèm đa mô thức | Thận trọng: đo lại, hoặc bàn điều trị phối hợp |
+| Hồng | PSMA PET nghi di căn xa | Cần thăm dò hoặc hội chẩn trước khi chọn hướng |
+| Đỏ | Không nên mổ | Cần bàn điều trị ngay |
+
+Cách chia màu do trang tự đặt, không phải thang phân loại của EAU hay NCCN. Khi màu được nâng lên vì còn điểm chưa chắc, trang ghi lý do dưới kết luận.
+
 ### Lưu hồ sơ vào Google Drive
 
 Mỗi lần mở, trang hỏi bác sĩ có muốn lưu dữ liệu để theo dõi về sau không. Chọn "Không" thì trang không liên hệ với Google Drive. Chọn "Có" thì trang chuyển sang Google để xin quyền `drive.file`, rồi tạo bảng tính "Hồ sơ cắt tuyến tiền liệt tận gốc" trong Drive của người đăng nhập. Quyền này chỉ cho trang mở tệp do chính nó tạo.

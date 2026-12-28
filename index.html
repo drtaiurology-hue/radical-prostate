@@ -74,7 +74,7 @@ button.txt{border:0;padding:0 4px;color:var(--key);text-decoration:underline;tex
 .res>div[id^=r-],.res>div[id^=r-]>.body{display:grid;gap:34px}
 .res .hint,.res .sub{color:var(--dsoft)}.sub{font-size:15px;margin-top:4px}
 .verdict{display:inline-block;margin:12px 0 10px;padding:8px 14px;border-radius:6px;background:#fff;color:#0b2f4f;font-weight:700;font-size:18px;line-height:1.35}
-.verdict.low{background:#c22c58;color:#fff}.verdict.warn{background:#f4c550;color:#0f1c28}.verdict.stop{background:#d11a2a;color:#fff}.verdict.go{background:#17773f;color:#fff}.verdict.ask{background:#ffa3cf;color:#0f1c28}
+.verdict.warn{background:#f4c550;color:#0f1c28}.verdict.stop{background:#d11a2a;color:#fff}.verdict.go{background:#17773f;color:#fff}.verdict.ask{background:#ffa3cf;color:#0f1c28}
 .res div:has(>:is(.verdict.stop,.verdict.warn,.verdict.go,.verdict.calm,.verdict.ask)){border:3px solid #ff5c5c;border-radius:10px;padding:16px;background:#4a1626}
 .res div:has(>.verdict.warn){border-color:#f4c550;background:#413617}.res div:has(>.verdict.go){border-color:#4cd283;background:#0d3f30}.res div:has(>.verdict.calm){border-color:#fff;background:#23435f}.res div:has(>.verdict.ask){border-color:#ffa3cf;background:#4d2547}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
@@ -109,6 +109,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
 .lh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:last baseline;gap:20px 40px}.lh p{margin:0}.lh address{font-style:normal;line-height:1.7;max-width:44ch}.lh address a{display:inline-block;padding-block:3px}
 .mini{position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px max(16px,5vw,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,5vw,env(safe-area-inset-left));background:var(--deep);color:#fff;text-decoration:none;font-weight:600;line-height:1.35;border-top:2px solid var(--live)}
 .mini span+span{white-space:nowrap;flex:none}
+.ly{margin-top:10px;font-size:15px;font-weight:600}.ly:empty{display:none}
 .mini.stop{background:#b3141f;border-top-color:#ff9a9a}.mini.go{background:#17683a;border-top-color:#4cd283}.mini.warn{background:#f4c550;border-top-color:#a87a00;color:#0f1c28}.mini.calm{background:#fff;color:#0b2f4f}.mini.ask{background:#ffa3cf;border-top-color:#b83e7c;color:#0f1c28}
 .low-band{padding:44px max(16px,5vw,env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px,5vw,env(safe-area-inset-left));display:grid;gap:36px;max-width:1240px;margin:auto}
 .cols{margin-top:16px;display:grid;gap:28px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
@@ -495,7 +496,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
 
   <div id="r-post" hidden>
     <div><h3>Có cần điều trị phối hợp ngay không?</h3>
-      <div class="verdict" id="b-v" aria-live="polite"></div><p id="b-why"></p></div>
+      <div class="verdict" id="b-v" aria-live="polite"></div><p id="b-why"></p><p class="ly" id="b-ly"></p></div>
     <div class="body" id="b-num">
       <div><h3>Tiên lượng nếu chỉ mổ</h3><p class="sub" id="b-sub"></p>
         <div class="two"><div><span class="num" id="b-ok"></span><p>không tái phát sinh hóa</p></div><div><span class="num" id="b-no"></span><p>tái phát sinh hóa, khi đó bàn xạ cứu vớt</p></div></div>
@@ -514,7 +515,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
 
   <div id="r-ko" hidden>
     <div><h3>Nên chọn hướng nào?</h3>
-      <div class="verdict" id="k-v" aria-live="polite"></div><p id="k-why"></p><p class="sub" id="k-risk" style="margin-top:10px"></p><p class="luuy" id="k-w" style="margin-top:14px"></p></div>
+      <div class="verdict" id="k-v" aria-live="polite"></div><p id="k-why"></p><p class="ly" id="k-ly"></p><p class="sub" id="k-risk" style="margin-top:10px"></p><p class="luuy" id="k-w" style="margin-top:14px"></p></div>
     <div><h3>So sánh bốn hướng không mổ</h3><p class="sub">Mức khuyến cáo theo EAU 2026 [5]</p>
       <table class="kh" style="margin-top:12px"><thead><tr><th scope="col">Hướng</th><th scope="col">Áp dụng cho người bệnh này</th></tr></thead><tbody id="k-t"></tbody></table></div>
     <div><h3>Kế hoạch theo dõi</h3><p class="sub" id="k-ps"></p>
@@ -526,7 +527,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
 
   <div id="r-fu" hidden>
     <div><h3>Theo dõi PSA</h3>
-      <div class="verdict" id="c-v" aria-live="polite"></div><p id="c-why"></p>
+      <div class="verdict" id="c-v" aria-live="polite"></div><p id="c-why"></p><p class="ly" id="c-ly"></p>
       <dl class="facts" id="c-facts"></dl></div>
     <div><h3>PSA theo thời gian</h3><p class="sub" id="c-cs"></p><div id="c-chart"></div></div>
     <div><h3>Xử trí theo PSA</h3><ul class="notes" id="c-notes"></ul></div>
@@ -564,6 +565,9 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
     <div><h3>Khi người bệnh không mổ</h3>
       <p>Trang xếp bốn hướng theo nhóm nguy cơ, hạch, di căn và kỳ vọng sống, lấy khuyến cáo EAU 2026 [5]; người có kỳ vọng sống dưới 10 năm được đối chiếu thêm với NCCN [37]. Phần này không tính xác suất cho từng người bệnh.</p>
       <p>Sau xạ trị, thất bại sinh hóa lấy theo Phoenix: PSA tăng từ 2 ng/mL trên mức thấp nhất trước đó, kể cả khi có ADT. Số tháng tính từ ngày kết thúc xạ trị, vì khoảng thời gian tới thất bại sinh hóa được định nghĩa từ khi hoàn tất điều trị [51]; chưa có ngày này thì trang tạm tính từ ngày bắt đầu và ghi rõ. Khi đang dùng ADT, PSA tiến triển là tăng ba lần liên tiếp cách nhau từ 1 tuần, hai lần cao hơn mức thấp nhất từ 50%, và trên 2 ng/mL [5]. PSA ghi dưới ngưỡng đo được tính là 0.</p></div>
+    <div><h3>Màu của kết luận</h3>
+      <p>Phần Trước mổ: xanh lá là mổ được; vàng là mổ kèm điều trị đa mô thức; trắng là nguy cơ thấp, nên theo dõi tích cực trước; hồng là PSMA PET nghi di căn xa, cần hội chẩn; đỏ là không nên mổ.</p>
+      <p>Phần Điều trị và Tái khám: trắng là chỉ cần theo dõi; xanh lá là ổn, đi tiếp theo lịch; vàng là cần thận trọng, đo lại hoặc bàn điều trị phối hợp; hồng là cần thăm dò hoặc hội chẩn trước khi chọn hướng; đỏ là cần bàn điều trị ngay. Cách chia màu do trang tự đặt để dễ nhìn, không phải thang phân loại của EAU hay NCCN.</p></div>
     <div><h3>Khi nào không nên dùng</h3>
       <p>Các xác suất không áp dụng khi người bệnh đã điều trị nội tiết, xạ trị hoặc hóa trị trước hay ngay sau mổ, khi có cT4, hoặc khi PSA trước mổ ngoài khoảng 0,1–100 ng/mL. Mô hình sau mổ chỉ dùng khi PSA đã xuống mức không đo được [1,2].</p>
       <p>Trang chưa xét thành phần dạng sàng (cribriform), điểm Prolaris hay Oncotype DX. Kết quả cần được bác sĩ điều trị hoặc hội chẩn đa chuyên khoa xem lại.</p>
@@ -770,6 +774,15 @@ function watch(id, svg, draw) {
   if (first) { const ro = new ResizeObserver(() => charts[id]()); ro.observe(svg); }
 }
 
+/* Màu theo mức độ ở phần Điều trị và Tái khám: xanh lá (go) < vàng (warn) < hồng (ask) < đỏ (stop); trắng (calm) là chỉ theo dõi.
+   nang: [[mức tối thiểu, lý do hoặc giá trị rỗng]]. Màu được nâng thì ghi lý do dưới kết luận. */
+const BAC = ['go', 'warn', 'ask', 'stop'], TMAU = ['xanh lá', 'vàng', 'hồng', 'đỏ'];
+function mau(t, m, nang = []) {
+  const n = Math.max(0, BAC.indexOf(m)), co = nang.filter(x => x[1]).map(([k, v]) => [BAC.indexOf(k), v]), top = Math.max(n, ...co.map(x => x[0])), len = top > n;
+  $(t + '-v').className = 'verdict ' + (len ? BAC[top] : m);
+  $(t + '-ly').textContent = len ? `Xếp màu ${TMAU[top]} vì ${co.filter(x => x[0] === top).map(x => x[1]).join('; ')}.` : '';
+}
+
 /* Tab 1 */
 /* Số thứ hai là màu khung: 0 xanh lá, mổ được; 1 vàng, mổ kèm đa mô thức; 2 đỏ, không nên cắt; 3 trắng, nguy cơ thấp; 4 hồng, PSMA PET nghi di căn xa */
 const CAND = {
@@ -867,11 +880,11 @@ function pre(o) {
 
 /* Tab 2 */
 const ADJ = {
-  watch: ['Chưa cần, theo dõi PSA', 0, 'Không thuộc nhóm EAU khuyến cáo xạ trị bổ trợ. Đo PSA định kỳ và xạ cứu vớt sớm khi PSA tăng. Phân tích gộp ba thử nghiệm cho kết quả tương đương: sống không biến cố 5 năm 89% khi xạ bổ trợ và 88% khi xạ cứu vớt sớm (HR 0,95; KTC 95% 0,75–1,21) [10].'],
-  art: ['Nên bàn xạ trị bổ trợ', 0, 'Trong nghiên cứu hồi cứu 26.118 người, nhóm giải phẫu bệnh xấu không có hạch dương tính tử vong chung thấp hơn khi xạ bổ trợ so với xạ cứu vớt sớm (HR 0,33; KTC 95% 0,13–0,85) [11].'],
-  n1low: ['Hạch dương tính, có ba hướng', 0, 'Sau nạo hạch rộng, EAU đưa ra ba hướng để bàn với người bệnh: ADT bổ trợ, ADT kèm xạ trị, hoặc theo dõi nếu tối đa 2 hạch dương tính và PSA không đo được (mức yếu) [5].'],
-  n1high: ['Nên điều trị phối hợp sau mổ', 1, 'Từ 3 hạch dương tính trở lên, theo dõi đơn thuần không nằm trong khuyến cáo EAU. Hai hướng còn lại là ADT bổ trợ, hoặc ADT kèm xạ trị (mức yếu) [5].'],
-  persist: ['PSA còn đo được sau mổ', 1, 'PSA từ 0,1 ng/mL sau mổ 4–8 tuần là PSA tồn dư, không còn là điều trị bổ trợ. Đo lại để chắc chắn, vì PSA lấy trước tuần thứ 5 hay cao giả. Nếu vẫn cao, chụp PSMA PET và bàn xạ cứu vớt kèm nội tiết (mức yếu) [5].']};
+  watch: ['Chưa cần, theo dõi PSA', 'Không thuộc nhóm EAU khuyến cáo xạ trị bổ trợ. Đo PSA định kỳ và xạ cứu vớt sớm khi PSA tăng. Phân tích gộp ba thử nghiệm cho kết quả tương đương: sống không biến cố 5 năm 89% khi xạ bổ trợ và 88% khi xạ cứu vớt sớm (HR 0,95; KTC 95% 0,75–1,21) [10].'],
+  art: ['Nên bàn xạ trị bổ trợ', 'Trong nghiên cứu hồi cứu 26.118 người, nhóm giải phẫu bệnh xấu không có hạch dương tính tử vong chung thấp hơn khi xạ bổ trợ so với xạ cứu vớt sớm (HR 0,33; KTC 95% 0,13–0,85) [11].'],
+  n1low: ['Hạch dương tính, có ba hướng', 'Sau nạo hạch rộng, EAU đưa ra ba hướng để bàn với người bệnh: ADT bổ trợ, ADT kèm xạ trị, hoặc theo dõi nếu tối đa 2 hạch dương tính và PSA không đo được (mức yếu) [5].'],
+  n1high: ['Nên điều trị phối hợp sau mổ', 'Từ 3 hạch dương tính trở lên, theo dõi đơn thuần không nằm trong khuyến cáo EAU. Hai hướng còn lại là ADT bổ trợ, hoặc ADT kèm xạ trị (mức yếu) [5].'],
+  persist: ['PSA còn đo được sau mổ', 'PSA từ 0,1 ng/mL sau mổ 4–8 tuần là PSA tồn dư, không còn là điều trị bổ trợ. Đo lại để chắc chắn, vì PSA lấy trước tuần thứ 5 hay cao giả. Nếu vẫn cao, chụp PSMA PET và bàn xạ cứu vớt kèm nội tiết (mức yếu) [5].']};
 /* Kế hoạch theo dõi sau mổ: EAU 2026 mục 7.3 và 7.4, AUA/SUFU 2019 */
 function plan(o, a) {
   const {op} = o, mo = op == null ? o.free : (today() - op) / 30.4375, on = m => op == null ? '' : dstr(addM(op, m)), n1 = a.startsWith('n1'), R = [];
@@ -906,10 +919,12 @@ function post(o) {
   if (!o.tx) return ['chọn mổ hay không mổ']; if (o.tx === 'ko') return koTab(o);
   const need = [['age', 'tuổi (tab Trước mổ)'], ['psa', 'PSA trước mổ (tab Trước mổ)'], ['pgg', 'ISUP bệnh phẩm'], ['epe', 'xâm lấn ngoài vỏ bao'], ['svi', 'xâm lấn túi tinh'], ['sm', 'diện cắt'], ['node', 'hạch chậu'], ['nodes', 'số hạch dương tính'], ['psa1', 'PSA sau mổ'], ['free', 'số tháng chưa tái phát']].filter(([k]) => o[k] == null).map(x => x[1]);
   if (need.length) return need;
-  const lni = +(o.node === '1'), persist = o.psa1 === '1', a = RP.adjuvant({...o, psa1: persist, lni}), [v, low, why] = ADJ[a];
+  const lni = +(o.node === '1'), persist = o.psa1 === '1', a = RP.adjuvant({...o, psa1: persist, lni}), [v, why] = ADJ[a];
   const pT = o.svi ? 'pT3b' : o.epe ? 'pT3a' : 'pT2', cl = o.gg && o.t && o.t !== 't4';
   const M = o.model && !persist ? RP.postop({...o, lni, gg: cl ? o.gg : null, t: cl ? o.t : null}) : null, C = RP.capras({...o, lni}), y0 = o.free / 12;
-  $('b-v').textContent = v; $('b-v').classList.toggle('low', !!low);
+  $('b-v').textContent = v;
+  mau('b', {watch: 'go', art: 'warn', n1low: 'ask', n1high: 'stop', persist: 'stop'}[a], a !== 'watch' ? [] : [['warn', o.psa1 === 'x' && 'chưa có PSA sau mổ'],
+    ['warn', (o.epe || o.svi || o.sm) && `có yếu tố xấu (${[o.svi || o.epe ? pT : '', o.sm ? 'R1' : ''].filter(Boolean).join(', ')})`], ['warn', C.group === 2 && `CAPRA-S ${C.total} điểm, nguy cơ cao`]]);
   $('b-why').textContent = (a === 'art' ? `ISUP ${o.pgg} và ${pT}: EAU khuyến cáo xạ trị bổ trợ khi pN0 (mức yếu) [5]. ` : '') + why; $('b-num').hidden = !M;
   sum = ['ĐIỀU TRỊ: MỔ CẮT TẬN GỐC', `${pT} ${{x: 'pNx', 0: 'pN0', 1: `pN1 (${o.nodes} hạch)`}[o.node]}, R${o.sm}, ISUP ${o.pgg}, PSA sau mổ ${{x: 'chưa đo', 0: 'dưới 0,1', 1: 'từ 0,1'}[o.psa1]} ng/mL`, `${v}. ${$('b-why').textContent}`];
   if (M) {
@@ -1036,7 +1051,11 @@ function koTab(o) {
   const need = o.m1 || o.cn ? [] : [['age', 'tuổi'], ['health', 'sức khỏe chung'], ['psa', 'PSA'], ['gg', 'ISUP'], ['t', 'giai đoạn T'], ['cn', 'hạch chậu'], ['m1', 'di căn xa']].filter(([k]) => o[k] == null).map(x => x[1]);
   if (need.length) { need[need.length - 1] += ' (tab Trước mổ)'; return need; }
   const r = RP.nonop(o), {V, T} = koTxt(o, r), {g} = r, risk = g === 'm1' || g === 'n1' ? null : RP.eau(o), lech = o.ktx && !r[o.ktx];
-  $('k-v').textContent = V[0]; $('k-why').textContent = V[1];
+  $('k-v').textContent = V[0];
+  const pq = !o.m1 && !o.cn && o.pet;
+  mau('k', r.short && r.ww === 2 ? 'calm' : g === 'm1' || r.abi ? 'stop' : {low: 'calm', favint: 'go'}[g] || 'warn', [['warn', r.short && r.ww === 2 && g === 'high' && 'bệnh thuộc nhóm nguy cơ cao dù kỳ vọng sống ngắn'],
+    ['warn', pq === 'n1' && 'PSMA PET nghi hạch chậu'], ['ask', pq === 'm1' && 'PSMA PET nghi di căn xa'], ['ask', lech && 'hướng đang chọn không nằm trong khuyến cáo']]);
+  $('k-why').textContent = V[1];
   $('k-risk').textContent = [risk != null && `Nhóm EAU: ${RISK[risk]} [5].`, o.le && !o.m1 && `Kỳ vọng sống theo tuổi và sức khỏe, chưa tính ung thư: ${vn(o.le, 1)} năm [6].`].filter(Boolean).join(' ');
   $('k-w').textContent = lech ? `Hướng đang chọn là ${KO[o.ktx].toLowerCase()}, không nằm trong khuyến cáo cho người bệnh này. Nên ghi rõ lý do hoặc hội chẩn lại.` : '';
   put('k-t', ['as', 'rt', 'ww', 'sys'].sort((a, b) => r[b] - r[a]).map(k => `<tr><td>${KO[k]}<small>${MUC[r[k]]}${o.ktx === k ? ', đang chọn' : ''}</small></td><td>${T[k]}</td></tr>`).join(''));
@@ -1069,11 +1088,13 @@ function koFu(o) {
   if (need.length) return need;
   const z = pts[pts.length - 1], tr = pts[pts.length - 2], dp = RP.dtPoints(pts), D = dp.length >= 3 ? RP.psadt(dp) : null, dt = D ? D.months : null, rise = dt != null && dt < Infinity, dts = !rise ? '' : dt > 120 ? 'trên 10 năm' : vn(dt, 1) + ' tháng';
   const so = p => p.s.replace('<', '&lt;'), F = [['PSA gần nhất (ng/mL)', so(z)]], up = tr && z.v > tr.v;
-  let v, low = 0, why, sch = [], sub, h = '', N = [], thr = null;
+  const chua = !tr ? 'mới có một lần đo PSA' : dt == null && up && 'PSA cao hơn lần trước mà chưa đủ số liệu tính PSA-DT';
+  let v, m = 'go', nang = [], why, sch = [], sub, h = '', N = [], thr = null;
   if (k === 'as') {
     const nhanh = rise && dt < 36;
-    if (nhanh) { v = 'PSA tăng, cần MRI và sinh thiết lại'; low = 1; why = `PSA-DT ${dts}, dưới 3 năm. EAU khuyến cáo chụp MRI và sinh thiết lại (mức mạnh); chưa đổi điều trị khi mới chỉ có PSA tăng [5].`; }
+    if (nhanh) { v = 'PSA tăng, cần MRI và sinh thiết lại'; m = 'ask'; why = `PSA-DT ${dts}, dưới 3 năm. EAU khuyến cáo chụp MRI và sinh thiết lại (mức mạnh); chưa đổi điều trị khi mới chỉ có PSA tăng [5].`; }
     else { v = 'Tiếp tục theo dõi tích cực'; why = dt == null ? 'Chưa đủ ba lần đo trong 12 tháng để tính PSA-DT. Theo dõi tiếp theo lịch.' : `${rise ? `PSA-DT ${dts}, dài hơn mốc 3 năm` : 'PSA không tăng'}. Theo dõi tiếp theo lịch [5].`; }
+    nang = [['warn', chua]];
     N = [nhanh && 'Đổi điều trị dựa trên sinh thiết tiến triển, không dựa trên PSA, MRI hay thăm trực tràng đơn thuần (mức yếu) [5].', 'Tiêu chuẩn chuyển sang điều trị triệt căn: lên ISUP từ 3, có dạng sàng hoặc ung thư nội ống [5].'];
     sub = nhanh ? 'Hẹn MRI và sinh thiết lại ngay trong đợt này.' : 'PSA mỗi 6 tháng, thăm trực tràng mỗi năm, sinh thiết lại mỗi 2–3 năm [5].';
     const nam = Math.max(1, Math.ceil((z.t + 60 - bd) / 365.25)), st = addM(bd, 24);
@@ -1083,13 +1104,13 @@ function koFu(o) {
   } else if (k === 'rt') {
     const P = RP.phoenix(pts), na = P.nadir, thang = P.fail == null ? null : (P.fail - bd) / 30.4375, hi = P.fail != null && (thang <= 18 || o.gg >= 4), ro = tam && !hi && thang != null && thang <= 21, pet = P.fail != null || up ? o.petf : 'x', met = pet === 'm';
     thr = na.v + 2; F.push([`Thấp nhất (nadir), ${dstr(na.t)}`, so(na)], ['Ngưỡng Phoenix', vn(thr, 1)]);
-    if (met) { v = 'Di căn xa trên PSMA PET'; low = 1; why = 'NCCN chuyển sang phác đồ bệnh tiến triển khi tái phát có di căn xa [37]. Cần hội chẩn đa chuyên khoa.'; }
+    if (met) { v = 'Di căn xa trên PSMA PET'; m = 'stop'; why = 'NCCN chuyển sang phác đồ bệnh tiến triển khi tái phát có di căn xa [37]. Cần hội chẩn đa chuyên khoa.'; }
     else if (P.fail != null) {
-      v = 'Thất bại sinh hóa sau xạ trị' + (ro ? '' : `, nguy cơ ${hi ? 'cao' : 'thấp'}`); low = 1;
+      v = 'Thất bại sinh hóa sau xạ trị' + (ro ? '' : `, nguy cơ ${hi ? 'cao' : 'thấp'}`); m = hi || ro ? 'stop' : 'ask';
       why = `PSA đã tăng từ 2 ng/mL trên nadir, đạt tiêu chuẩn Phoenix ở tháng thứ ${vn(thang, 0)} ${tam ? 'kể từ ngày bắt đầu xạ trị' : 'sau xạ trị'}. ${ro ? 'Mốc 18 tháng để xếp nguy cơ tính từ khi xạ trị xong [5,51], nên cần nhập ngày kết thúc xạ trị.' : hi ? `Nguy cơ cao vì ${[thang <= 18 && 'thất bại trong vòng 18 tháng', o.gg >= 4 && `ISUP sinh thiết ${o.gg}`].filter(Boolean).join(' và ')} [5].` : 'Thất bại sau hơn 18 tháng và ISUP dưới 4: EAU cho phép theo dõi PSA (mức yếu) [5].'}`;
-    } else if (up) { v = 'PSA tăng, chưa tới ngưỡng Phoenix'; why = `PSA mới cao hơn nadir ${vn(z.v - na.v, 2)} ng/mL; ngưỡng thất bại sinh hóa là 2 ng/mL [5]. Đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.`; }
+    } else if (up) { v = 'PSA tăng, chưa tới ngưỡng Phoenix'; m = 'warn'; why = `PSA mới cao hơn nadir ${vn(z.v - na.v, 2)} ng/mL; ngưỡng thất bại sinh hóa là 2 ng/mL [5]. Đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.`; }
     else { v = 'Chưa có thất bại sinh hóa'; why = na.v < .5 ? 'Nadir dưới 0,5 ng/mL đi kèm kết quả tốt sau xạ trị [5]. Theo dõi tiếp theo lịch.' : 'PSA có thể còn giảm, đôi khi mất tới 3 năm hoặc hơn mới tới nadir [5]. Theo dõi tiếp theo lịch.'; }
-    const f = P.fail != null && !met;
+    const f = P.fail != null && !met; nang = [['warn', na.v >= .5 && !tr && chua], ['ask', !met && {b: 'PSMA PET thấy tổn thương tại tuyến', n: 'PSMA PET thấy hạch chậu', m: 'PSMA PET đã ghi nhận di căn xa'}[pet === 'x' && o.petf !== 'm' ? 'x' : o.petf]]];
     N = [tam && 'Chưa có ngày kết thúc xạ trị nên lịch hẹn và số tháng đang tạm tính từ ngày bắt đầu.', f && pet === 'x' && `Chụp PSMA PET nếu người bệnh còn điều trị cứu vớt triệt căn được (mức mạnh) [5].`,
       f && pet !== 'n' && 'Cộng hưởng từ tuyến tiền liệt giúp xác định vùng nghi ngờ và hướng dẫn sinh thiết khi còn điều trị cứu vớt tại chỗ được (mức yếu) [5].',
       f && 'Cứu vớt tại chỗ (cắt tuyến tiền liệt, xạ trị áp sát, xạ trị định vị thân) chỉ dành cho người bệnh chọn lọc, đã có sinh thiết xác nhận tái phát tại chỗ, ở trung tâm có kinh nghiệm (mức mạnh) [5]. Kết quả sinh thiết có giá trị tiên lượng khi lấy từ 24 tháng sau xạ trị [5].',
@@ -1103,25 +1124,26 @@ function koFu(o) {
     h = 'Không cần chụp hình ảnh thường quy khi PSA không tăng. Ngừng theo dõi khi kỳ vọng sống còn dưới 10 năm [5].';
   } else if (k === 'ww') {
     const gap = dt != null && dt < 12, cao = z.v > 30;
-    if (o.sym === '1') { v = 'Có triệu chứng, cần đánh giá lại'; low = 1; why = 'Theo dõi chờ đợi chuyển sang điều trị giảm nhẹ khi có triệu chứng [5]. Tìm tiến triển tại chỗ và di căn trước khi chọn điều trị.'; }
-    else if (gap && cao) { v = 'Cần bàn ADT sớm'; low = 1; why = `PSA-DT ${dts}, PSA ${z.s} ng/mL. ADT sớm có thể kéo dài sống còn khi bệnh tiến triển tại chỗ, PSA-DT dưới 12 tháng và PSA trên 30–50 ng/mL [5].`; }
-    else if (gap || cao) { v = `${gap ? 'PSA tăng nhanh' : 'PSA trên 30 ng/mL'}, cần tìm tiến triển`; low = 1; why = 'Thăm trực tràng và chụp hình ảnh khi nghi di căn [5]. ADT sớm được bàn khi bệnh tiến triển tại chỗ, có cả PSA-DT dưới 12 tháng và PSA trên 30–50 ng/mL [5].'; }
+    if (o.sym === '1') { v = 'Có triệu chứng, cần đánh giá lại'; m = 'stop'; why = 'Theo dõi chờ đợi chuyển sang điều trị giảm nhẹ khi có triệu chứng [5]. Tìm tiến triển tại chỗ và di căn trước khi chọn điều trị.'; }
+    else if (gap && cao) { v = 'Cần bàn ADT sớm'; m = 'stop'; why = `PSA-DT ${dts}, PSA ${z.s} ng/mL. ADT sớm có thể kéo dài sống còn khi bệnh tiến triển tại chỗ, PSA-DT dưới 12 tháng và PSA trên 30–50 ng/mL [5].`; }
+    else if (gap || cao) { v = `${gap ? 'PSA tăng nhanh' : 'PSA trên 30 ng/mL'}, cần tìm tiến triển`; m = 'ask'; why = 'Thăm trực tràng và chụp hình ảnh khi nghi di căn [5]. ADT sớm được bàn khi bệnh tiến triển tại chỗ, có cả PSA-DT dưới 12 tháng và PSA trên 30–50 ng/mL [5].'; }
     else { v = 'Tiếp tục theo dõi chờ đợi'; why = 'Chưa có triệu chứng được ghi nhận và PSA chưa ở mức cần bàn ADT sớm [5].'; if (o.sym === 'x') why = 'PSA chưa ở mức cần bàn ADT sớm [5]. Cần hỏi triệu chứng trước khi kết luận.'; }
+    nang = [['warn', chua], ['warn', o.sym === 'x' && 'chưa hỏi triệu chứng']];
     N = [up && 'PSA tăng so với lần trước: thăm trực tràng hoặc xạ hình xương nếu mức tăng rõ [5].', 'Mục tiêu của theo dõi chờ đợi là giảm nhẹ, không phải triệt căn. Chỉ chụp hình ảnh khi nghi di căn [5].'];
-    sub = low ? 'Hẹn đánh giá lại ngay trong đợt này.' : 'PSA mỗi 6 tháng, giãn ra mỗi năm khi bệnh ổn định [5].'; sch = low ? [] : [['PSA và hỏi triệu chứng', tre(addM(z.t, 6))]];
+    sub = m !== 'go' ? 'Hẹn đánh giá lại ngay trong đợt này.' : 'PSA mỗi 6 tháng, giãn ra mỗi năm khi bệnh ổn định [5].'; sch = m !== 'go' ? [] : [['PSA và hỏi triệu chứng', tre(addM(z.t, 6))]];
   } else {
     const m1 = o.m1 === 1, tt = RP.crpc(pts), na = pts.reduce((a, b) => b.v <= a.v ? b : a);
     F.push([`Thấp nhất (nadir), ${dstr(na.t)}`, so(na)]);
-    if (tt) { v = 'PSA tiến triển khi đang dùng ADT'; low = 1; why = 'PSA tăng ba lần liên tiếp, hai lần cao hơn nadir từ 50% và đã trên 2 ng/mL. Nếu testosterone dưới 50 ng/dL thì đủ tiêu chuẩn kháng cắt tinh hoàn (CRPC) [5].'; }
-    else if (up) { v = 'PSA tăng, chưa đủ tiêu chuẩn tiến triển'; why = 'Đo lại PSA sau ít nhất 1 tuần, kèm testosterone [5].'; }
-    else { v = pts.length > 1 ? 'PSA chưa tăng khi dùng ADT' : 'Cần thêm lần đo để đánh giá đáp ứng'; why = 'Theo dõi tiếp mỗi 3–6 tháng [5].'; }
+    if (tt) { v = 'PSA tiến triển khi đang dùng ADT'; m = 'stop'; why = 'PSA tăng ba lần liên tiếp, hai lần cao hơn nadir từ 50% và đã trên 2 ng/mL. Nếu testosterone dưới 50 ng/dL thì đủ tiêu chuẩn kháng cắt tinh hoàn (CRPC) [5].'; }
+    else if (up) { v = 'PSA tăng, chưa đủ tiêu chuẩn tiến triển'; m = 'warn'; why = 'Đo lại PSA sau ít nhất 1 tuần, kèm testosterone [5].'; }
+    else { if (!tr) m = 'warn'; v = pts.length > 1 ? 'PSA chưa tăng khi dùng ADT' : 'Cần thêm lần đo để đánh giá đáp ứng'; why = 'Theo dõi tiếp mỗi 3–6 tháng [5].'; }
     N = [tt && 'Hội chẩn đa chuyên khoa và chụp hình ảnh để phân giai đoạn lại. Không kết luận CRPC khi mới chỉ có triệu chứng tiến triển [5].', (tt || up) && 'Testosterone từ 50 ng/dL là chưa đạt mức cắt tinh hoàn: cân nhắc đổi thuốc hoặc cắt tinh hoàn [5].',
       m1 ? 'Vẫn chụp hình ảnh định kỳ khi PSA không tăng: trong CHAARTED, 25% người bệnh tiến triển lâm sàng mà PSA không tăng [5].' : 'Bệnh chưa di căn: chụp hình ảnh khi PSA tăng trên 2 ng/mL hoặc có triệu chứng nghi di căn [5].'];
     sub = tt ? 'Đo testosterone và hẹn hội chẩn ngay trong đợt này.' : up ? 'Đo lại PSA để xác nhận' : `PSA, testosterone và xét nghiệm máu mỗi 3–6 tháng${m1 ? ', kèm hình ảnh định kỳ' : ''} [5].`;
     sch = tt ? [] : up ? [['Đo lại PSA và testosterone', `từ ${dstr(z.t + 7)}`]] : [['Tái khám', `${dstr(addM(z.t, 3))} đến ${tre(addM(z.t, 6))}`]];
   }
   if (k !== 'sys') F.push(['Thời gian nhân đôi PSA', dt == null ? 'chưa tính được' : rise ? dts : 'không tăng']);
-  $('c-v').textContent = v; $('c-v').classList.toggle('low', !!low); $('c-why').textContent = why; put('c-facts', facts(F)); psaChart(pts, bd, k, thr, tam); put('c-notes', li(N));
+  $('c-v').textContent = v; mau('c', m, [...nang, ['warn', o.sym === '1' && 'có triệu chứng gợi ý tiến triển'], tre1(sch)]); $('c-why').textContent = why; put('c-facts', facts(F)); psaChart(pts, bd, k, thr, tam); put('c-notes', li(N));
   $('c-ssub').textContent = sub; lich(sch, h);
   sum = ['TÁI KHÁM', `Không mổ, ${koTen(o)}`, 'PSA: ' + pts.map(p => `${dstr(p.t)}: ${p.s}`).join('; '), ...F.slice(1).map(([a, b]) => `${a}: ${b.replace('&lt;', '<')}`), `${v}. ${why}`, ...(asked.length ? [`Triệu chứng và chức năng: ${asked.join('; ')}`] : []), ...sch.slice(0, 1).map(x => `Mốc tiếp theo: ${x[0].toLowerCase().replace('psa', 'PSA')}, ${x[1]}`)];
   $('mini-a').textContent = v; $('mini-b').textContent = rise && k !== 'sys' ? 'PSA-DT ' + dts : '';
@@ -1201,7 +1223,7 @@ function func(o) {
 }
 
 /* Lịch 6 tháng một lần trong 3 năm rồi mỗi năm, bỏ các mốc đã khám; mốc đã qua mà chưa đo thì báo quá hẹn */
-const tre = d => dstr(d) + (d < today() ? ' (đã quá hẹn)' : '');
+const tre = d => dstr(d) + (d < today() ? ' (đã quá hẹn)' : ''), tre1 = sch => ['warn', sch.some(([a, d]) => a !== 'Thăm trực tràng' && /quá hẹn/.test(d)) && 'đã quá hẹn đo PSA'];
 function hen(from, last) {
   const ms = [6, 12, 18, 24, 30, 36]; for (let m = 48; m <= 360; m += 12) ms.push(m);
   return ms.map(m => [m <= 36 ? `Tháng thứ ${m}` : `Năm thứ ${m / 12}`, addM(from, m)]).filter(x => x[1] > last + 60).slice(0, 4).map(([k, d]) => [k, tre(d)]);
@@ -1219,20 +1241,20 @@ function fu(o) {
   const rt = o.rt === '1', s0 = RP.status(pts, op), s = rt && s0 === 'early' ? 'persist' : s0, z = pts[pts.length - 1], dp = RP.dtPoints(pts), D = dp.length >= 3 ? RP.psadt(dp) : null, dt = D ? D.months : null, rise = dt != null && dt < Infinity;
   const rec = s === 'bcr', risk = rec && !rt ? RP.bcrRisk(dt, o.pgg) : null, up = rec || (rt && rise), flat = rt && !up && dt === Infinity;
   const pet = z.v >= .1 && s !== 'early' ? o.petf : 'x', met = pet === 'm';
-  let v, low = 0, why;
-  if (met) { v = 'Di căn xa trên PSMA PET'; low = 1; why = 'NCCN chuyển sang phác đồ bệnh tiến triển khi tái phát có di căn xa [37]. EAU ghi nhận chưa biết cách xử trí tối ưu khi di căn chỉ thấy trên hình ảnh nhạy hơn [5], nên cần hội chẩn đa chuyên khoa.'; }
+  let v, m = 'go', why;
+  if (met) { v = 'Di căn xa trên PSMA PET'; m = 'stop'; why = 'NCCN chuyển sang phác đồ bệnh tiến triển khi tái phát có di căn xa [37]. EAU ghi nhận chưa biết cách xử trí tối ưu khi di căn chỉ thấy trên hình ảnh nhạy hơn [5], nên cần hội chẩn đa chuyên khoa.'; }
   else if (s === 'clear') { v = 'PSA không đo được'; why = 'PSA dưới 0,1 ng/mL. Theo dõi tiếp theo lịch, chưa cần thăm dò hay điều trị thêm [5].'; }
-  else if (s === 'ultra') { v = 'PSA tăng dần nhưng còn dưới 0,1'; why = 'Ba lần đo siêu nhạy liên tiếp tăng dần. Chưa đủ để gọi là tái phát sinh hóa; đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.'; }
-  else if (s === 'early') { v = 'Đo quá sớm, cần đo lại'; why = 'Trong nhóm đo PSA trong 3 tuần đầu sau mổ, 77% có PSA trên 0,1 ng/mL nhưng chỉ 21% còn đo được khi thử lại [5]. Đo lại từ tuần thứ 5.'; }
-  else if (up && rt) { v = 'PSA tăng sau xạ trị'; low = 1; why = 'Đã xạ trị sau mổ nên hướng tiếp theo là tìm vị trí tái phát và cân nhắc điều trị toàn thân theo PSA-DT.'; }
+  else if (s === 'ultra') { v = 'PSA tăng dần nhưng còn dưới 0,1'; m = 'warn'; why = 'Ba lần đo siêu nhạy liên tiếp tăng dần. Chưa đủ để gọi là tái phát sinh hóa; đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.'; }
+  else if (s === 'early') { v = 'Đo quá sớm, cần đo lại'; m = 'warn'; why = 'Trong nhóm đo PSA trong 3 tuần đầu sau mổ, 77% có PSA trên 0,1 ng/mL nhưng chỉ 21% còn đo được khi thử lại [5]. Đo lại từ tuần thứ 5.'; }
+  else if (up && rt) { v = 'PSA tăng sau xạ trị'; m = 'stop'; why = 'Đã xạ trị sau mổ nên hướng tiếp theo là tìm vị trí tái phát và cân nhắc điều trị toàn thân theo PSA-DT.'; }
   else if (flat) { v = 'PSA không tăng sau xạ trị'; why = 'Các lần đo trong 12 tháng gần nhất không tăng. Đo tiếp mỗi 6 tháng trong 3 năm đầu [5].'; }
-  else if (rt) { v = 'PSA đo được sau xạ trị, cần đo thêm'; why = 'Chưa đủ số lần đo để biết PSA đang giảm hay tăng. Đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.'; }
-  else if (s === 'persist') { v = 'PSA tồn dư sau mổ'; low = 1; why = 'PSA chưa lần nào xuống dưới 0,1 ng/mL. Chụp PSMA PET và bàn xạ cứu vớt kèm nội tiết (mức yếu) [5].'; }
-  else if (s === 'check') { v = 'PSA đo được, cần đo lại'; why = 'Chưa đủ hai lần tăng liên tiếp để kết luận tái phát sinh hóa. Đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.'; }
-  else if (risk === 0) { v = 'Tái phát sinh hóa, nguy cơ thấp'; low = 1; why = 'PSA đã tăng hai lần liên tiếp. PSA-DT trên 12 tháng và ISUP dưới 4: EAU cho phép theo dõi PSA (mức yếu); xạ cứu vớt sớm vẫn là lựa chọn [5].' + (pet === 'n' ? ' PSMA PET đã thấy hạch chậu, nên bàn xạ trị theo NCCN [37].' : ''); }
-  else if (risk === 1) { v = 'Tái phát sinh hóa, nguy cơ cao'; low = 1; why = 'PSA đã tăng hai lần liên tiếp. Nên xạ cứu vớt sớm, ít nhất 64 Gy, không chờ PSA đạt một ngưỡng nào (mức mạnh) [5].'; }
-  else { v = 'Tái phát sinh hóa'; low = 1; why = 'PSA đã tăng hai lần liên tiếp nhưng chưa đủ số liệu tính PSA-DT để xếp nhóm nguy cơ. EAU khuyến cáo xạ cứu vớt sớm sau hai lần tăng liên tiếp (mức mạnh) [5].'; }
-  $('c-v').textContent = v; $('c-v').classList.toggle('low', !!low); $('c-why').textContent = why;
+  else if (rt) { v = 'PSA đo được sau xạ trị, cần đo thêm'; m = 'warn'; why = 'Chưa đủ số lần đo để biết PSA đang giảm hay tăng. Đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.'; }
+  else if (s === 'persist') { v = 'PSA tồn dư sau mổ'; m = 'stop'; why = 'PSA chưa lần nào xuống dưới 0,1 ng/mL. Chụp PSMA PET và bàn xạ cứu vớt kèm nội tiết (mức yếu) [5].'; }
+  else if (s === 'check') { v = 'PSA đo được, cần đo lại'; m = 'warn'; why = 'Chưa đủ hai lần tăng liên tiếp để kết luận tái phát sinh hóa. Đo lại sau ít nhất 4 tuần, tại cùng phòng xét nghiệm.'; }
+  else if (risk === 0) { v = 'Tái phát sinh hóa, nguy cơ thấp'; m = 'ask'; why = 'PSA đã tăng hai lần liên tiếp. PSA-DT trên 12 tháng và ISUP dưới 4: EAU cho phép theo dõi PSA (mức yếu); xạ cứu vớt sớm vẫn là lựa chọn [5].' + (pet === 'n' ? ' PSMA PET đã thấy hạch chậu, nên bàn xạ trị theo NCCN [37].' : ''); }
+  else if (risk === 1) { v = 'Tái phát sinh hóa, nguy cơ cao'; m = 'stop'; why = 'PSA đã tăng hai lần liên tiếp. Nên xạ cứu vớt sớm, ít nhất 64 Gy, không chờ PSA đạt một ngưỡng nào (mức mạnh) [5].'; }
+  else { v = 'Tái phát sinh hóa'; m = 'stop'; why = 'PSA đã tăng hai lần liên tiếp nhưng chưa đủ số liệu tính PSA-DT để xếp nhóm nguy cơ. EAU khuyến cáo xạ cứu vớt sớm sau hai lần tăng liên tiếp (mức mạnh) [5].'; }
+  $('c-v').textContent = v; $('c-why').textContent = why;
   put('c-facts', facts([['PSA gần nhất (ng/mL)', z.s.replace('<', '&lt;')], ['Thời gian nhân đôi PSA', dt == null ? 'chưa tính được' : rise ? vn(dt, 1) + ' tháng' : 'không tăng']]));
   psaChart(pts, op);
   const srt = !rt && !met && ['bcr', 'persist'].includes(s), far = rt && up, yl = RP.petYield(z.v);
@@ -1262,8 +1284,9 @@ function fu(o) {
     sch = hen(op, z.t);
   } else if (s === 'early') { $('c-ssub').textContent = 'Đo lại PSA trước khi quyết định'; sch = [['Đo lại PSA', `${dstr(op + 35)} đến ${dstr(op + 56)}`]]; }
   else if ((s === 'check' && !rt) || s === 'ultra') { $('c-ssub').textContent = 'Đo lại PSA để xác nhận'; sch = [['Đo lại PSA', `từ ${dstr(z.t + 28)}`]]; }
-  else if (rt && !up) { $('c-ssub').textContent = flat ? 'PSA và khám mỗi 6 tháng trong 3 năm đầu, sau đó mỗi năm [5]' : 'Đo lại PSA để xác nhận'; sch = [['Đo lại PSA', flat ? dstr(addM(z.t, 6)) : `từ ${dstr(z.t + 28)}`]]; }
+  else if (rt && !up) { $('c-ssub').textContent = flat ? 'PSA và khám mỗi 6 tháng trong 3 năm đầu, sau đó mỗi năm [5]' : 'Đo lại PSA để xác nhận'; sch = [['Đo lại PSA', flat ? tre(addM(z.t, 6)) : `từ ${dstr(z.t + 28)}`]]; }
   else $('c-ssub').textContent = rt ? 'Đo PSA mỗi 3–6 tháng, nhất là khi đang dùng ADT [5].' : risk === 0 ? 'Hội chẩn để chọn giữa theo dõi PSA và xạ cứu vớt sớm.' : 'Hẹn hội chẩn với bác sĩ xạ trị ngay trong đợt này. Sau xạ trị, đo PSA mỗi 6 tháng trong 3 năm đầu [5].';
+  mau('c', m, [['ask', !met && {b: 'PSMA PET thấy tổn thương ở giường tuyến', n: 'PSMA PET thấy hạch chậu', m: 'PSMA PET đã ghi nhận di căn xa'}[pet === 'x' && o.petf !== 'm' ? 'x' : o.petf]], ['warn', o.sym === '1' && 'có triệu chứng gợi ý tái phát'], tre1(sch)]);
   lich(sch, 'Không cần thăm trực tràng hay chụp hình ảnh thường quy khi PSA không tăng. Ngừng theo dõi khi kỳ vọng sống còn dưới 10 năm [5].');
   sum = ['TÁI KHÁM', `Mổ ngày ${dstr(op)}, ISUP bệnh phẩm ${o.pgg}, ${rt ? 'đã' : 'chưa'} xạ trị sau mổ`, 'PSA: ' + pts.map(p => `${dstr(p.t)}: ${p.s}`).join('; '), `PSA-DT: ${dt == null ? 'chưa tính được' : rise ? vn(dt, 1) + ' tháng' : 'PSA không tăng'}`, ...(pet === 'x' ? [] : [`PSMA PET: ${{0: 'âm tính', b: 'giường tuyến', n: 'hạch chậu', m: 'di căn xa'}[pet]}`]), `${v}. ${why}`, ...(asked.length ? [`Triệu chứng và chức năng: ${asked.join('; ')}`] : []), ...sch.slice(0, 1).map(x => `Mốc tiếp theo: ${x[0].toLowerCase()}, ${x[1]}`)];
   $('mini-a').textContent = v; $('mini-b').textContent = rise ? 'PSA-DT ' + vn(dt, 1) + ' tháng' : '';
@@ -1277,7 +1300,7 @@ function render() {
   $('r-ko').hidden = k !== 'post' || !!need || !ko;
   $('r-fn').hidden = k !== 'fu'; $('r-sch').hidden = k !== 'fu' || !!need;
   $('kq').textContent = {pre: 'Kết quả đánh giá trước mổ', post: ko ? 'Hướng điều trị không mổ' : 'Kết quả sau mổ cắt tận gốc', fu: 'Kết quả tái khám'}[k];
-  for (const m of ['go', 'warn', 'stop', 'calm', 'ask']) document.querySelector('.mini').classList.toggle(m, !need && k === 'pre' && $('a-v').classList.contains(m));
+  document.querySelector('.mini').className = 'mini' + (need ? '' : $({pre: 'a-v', post: ko ? 'k-v' : 'b-v', fu: 'c-v'}[k]).className.replace('verdict', ''));
   $('miss').hidden = !need; $('copy').hidden = !!need;
   if (need) { $('miss-t').textContent = need.join(', ').replace(/^./, c => c.toUpperCase()) + '.'; $('mini-a').textContent = 'Còn thiếu số liệu'; $('mini-b').textContent = ''; }
   else for (const id of ['a-chart', 'b-chart', 'c-chart']) charts[id]?.();       // vẽ lại sau khi khung hiện ra
