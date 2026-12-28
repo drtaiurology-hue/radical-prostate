@@ -24,10 +24,12 @@ Khi có bản mới, trang hiện thanh thông báo kèm nút Tải lại. Trang
 
 Mỗi lần mở, trang hỏi bác sĩ có muốn lưu dữ liệu để theo dõi về sau không. Chọn "Không" thì trang không liên hệ với Google Drive. Chọn "Có" thì trang chuyển sang Google để xin quyền `drive.file`, rồi tạo bảng tính "Hồ sơ cắt tuyến tiền liệt tận gốc" trong Drive của người đăng nhập. Quyền này chỉ cho trang mở tệp do chính nó tạo.
 
-- Mỗi mã người bệnh có một dòng. Nhập mã đã lưu rồi rời ô thì trang tự mở hồ sơ đó; bấm "Lưu hồ sơ" thì cập nhật đúng dòng đó. Chữ hoa, chữ thường và khoảng trắng thừa không tạo mã mới.
-- Trang hỏi trước khi thay số liệu chưa lưu, và trước khi ghi đè một hồ sơ chưa được mở hoặc đã được lưu lại từ máy khác.
-- Nếu một mã còn nhiều dòng do các bản trước để lại, trang cập nhật dòng mới nhất rồi hỏi có xóa các dòng cũ không. Không đồng ý thì các dòng đó giữ nguyên.
+- Mỗi mã người bệnh có một dòng ở trang "Hồ sơ". Nhập mã đã lưu rồi rời ô thì số liệu cũ và các lần đo PSA trước hiện lại; số liệu mới được thêm vào chính dòng đó khi bấm "Lưu hồ sơ". Chữ hoa, chữ thường và khoảng trắng thừa không tạo mã mới.
+- Trang không xóa dòng nào. Trước mỗi lần cập nhật, bản cũ được chép nguyên sang trang "Lịch sử" của cùng bảng tính.
+- Nếu đang nhập dở mà gõ mã đã có hồ sơ, hoặc hồ sơ vừa được lưu thêm từ máy khác, trang ghép hai phần lại. Mục nào khác nhau thì hỏi bác sĩ dùng số nào.
+- Nếu một mã còn nhiều dòng do các bản trước để lại, trang lấy dòng mới nhất, bổ sung ô trống và các lần đo PSA còn thiếu từ các dòng cũ hơn. Các dòng cũ giữ nguyên.
 - Khi cập nhật, các cột bác sĩ tự thêm được giữ nguyên. Các cột của trang được ghi lại theo số liệu trên trang, nên cần sửa số liệu trên trang, không sửa trong bảng tính.
+- Nhập được tối đa 60 lần đo PSA cho một người bệnh.
 - Có thể đổi thứ tự cột hoặc thêm cột riêng. Không đổi tên cột "Thời điểm lưu", "Mã người bệnh" và cột dữ liệu cuối.
 - Mã đăng nhập Google có hiệu lực khoảng 1 giờ và chỉ nằm trong bộ nhớ của trang. Khi hết hạn giữa chừng, số liệu đang nhập được giữ tạm trong thẻ trình duyệt để đăng nhập lại, rồi xóa ngay.
 - Nên dùng mã tự đặt, không ghi họ tên hay số căn cước. Cần có sự đồng ý của người bệnh trước khi lưu.

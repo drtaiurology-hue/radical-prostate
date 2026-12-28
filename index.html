@@ -655,6 +655,8 @@ const go = s => {                                         // thêm số 0 và d�
   s = s.trim().replace(/^(\d{4})\D(\d\d?)\D(\d\d?)$/, '$3/$2/$1').replace(/\D+/g, '/').replace(/^(\d)\//, '0$1/').replace(/^(\d\d)\/(\d)\//, '$1/0$2/');
   const d = s.replace(/\D/g, '').slice(0, 8); return d.slice(0, 2) + (d.length > 1 ? '/' : '') + d.slice(2, 4) + (d.length > 3 ? '/' : '') + d.slice(4);
 };
+const N = 60;                                             // số lần đo PSA nhập được; 12 dòng đầu có sẵn trong trang, các dòng sau chỉ hiện khi cần
+for (let i = 12; i < N; i++) $('rows').insertAdjacentHTML('beforeend', `<div class="row" id="row${i}" hidden><input type="date" id="d${i}" aria-label="Ngày đo lần ${i + 1}" aria-describedby="rows-err"><input type="text" id="v${i}" inputmode="text" aria-label="PSA lần ${i + 1}" aria-describedby="rows-err"></div>`);
 const oNgay = [...form.querySelectorAll('input[type=date]')].map(n => {
   const t = document.createElement('input'), box = document.createElement('span'), fmt = v => v ? dstr(dnum(v)) : '';
   Object.assign(t, {type: 'text', id: n.id + '-t', inputMode: 'numeric', placeholder: 'dd/mm/yyyy', autocomplete: 'off', defaultValue: fmt(n.defaultValue)}); t.value = fmt(n.value);
@@ -1123,7 +1125,6 @@ function koFu(o) {
 }
 
 /* Tab 3 */
-const N = 12;
 function rows(op, k, ten) {
   let last = -1, err = ''; const pts = [];
   for (let i = 0; i < N; i++) {
@@ -1297,7 +1298,7 @@ $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(t); $('copied').textContent = 'Đã sao chép'; } catch { $('copied').textContent = 'Trình duyệt chưa cho sao chép'; }
 };
 /* Cho luu.js dùng: xóa trắng, tính lại, và lấy kết quả của cả ba phần; phần nào thiếu số liệu thì bỏ trống */
-window.RP_PAGE = {clear, render, results() {
+window.RP_PAGE = {clear, render, N, results() {
   const o = read(), out = {}, v = (box, id) => $(box).hidden ? '' : $(id).textContent;
   if (!pre(o)) Object.assign(out, {preV: $('a-v').textContent, preOk: v('a-num', 'a-ok'), pre: sum});
   if (!post(o)) Object.assign(out, o.tx === 'ko' ? {postV: $('k-v').textContent, postOk: '', post: sum} : {postV: $('b-v').textContent, postOk: v('b-num', 'b-ok'), post: sum});

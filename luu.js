@@ -1,37 +1,83 @@
 /* Lưu hồ sơ vào một bảng tính trong Google Drive của người dùng.
    - Hỏi mỗi lần mở trang. Chọn "Không" thì không tải và không gửi gì tới Google.
    - Chỉ xin quyền drive.file: trang chỉ thấy tệp do chính nó tạo, không đọc được tệp khác trong Drive.
-   - Mỗi mã người bệnh một dòng: nhập mã đã có thì mở hồ sơ cũ, lưu lại thì cập nhật đúng dòng đó. Chưa mở bản đang có thì hỏi trước khi ghi đè.
+   - Mỗi mã người bệnh một dòng. Nhập mã đã có thì hồ sơ cũ hiện lại, số liệu mới được ghép thêm vào.
+   - Không xóa dòng nào. Trước khi cập nhật, bản cũ được chép nguyên sang trang "Lịch sử" của bảng tính.
    - Mã đăng nhập chỉ giữ trong bộ nhớ của trang, đóng trang là mất.
    CLIENT_ID không phải mật khẩu; Google chỉ nhận nó từ địa chỉ trang đã khai báo. Để trống thì tính năng này tắt. */
 (() => {
 const CLIENT_ID = '370079714977-qsnmil4k7kp18563l7n4oeo2kd0el1gg.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.file', KEY = 'radical-prostate-dang-nhap';
-const FILE = 'Hồ sơ cắt tuyến tiền liệt tận gốc', TAB = 'Hồ sơ', MIME = 'application/vnd.google-apps.spreadsheet';
+const FILE = 'Hồ sơ cắt tuyến tiền liệt tận gốc', TAB = 'Hồ sơ', LS = 'Lịch sử', MIME = 'application/vnd.google-apps.spreadsheet';
 const DRIVE = 'https://www.googleapis.com/drive/v3/files', SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets/';
 const page = window.RP_PAGE, form = document.getElementById('form'), $ = id => document.getElementById(id);
 if (!CLIENT_ID || !page || !/^https?:$/.test(location.protocol)) return;
 const HOME = new URL('./', location.href).href.split(/[?#]/)[0];
 let token = null, until = 0, sheet = null, who = '', was = '', dirty = false, busy = false;
-let mo = null, luot = 0, hang = Promise.resolve();        // mo: hồ sơ đang mở {k: khóa của mã, ma, d: ô dữ liệu lúc mở hoặc lưu}; luot: số thứ tự để bỏ lượt tìm đã cũ
-const giu = new Set();                                    // mã mà bác sĩ đã chọn giữ các dòng cũ
+let mo = null, luot = 0, hang = Promise.resolve();        // mo: hồ sơ đang mở {k: khóa của mã, ma, d: ô dữ liệu trong bảng tính, s: số liệu đã đưa lên trang}; luot: số thứ tự để bỏ lượt tìm đã cũ
 
 /* ---------- Đọc và ghi lại các ô trên trang ---------- */
 const inputs = () => [...form.querySelectorAll('input')].filter(e => e.id !== 'ma' && !e.matches('.ngay [type=text]'));   // ô ngày: chỉ lưu ô gốc yyyy-mm-dd
 const off = e => { for (let p = e.parentElement; p && p !== form; p = p.parentElement) if (p.hidden && !/^f-(pre|post|fu)$/.test(p.id)) return true; return false; };
-const state = () => { const r = {}, i = {}; for (const e of inputs()) if (e.type === 'radio') { if (e.checked) r[e.name] = e.value; } else if (e.value) i[e.id] = e.value; return {v: 2, r, i}; };
+const state = () => { const r = {}, i = {}; for (const e of inputs()) if (e.type === 'radio') { if (e.checked) r[e.name] = e.value; } else if (e.value) i[e.id] = e.value; return {v: 3, r, i}; };   // từ bản 3, dòng mới nhất của một mã đã gồm số liệu của các dòng cũ hơn
+function chuan(s) {                                       // đưa bản ghi cũ về dạng hiện nay
+  const r = {...s.r}, i = {...s.i};
+  if ((s.v || 1) < 2 && r.ktx === 'rt' && i.bd) { i.be = i.bd; delete i.bd; }   // bản 1 chỉ có ngày kết thúc xạ trị
+  if (!r.tx && (r.pgg || i.op)) r.tx = 'mo';                                    // hồ sơ lưu trước khi có mục Điều trị đều là người bệnh đã mổ
+  return {v: s.v || 1, r, i};
+}
 function load(s) {
-  if ((s.v || 1) < 2 && s.r.ktx === 'rt' && s.i.bd) { const {bd, ...i} = s.i; s = {...s, i: {...i, be: bd}}; }   // bản 1 chỉ có ngày kết thúc xạ trị
-  page.clear();
+  s = chuan(s); page.clear();
   for (const e of inputs()) if (e.type === 'radio') { if (e.name in s.r) e.checked = e.value === s.r[e.name]; } else if (e.id in s.i) e.value = s.i[e.id];
-  if (!s.r.tx && (s.r.pgg || s.i.op)) $('tx-mo').checked = true;          // hồ sơ lưu trước khi có mục Điều trị đều là người bệnh đã mổ
   page.render(); dirty = false;
+}
+
+/* ---------- Ghép số liệu mới với hồ sơ đã lưu ---------- */
+const trong = (k, v) => form.querySelector(`input[name="${k}"][value="${v}"]`)?.hasAttribute('data-none') ?? true;   // chưa chọn, "Chưa làm", hoặc giá trị trang không có
+const gon = v => String(v ?? '').trim().replace('.', ',');                                                           // 12.5 và 12,5 là một
+const laPsa = k => /^[dv]\d+$/.test(k), khoaPsa = p => p.d + '|' + gon(p.v), cacO = (...a) => [...new Set(a.flatMap(Object.keys))];
+const psa = s => [...new Map([...new Set(Object.keys(s.i).filter(laPsa).map(k => +k.slice(1)))].sort((a, b) => a - b).map(n => ({d: s.i['d' + n] || '', v: s.i['v' + n] || ''})).filter(p => p.d || p.v).map(p => [khoaPsa(p), p])).values()].sort((a, b) => (a.d || '9').localeCompare(b.d || '9'));
+const datPsa = (s, a) => { for (const k of Object.keys(s.i)) if (laPsa(k)) delete s.i[k]; a.sort((p, q) => (p.d || '9').localeCompare(q.d || '9')).forEach((p, n) => { if (p.d) s.i['d' + n] = p.d; if (p.v) s.i['v' + n] = p.v; }); return s; };
+function gom({x, cu}) {                                   // số liệu đã lưu của một mã; mã còn nhiều dòng từ bản cũ thì ô trống và lần đo PSA còn thiếu lấy từ các dòng cũ hơn
+  const doi = d => { const s = JSON.parse(d); if (!s.r || !s.i) throw 0; return chuan(s); };
+  let s, n = 0; try { s = doi(x.d); } catch { return null; }
+  const a = psa(s);
+  if (s.v < 3) for (const y of [...cu].sort((p, q) => xep(q.t).localeCompare(xep(p.t)))) {
+    let o; try { o = doi(y.d); } catch { continue; }
+    for (const k in o.r) if (k !== 'tab' && trong(k, s.r[k]) && !trong(k, o.r[k])) s.r[k] = o.r[k];
+    for (const k in o.i) if (!laPsa(k) && !s.i[k]) s.i[k] = o.i[k];
+    for (const p of psa(o)) if (!a.some(z => z.d === p.d)) a.push(p);
+    n++;
+  }
+  return {s: datPsa(s, a), a, n};
+}
+function ghep(goc, day, luu) {                            // goc: bản mà cả hai bên cùng xuất phát; bên nào không đổi thì lấy bên kia, cả hai cùng đổi khác nhau thì đưa vào khac để hỏi
+  const s = {v: 3, r: {}, i: {}}, khac = [];
+  for (const nhom of ['r', 'i']) for (const k of cacO(goc[nhom], day[nhom], luu[nhom])) {
+    if (laPsa(k) || k === 'tab') continue;
+    const v = o => nhom === 'r' ? trong(k, o.r[k]) ? '' : o.r[k] : gon(o.i[k]), g = v(goc), d = v(day), l = v(luu);
+    const ben = d === l || d === g ? luu : l === g || !l ? day : !d ? luu : (khac.push([nhom, k]), luu), x = ben[nhom][k];
+    if (x != null && x !== '') s[nhom][k] = x;
+  }
+  s.r.tab = day.r.tab;
+  const G = new Set(psa(goc).map(khoaPsa)), D = psa(day), coD = new Set(D.map(khoaPsa)), L = psa(luu).filter(p => coD.has(khoaPsa(p)) || !G.has(khoaPsa(p))), coL = new Set(L.map(khoaPsa));
+  const a = [...L, ...D.filter(p => !coL.has(khoaPsa(p)) && !G.has(khoaPsa(p)))];
+  return {s: datPsa(s, a), khac, so: a.length};
+}
+const nhan = (nhom, k) => (nhom === 'r' ? $(form.querySelector(`input[name="${k}"]`).closest('[role=radiogroup]').getAttribute('aria-labelledby')) : ($(k + '-t') || $(k)).labels[0])?.textContent.trim().replace(/\s+/g, ' ') || k;
+const chu = (nhom, k, s) => nhom === 'r' ? form.querySelector(`input[name="${k}"][value="${s.r[k]}"]`)?.nextElementSibling.firstChild.textContent.trim() || '' : /^\d{4}-\d\d-\d\d$/.test(s.i[k]) ? day(s.i[k]) : s.i[k] || '';
+const coO = (nhom, k) => nhom === 'r' ? !!form.querySelector(`input[name="${k}"]`) : !!$(k);
+function mat(cu, nay) {                                   // số liệu đã lưu nhưng không còn trên trang
+  const co = new Set(psa(nay).map(khoaPsa));
+  return [...Object.keys(cu.r).filter(k => k !== 'tab' && coO('r', k) && !trong(k, cu.r[k]) && trong(k, nay.r[k])).map(k => `${nhan('r', k)}: ${chu('r', k, cu)}`),
+    ...Object.keys(cu.i).filter(k => !laPsa(k) && coO('i', k) && gon(cu.i[k]) && !gon(nay.i[k])).map(k => `${nhan('i', k)}: ${chu('i', k, cu)}`),
+    ...psa(cu).filter(p => !co.has(khoaPsa(p))).map(p => `PSA ngày ${day(p.d) || 'chưa ghi'}: ${p.v || 'chưa ghi'}`)];
 }
 const blank = () => { const s = state(); return !Object.keys(s.i).length && !['gg', 't', 'pgg'].some(k => s.r[k]); };
 const text = id => { const e = $(id), s = off(e) ? '' : e.value.trim(), n = s.replace(',', '.'); return /^\d+(\.\d+)?$/.test(n) ? +n : s; };
 const pick = name => { const e = form.querySelector(`input[name="${name}"]:checked`); return !e || off(e) ? '' : e.nextElementSibling.firstChild.textContent.trim(); };
 const day = s => s ? s.split('-').reverse().join('/') : '';
-const psas = () => Array.from({length: 12}, (_, k) => [$('d' + k).value, $('v' + k).value.trim()]).filter(x => x[0] && x[1]).map(([d, v]) => `${day(d)}: ${v}`).join('; ');
+const psas = () => psa(state()).filter(p => p.d && p.v).map(p => `${day(p.d)}: ${p.v.trim()}`).join('; ');
 const now = () => { const d = new Date(), p = x => String(x).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const xep = t => String(t).replace(/^(\d\d?)\/(\d\d?)\/(\d{4})/, (_, d, m, y) => `${y}-${m.padStart(2, 0)}-${d.padStart(2, 0)}`), hien = t => String(t).replace(/^(\d{4})-(\d\d)-(\d\d)/, '$3/$2/$1');   // hồ sơ cũ ghi yyyy-mm-dd
 const khoa = s => String(s ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toUpperCase();   // bn 01, BN  01 là một mã
@@ -73,7 +119,7 @@ async function api(url, method = 'GET', body) {
   }
   return res.json();
 }
-const cell = a => encodeURIComponent(`'${sheet.tab.replace(/'/g, "''")}'${a ? '!' + a : ''}`);
+const cell = (a, tab = sheet.tab) => encodeURIComponent(`'${tab.replace(/'/g, "''")}'${a ? '!' + a : ''}`);
 async function open() {                                   // tìm bảng tính trang đã tạo; chưa có thì tạo mới
   if (!who) {
     who = (await api('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)')).user.emailAddress;
@@ -90,7 +136,7 @@ async function open() {                                   // tìm bảng tính t
 const batch = requests => api(`${SHEETS}${sheet.id}:batchUpdate`, 'POST', {requests});
 async function header() {                                 // cột ghép theo tên, nên đổi thứ tự hay thêm cột riêng vẫn lưu đúng chỗ
   const tabs = (await api(`${SHEETS}${sheet.id}?fields=sheets.properties(sheetId,title,gridProperties)`)).sheets.map(x => x.properties);
-  const tab = tabs.find(t => t.title === TAB) || tabs[0], sheetId = tab.sheetId || 0; sheet.tab = tab.title; sheet.gid = sheetId;
+  const tab = tabs.find(t => t.title === TAB) || tabs.find(t => t.title !== LS) || tabs[0], sheetId = tab.sheetId || 0; sheet.tab = tab.title; sheet.ls = tabs.find(t => t.title === LS);
   const had = ((await api(`${SHEETS}${sheet.id}/values/${cell('1:1')}`)).values || [[]])[0], row = had.map(h => String(h).replace(/^Grade group/, 'ISUP').replace('hệ thống grade group', 'hệ thống ISUP').replace(/^Kết luận sau mổ$/, 'Kết luận điều trị')), miss = COLS.map(c => c[0]).filter(c => !row.includes(c));
   if (!miss.length && row.every((h, i) => h === had[i])) return row;
   if (row.length && [TIME, CODE, DATA].some(c => miss.includes(c))) throw new Fail(`Hàng tiêu đề của bảng tính đã bị đổi (thiếu cột "${[TIME, CODE, DATA].find(c => miss.includes(c))}"). Sửa lại tên cột rồi thử lại.`);
@@ -111,12 +157,23 @@ async function header() {                                 // cột ghép theo t�
 async function doc() {                                    // các dòng có mã; n là số hàng trong bảng tính
   const rows = (await api(`${SHEETS}${sheet.id}/values/${cell()}`)).values || [[]], h = rows[0] || [], at = n => h.indexOf(n);
   if ([TIME, CODE, DATA].some(n => at(n) < 0)) throw new Fail('Hàng tiêu đề của bảng tính đã bị đổi nên không đọc được hồ sơ.');
-  const rieng = h.flatMap((x, i) => x && !COLS.some(c => c[0] === x) ? [i] : []);
   return rows.slice(1).map((x, i) => ({n: i + 2, ma: String(x[at(CODE)] ?? '').trim(), k: khoa(x[at(CODE)]), t: String(x[at(TIME)] ?? ''), d: x[at(DATA)] || '',
-    v: ['Kết luận theo dõi PSA', 'Kết luận điều trị', 'Kết luận trước mổ'].map(n => x[at(n)]).find(Boolean) || '', rieng: rieng.some(i => x[i])})).filter(x => x.k);
+    v: ['Kết luận theo dõi PSA', 'Kết luận điều trị', 'Kết luận trước mổ'].map(n => x[at(n)]).find(Boolean) || '', o: c => x[at(c)] ?? ''})).filter(x => x.k);
 }
 const chon = a => a.reduce((p, x) => !p || (!!x.d - !!p.d || xep(x.t).localeCompare(xep(p.t))) >= 0 ? x : p, null);   // dòng có dữ liệu mở lại, lưu gần nhất
 async function tim(ma) { const k = khoa(ma), a = (await doc()).filter(x => x.k === k), x = chon(a); return {k, x, cu: a.filter(y => y !== x && y.d)}; }
+async function chep(x) {                                  // chép nguyên bản cũ sang trang Lịch sử; chép xong mới được cập nhật dòng chính
+  const ten = COLS.map(c => c[0]); let had = [];
+  if (sheet.ls) had = ((await api(`${SHEETS}${sheet.id}/values/${cell('1:1', LS)}`)).values || [[]])[0];
+  else sheet.ls = (await batch([{addSheet: {properties: {title: LS, gridProperties: {rowCount: 200, columnCount: ten.length, frozenRowCount: 1, frozenColumnCount: 2}}}}])).replies[0].addSheet.properties;
+  const all = [...had, ...ten.filter(c => !had.includes(c))], more = all.length - (sheet.ls.gridProperties?.columnCount || 26);
+  if (all.length > had.length) {
+    if (more > 0) await batch([{appendDimension: {sheetId: sheet.ls.sheetId, dimension: 'COLUMNS', length: more}}]);
+    await api(`${SHEETS}${sheet.id}/values/${cell('A1', LS)}?valueInputOption=RAW`, 'PUT', {values: [all]});
+  }
+  await api(`${SHEETS}${sheet.id}/values/${cell('A1', LS)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, 'POST', {values: [all.map(c => ten.includes(c) ? x.o(c) : '')]});
+}
+const nd = d => { try { const {r: {tab, ...r}, i} = JSON.parse(d); return JSON.stringify([r, i]); } catch { return d; } };   // nội dung, không kể đang mở thẻ nào
 const luc = x => x.t ? `, lưu lúc ${hien(x.t)}` : '';
 function login(next) {                                    // chuyển sang Google; số liệu đang nhập giữ tạm trong thẻ này và xóa ngay khi quay lại
   const nonce = crypto.randomUUID();
@@ -129,22 +186,23 @@ function login(next) {                                    // chuyển sang Googl
 const css = document.createElement('style');
 css.textContent = `.luu{border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:12px}.luu.tat{border:0;padding:0;margin-block:-14px}.luu label{display:block;font-weight:600;margin-bottom:6px}
 .luu .hang{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.luu .chinh,.hoi .chinh{background:var(--key);color:var(--keyink);border-color:var(--key)}.luu button:disabled{opacity:.55;cursor:default}
-.luu .tin{font-size:15px}.luu .tin:empty{display:none}.luu .tin.loi{color:var(--warn);font-weight:500}.luu a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
+.luu .tin{font-size:15px;white-space:pre-line}.luu .tin:empty{display:none}.luu .tin.loi{color:var(--warn);font-weight:500}.luu a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
 .hoi{width:min(520px,calc(100vw - 32px));max-height:min(86dvh,720px);padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);overflow:auto}.hoi::backdrop{background:rgba(6,18,30,.62)}
-.hoi h2{font-size:22px;line-height:1.3}.hoi p{margin-top:12px}.hoi .nut{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.hoi .nut button{flex:1 1 140px}.hoi ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.hoi h2{font-size:22px;line-height:1.3}.hoi p{margin-top:12px;white-space:pre-line}.hoi .nut{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.hoi .nut button{flex:1 1 140px}.hoi ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 .hoi li button{width:100%;text-align:left;font-weight:500;border-color:var(--line);padding:10px 14px;line-height:1.4}.hoi li b,.hoi li span{display:block}.hoi li span{color:var(--soft);font-size:14px}.hoi input{margin-top:14px}`;
 document.head.append(css);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const btn = (id, label, fn, cls = '') => el('button', {type: 'button', id, textContent: label, className: cls, onclick: fn});
-function ask(title, lines, yes, no, than) {               // trả về true khi chọn nút chính; Esc là "Không"; than: việc ghi đè hoặc xóa, để sẵn ở nút "Không"
+function hoi(title, lines, nut, san = 0) {                // nut: [giá trị, nhãn]; san: nút chọn sẵn. Trả về giá trị của nút đã bấm, Esc trả về chuỗi rỗng
   return new Promise(done => {
     const h = el('h2', {id: 'hoi-t', textContent: title}), d = el('dialog', {className: 'hoi'}, h, ...lines.map(t => el('p', {}, t)),
-      el('div', {className: 'nut'}, btn('hoi-co', yes, () => d.close('co'), than ? '' : 'chinh'), btn('hoi-khong', no, () => d.close('khong'), than ? 'chinh' : '')));
+      el('div', {className: 'nut'}, ...nut.map(([v, t], i) => btn('hoi-' + v, t, () => d.close(v), i === san ? 'chinh' : ''))));
     d.setAttribute('aria-labelledby', 'hoi-t');
-    d.addEventListener('close', () => { d.remove(); done(d.returnValue === 'co'); });
-    document.body.append(d); d.showModal(); d.querySelector(than ? '#hoi-khong' : '#hoi-co').focus();
+    d.addEventListener('close', () => { d.remove(); done(d.returnValue); });
+    document.body.append(d); d.showModal(); d.querySelector('#hoi-' + nut[san][0]).focus();
   });
 }
+const ask = async (title, lines, yes, no, than) => await hoi(title, lines, [['co', yes], ['khong', no]], than ? 1 : 0) === 'co';   // than: để sẵn ở nút "Không"
 const box = el('div', {className: 'luu', id: 'luu'}), msg = el('p', {className: 'tin'}); msg.setAttribute('role', 'status');
 const say = (t, bad, link) => { msg.textContent = t; msg.classList.toggle('loi', !!bad); if (link) msg.append(el('br'), el('a', {textContent: link[0], href: link[1], target: '_blank', rel: 'noopener'})); };
 const PRIV = $('rieng-tu').textContent;
@@ -157,7 +215,7 @@ function panel(on) {
     code.setAttribute('autocomplete', 'off'); code.addEventListener('change', find);
     code.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); code.blur(); } });
     const l = el('label', {textContent: CODE}); l.htmlFor = 'ma';
-    box.replaceChildren(el('div', {}, l, code, el('p', {className: 'hint', textContent: 'Nhập mã đã lưu thì trang tự mở hồ sơ đó. Mỗi mã chỉ có một dòng trong bảng tính. Nên dùng mã tự đặt, không ghi họ tên hay số căn cước.'})),
+    box.replaceChildren(el('div', {}, l, code, el('p', {className: 'hint', textContent: 'Nhập mã đã lưu thì hồ sơ cũ và các lần đo PSA trước tự hiện lại. Nên dùng mã tự đặt, không ghi họ tên hay số căn cước.'})),
       el('div', {className: 'hang'}, btn('luu-ghi', 'Lưu hồ sơ', () => run(save), 'chinh'), btn('luu-mo', 'Mở hồ sơ đã lưu', () => run(list))), msg,
       el('a', {id: 'luu-link', textContent: 'Mở bảng tính trong Google Drive', target: '_blank', rel: 'noopener', hidden: true}));
   }
@@ -181,68 +239,90 @@ async function save() {
   if (hong) { say(`Ô “${hong.labels[0]?.textContent || hong.getAttribute('aria-label')}” chưa đúng dạng dd/mm/yyyy nên hồ sơ chưa được lưu.`, true); return; }
   if (blank()) { say('Chưa có số liệu để lưu.', true); return; }
   say('Đang lưu…'); await open();
-  const head = await header(); let {k, x, cu} = await tim(ma);
-  if (x && !(mo?.k === k && mo.d === x.d)) {               // bản trong bảng tính chưa được mở ở đây, hoặc đã đổi sau khi mở
-    const ghi = await ask(`Ghi đè hồ sơ ${x.ma}?`, [mo?.k === k ? `Hồ sơ này đã được lưu lại từ nơi khác${luc(x)}, sau khi mở ở đây. Ghi đè sẽ thay bản đó bằng số liệu trên trang.` : `Mã này đã có hồ sơ${luc(x)}. Ghi đè sẽ thay hồ sơ đó bằng số liệu trên trang. Nếu đây là người bệnh khác, hãy quay lại và đổi mã.`], 'Ghi đè', 'Quay lại', true);
-    if (!ghi) { say('Hồ sơ chưa được lưu. Số liệu vẫn còn trên trang.', true); return; }
-    ({k, x, cu} = await tim(ma));                          // hộp hỏi có thể mở lâu, đọc lại số hàng
+  const head = await header(); let t = await tim(ma), hoiRoi = false;
+  if (t.x && !(mo?.k === t.k && mo.d === t.x.d)) {         // hồ sơ trong bảng tính chưa được mở ở đây, hoặc đã có thêm số liệu từ máy khác: ghép trước rồi mới lưu
+    if (!await dua(t, true)) return;
+    hoiRoi = true;
+  } else if (!t.x && mo && mo.k !== t.k && mo.cho !== t.k) {                                                 // đổi mã rồi bấm lưu ngay, chưa kịp hỏi ở ô mã
+    if (!await ask(`Lưu thành hồ sơ mới ${ma}?`, [`Số liệu trên trang là của hồ sơ ${mo.ma}. Nếu ${ma} là người bệnh khác, hãy quay lại và bấm “Nhập người bệnh mới”.`], 'Lưu hồ sơ mới', 'Quay lại', true)) { say(CHUA, true); return; }
+    hoiRoi = true;
   }
-  if (!x && mo && mo.k !== k && mo.cho !== k) {            // đổi mã rồi bấm lưu ngay, chưa kịp hỏi ở ô mã
-    if (!await ask(`Lưu thành hồ sơ mới ${ma}?`, [`Số liệu trên trang là của hồ sơ ${mo.ma}. Nếu ${ma} là người bệnh khác, hãy quay lại và bấm “Nhập người bệnh mới”.`], 'Lưu hồ sơ mới', 'Quay lại', true)) { say('Hồ sơ chưa được lưu. Số liệu vẫn còn trên trang.', true); return; }
-    x = (await tim(ma)).x; if (x) throw new Fail(`Mã ${ma} vừa được lưu từ nơi khác nên hồ sơ chưa được ghi. Bấm lại để kiểm tra.`);
+  const bo = t.x ? mat(mo.s, state()) : [];
+  if (bo.length) {
+    if (!await ask('Bỏ số liệu đã lưu?', [`Lần lưu trước của hồ sơ ${t.x.ma} có số liệu mà trên trang không còn:`, bo.join('\n'), 'Nếu vẫn lưu, bản cũ được giữ ở trang “Lịch sử” của bảng tính.'], 'Vẫn lưu', 'Quay lại', true)) { say(CHUA, true); return; }
+    hoiRoi = true;
   }
-  if (x) $('ma').value = x.ma;
+  if (hoiRoi) { const m = await tim(ma); if (m.x?.d !== t.x?.d) throw new Fail(`Hồ sơ ${ma} vừa được lưu từ nơi khác nên lần này chưa ghi. Bấm “Lưu hồ sơ” lại để ghép.`); t = m; }   // hộp hỏi có thể mở lâu, đọc lại số hàng
+  const x = t.x; if (x) $('ma').value = x.ma;
   const r = page.results(), by = Object.fromEntries(COLS.map(([c, f]) => [c, f(r) ?? '']));
   const row = head.map(h => Object.hasOwn(by, h) ? by[h] : x ? null : '');                                   // null: Google bỏ qua, giữ nguyên cột bác sĩ tự thêm
+  const doi = x && nd(x.d) !== nd(by[DATA]);
+  if (doi) await chep(x);
   if (x) await api(`${SHEETS}${sheet.id}/values/${cell('A' + x.n)}?valueInputOption=RAW`, 'PUT', {values: [row]});
   else await api(`${SHEETS}${sheet.id}/values/${cell('A1')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, 'POST', {values: [row]});
-  mo = {k, ma: by[CODE], d: by[DATA]}; dirty = false;
-  const xong = `${x ? 'Đã cập nhật' : 'Đã lưu'} hồ sơ ${by[CODE]} lúc ${now().slice(11)} vào Drive của ${who}.`; say(xong);
-  if (cu.length && !giu.has(k)) await gop(k, cu, xong);
+  mo = {k: t.k, ma: by[CODE], d: by[DATA], s: state()}; dirty = false;
+  say(`${x ? 'Đã cập nhật' : 'Đã lưu'} hồ sơ ${by[CODE]} lúc ${now().slice(11)} vào Drive của ${who}.${doi ? ' Bản trước được giữ ở trang “Lịch sử”.' : ''}`);
 }
-async function gop(k, cu, xong) {                         // các dòng cùng mã do những lần lưu trước đây để lại; chỉ xóa khi bác sĩ đồng ý
-  const ds = cu.slice(0, 6).map(y => hien(y.t)).join('; ') + (cu.length > 6 ? '…' : '');
-  if (!await ask(`Xóa ${cu.length} dòng cũ của mã ${mo.ma}?`, [`Mã này còn ${cu.length} dòng từ những lần lưu trước: ${ds}. Bản vừa lưu được giữ lại.`, ...(cu.some(y => y.rieng) ? ['Dòng cũ có ghi chú ở cột bác sĩ tự thêm. Xóa dòng thì mất ghi chú đó.'] : [])], 'Xóa dòng cũ', 'Giữ lại', true)) { giu.add(k); return; }
-  try {
-    const a = (await doc()).filter(y => y.k === k && y.d), moi = a.filter(y => y.d === mo.d).pop();
-    const bo = moi ? a.filter(y => y !== moi && cu.some(c => c.d === y.d && c.t === y.t)) : [];              // chỉ xóa đúng những dòng đã nêu
-    if (bo.length) await batch(bo.sort((p, q) => q.n - p.n).map(y => ({deleteDimension: {range: {sheetId: sheet.gid, dimension: 'ROWS', startIndex: y.n - 1, endIndex: y.n}}})));
-    say(`${xong} Đã xóa ${bo.length} dòng cũ.`);
-  } catch { say(`${xong} Chưa xóa được dòng cũ, lần lưu sau trang sẽ hỏi lại.`, true); }
+const CHUA = 'Hồ sơ chưa được lưu. Số liệu vẫn còn trên trang.';
+const kePsa = a => { a = a.filter(p => p.d && p.v); return a.length ? `\n${a.length} lần đo PSA đã lưu${a.length > 6 ? ', 6 lần gần nhất' : ''}: ${a.slice(-6).map(p => `${day(p.d)}: ${p.v}`).join('; ')}.` : ''; };
+function hienHoSo({k, x}, g) {                            // đưa hồ sơ đã lưu lên trang; người bệnh đã điều trị thì mở thẳng phần Tái khám
+  if (g.a.length || g.s.i.op || g.s.i.bd) g.s.r.tab = 'fu';
+  load(g.s); $('ma').value = x.ma; mo = {k, ma: x.ma, d: x.d, s: g.s};
+  say(`Đã mở hồ sơ ${x.ma}${luc(x)}.${kePsa(g.a)}${g.n ? `\nMã này có ${g.n + 1} dòng trong bảng tính; trang đã ghép lại, cần xem lại trước khi lưu.` : ''}`);
 }
-function hienHoSo(x) {
-  let s; try { s = JSON.parse(x.d); if (!s.r || !s.i) throw 0; } catch { say(`Hồ sơ ${x.ma} có trong bảng tính nhưng không đọc được vì cột dữ liệu trống hoặc đã bị sửa.`, true); return; }
-  load(s); $('ma').value = x.ma; mo = {k: x.k, ma: x.ma, d: x.d}; say(`Đã mở hồ sơ ${x.ma}${luc(x)}.`);
+const HONG = x => `Hồ sơ ${x.ma} có trong bảng tính nhưng không đọc được vì cột dữ liệu trống hoặc đã bị sửa.`;
+async function dua(t, khiLuu) {                           // đưa hồ sơ của một mã lên trang, ghép với số liệu đang nhập. Trả về true khi trang có số liệu mới, đã ghép, lưu tiếp được
+  const {k, x} = t, g = gom(t);
+  if (!g) {
+    if (!khiLuu) { say(HONG(x), true); return false; }
+    if (!await ask(`Hồ sơ ${x.ma} không đọc được`, [`${HONG(x)} Nếu vẫn lưu, dòng cũ được chép sang trang “Lịch sử” trước.`], 'Vẫn lưu', 'Quay lại', true)) { say(CHUA, true); return false; }
+    mo = {k, ma: x.ma, d: x.d, s: {r: {}, i: {}}}; return true;
+  }
+  if (blank() || !dirty) { hienHoSo(t, g); return false; }
+  if (mo && mo.k !== k) {
+    if (await ask(`Mở hồ sơ ${x.ma}?`, [`Trên trang là hồ sơ ${mo.ma}, có thay đổi chưa lưu. Mở hồ sơ ${x.ma} thì phần chưa lưu này mất; hồ sơ ${mo.ma} đã lưu vẫn còn.`], `Mở hồ sơ ${x.ma}`, `Quay lại hồ sơ ${mo.ma}`, true)) hienHoSo(t, g);
+    else { $('ma').value = mo.ma; say(`Vẫn ở hồ sơ ${mo.ma}, có thay đổi chưa lưu.`); }
+    return false;
+  }
+  const dang = state(), m = ghep(mo ? mo.s : {r: {}, i: {}}, dang, g.s);
+  if (m.so > page.N) throw new Fail(`Hồ sơ ${x.ma} có hơn ${page.N} lần đo PSA nên trang chưa ghép được. Số liệu chưa được lưu.`);
+  if (m.khac.length) {
+    const c = await hoi(`Mã ${x.ma} đã có hồ sơ`, [`Có ${m.khac.length} mục khác với hồ sơ${luc(x)}:`, m.khac.map(([n, o]) => `${nhan(n, o)}: đã lưu ${chu(n, o, g.s)}, trên trang ${chu(n, o, dang)}`).join('\n'), 'Phần còn lại được ghép, không mất số liệu nào. Nếu đây là người bệnh khác, hãy quay lại và sửa mã.'],
+      [['luu-cu', 'Dùng số đã lưu'], ['nhap', 'Dùng số trên trang'], ['khong', 'Quay lại']], 2);
+    if (c !== 'luu-cu' && c !== 'nhap') { say(khiLuu ? CHUA : `Chưa mở hồ sơ ${x.ma}. Số liệu trên trang vẫn giữ nguyên.`, true); return false; }
+    if (c === 'nhap') for (const [n, o] of m.khac) m.s[n][o] = dang[n][o];
+  }
+  load(m.s); $('ma').value = x.ma; dirty = true; mo = {k, ma: x.ma, d: x.d, s: g.s};
+  if (!khiLuu) say(`Đã mở hồ sơ ${x.ma}${luc(x)} và ghép số liệu vừa nhập. Bấm “Lưu hồ sơ” để lưu phần mới.${kePsa(g.a)}`);
+  return true;
 }
 async function find() {                                   // chạy khi rời ô mã
-  const n = ++luot, ma = $('ma').value.trim(), k = khoa(ma);
+  const n = ++luot, ma = $('ma').value.trim(), k = khoa(ma), HET = 'Phiên đăng nhập Google đã hết hạn nên chưa tìm được mã này. Bấm “Mở hồ sơ đã lưu” để đăng nhập lại.';
   if (!k || mo?.k === k) { say(k ? `Đang mở hồ sơ ${mo.ma}.` : ''); return; }
-  if (!token || Date.now() > until) { say('Phiên đăng nhập Google đã hết hạn nên chưa tìm được mã này. Bấm “Mở hồ sơ đã lưu” để đăng nhập lại.', true); return; }
+  if (!token || Date.now() > until) { say(HET, true); return; }
   await lan(async () => {
     if (n !== luot) return;
     say(`Đang tìm hồ sơ ${ma}…`);
     try {
-      await open(); const {x} = await tim(ma);
+      await open(); const t = await tim(ma);
       if (n !== luot) return;
-      const co = !blank(), dang = mo ? `Số liệu trên trang là của hồ sơ ${mo.ma}${dirty ? ', có thay đổi chưa lưu' : ''}.` : 'Số liệu đang nhập chưa được lưu.';
-      if (!x) {
-        say(`Mã ${ma} chưa có hồ sơ. Bấm “Lưu hồ sơ” để tạo mới.`);
-        if (co && mo && await ask(`Mã ${ma} chưa có hồ sơ`, [`${dang} Nếu ${ma} là người bệnh khác, cần xóa trắng trước khi nhập.`], 'Xóa trắng để nhập mới', 'Giữ số liệu')) { page.clear(); $('ma').value = ma; mo = null; dirty = false; } else if (mo) mo.cho = k;
-      } else if (!co || !dirty || await ask(`Mã ${x.ma} đã có hồ sơ`, [`${dang} Mở hồ sơ ${x.ma}${luc(x)}, sẽ thay số liệu trên trang.`], 'Mở hồ sơ đã lưu', 'Giữ số liệu đang nhập')) hienHoSo(x);
-      else say(`Đang giữ số liệu trên trang. Mã ${x.ma} đã có hồ sơ, trang sẽ hỏi lại trước khi ghi đè.`);
-    } catch (e) { if (n === luot) say(e.auth ? 'Phiên đăng nhập Google đã hết hạn nên chưa tìm được mã này. Bấm “Mở hồ sơ đã lưu” để đăng nhập lại.' : e instanceof Fail ? e.message : 'Có lỗi nên chưa tìm được mã này.', true, e.link); if (!(e instanceof Fail)) console.error(e); }
+      if (t.x) { await dua(t); return; }
+      say(`Mã ${ma} chưa có hồ sơ. Bấm “Lưu hồ sơ” để tạo mới.`);
+      if (!mo || blank()) return;
+      if (await ask(`Mã ${ma} chưa có hồ sơ`, [`Trên trang đang là số liệu của hồ sơ ${mo.ma}${dirty ? ', có thay đổi chưa lưu' : ''}. Hồ sơ ${mo.ma} đã lưu vẫn còn trong bảng tính.`], 'Nhập người bệnh mới', 'Giữ số liệu trên trang')) { page.clear(); $('ma').value = ma; mo = null; dirty = false; } else mo.cho = k;
+    } catch (e) { if (n === luot) say(e.auth ? HET : e instanceof Fail ? e.message : 'Có lỗi nên chưa tìm được mã này.', true, e.link); if (!(e instanceof Fail)) console.error(e); }
   });
 }
 async function list() {
   say('Đang đọc bảng tính…'); await open();
   const nhom = (await doc()).reduce((m, x) => m.set(x.k, [...(m.get(x.k) || []), x]), new Map());
-  const all = [...nhom.values()].map(chon).filter(x => x.d).sort((a, b) => xep(b.t).localeCompare(xep(a.t)));
+  const all = [...nhom].map(([k, a]) => { const x = chon(a); return {k, x, cu: a.filter(y => y !== x && y.d)}; }).filter(t => t.x.d).sort((a, b) => xep(b.x.t).localeCompare(xep(a.x.t)));
   say(''); if (!all.length) { say('Bảng tính chưa có hồ sơ nào.'); return; }
   const ul = el('ul'), o = el('input', {type: 'text', placeholder: 'Tìm theo mã'}); o.setAttribute('aria-label', 'Tìm theo mã người bệnh');
   const h2 = el('h2', {id: 'hoi-t', textContent: 'Hồ sơ đã lưu'}), d = el('dialog', {className: 'hoi', id: 'hoi-ds'}, h2);
   if (dirty) d.append(el('p', {textContent: 'Số liệu đang nhập chưa lưu và sẽ bị thay khi mở hồ sơ khác.'}));
-  const draw = () => ul.replaceChildren(...all.filter(x => x.k.includes(khoa(o.value))).map(x => {
-    const b = btn('', '', () => { d.close(); hienHoSo(x); });
+  const draw = () => ul.replaceChildren(...all.filter(t => t.k.includes(khoa(o.value))).map(t => {
+    const {x} = t, b = btn('', '', () => { d.close(); const g = gom(t); g ? hienHoSo(t, g) : say(HONG(x), true); });
     b.append(el('b', {textContent: x.ma}), el('span', {textContent: [hien(x.t), x.v].filter(Boolean).join('. ')})); return el('li', {}, b);
   }));
   o.oninput = draw; draw();
