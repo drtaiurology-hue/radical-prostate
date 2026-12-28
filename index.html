@@ -68,7 +68,7 @@ input[aria-invalid=true]{border:2px solid var(--warn)}
 .carry p{flex:1 1 220px}
 button{font:600 16px "Be Vietnam Pro",system-ui,sans-serif;min-height:46px;padding:0 18px;border-radius:6px;cursor:pointer;border:1px solid currentColor;background:none;color:inherit}
 button.txt{border:0;padding:0 4px;color:var(--key);text-decoration:underline;text-underline-offset:3px}
-.rows{display:grid;gap:10px}.row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+.rows{display:grid;gap:10px}.them{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border:1px dashed var(--soft);color:var(--ink);background:none}.them span{font-size:22px;line-height:1}.them[hidden]{display:none}.row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
 .rowh{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;font-weight:600}
 .res{background:var(--deep);color:var(--dink);padding:32px max(16px,5vw,env(safe-area-inset-right)) 32px max(16px,5vw,env(safe-area-inset-left));display:grid;gap:34px;align-content:start;--key:#fff;--ink:#fff}
 .res>div[id^=r-],.res>div[id^=r-]>.body{display:grid;gap:34px}
@@ -421,6 +421,7 @@ thead th{color:var(--dsoft);font-size:14px}tr.on>*{color:#fff;font-weight:700}
       <div class="row" id="row9" hidden><input type="date" id="d9" value="" aria-label="Ngày đo lần 10" aria-describedby="rows-err"><input type="text" id="v9" inputmode="text" value="" aria-label="PSA lần 10" aria-describedby="rows-err"></div>
       <div class="row" id="row10" hidden><input type="date" id="d10" value="" aria-label="Ngày đo lần 11" aria-describedby="rows-err"><input type="text" id="v10" inputmode="text" value="" aria-label="PSA lần 11" aria-describedby="rows-err"></div>
       <div class="row" id="row11" hidden><input type="date" id="d11" value="" aria-label="Ngày đo lần 12" aria-describedby="rows-err"><input type="text" id="v11" inputmode="text" value="" aria-label="PSA lần 12" aria-describedby="rows-err"></div>
+      <button type="button" id="them" class="them"><span aria-hidden="true">+</span> Thêm lần đo PSA</button>
     </div>
     <div style="margin-top:-6px"><p class="err" id="rows-err" role="alert"></p>
     <p class="hint">Gõ được số có dấu “&lt;”, ví dụ &lt;0,1. Nên dùng cùng một phòng xét nghiệm.<span id="rt-h"> Nếu đã xạ trị, chỉ nhập PSA sau xạ trị.</span></p></div>
@@ -657,7 +658,7 @@ const go = s => {                                         // thêm số 0 và d�
   const d = s.replace(/\D/g, '').slice(0, 8); return d.slice(0, 2) + (d.length > 1 ? '/' : '') + d.slice(2, 4) + (d.length > 3 ? '/' : '') + d.slice(4);
 };
 const N = 60;                                             // số lần đo PSA nhập được; 12 dòng đầu có sẵn trong trang, các dòng sau chỉ hiện khi cần
-for (let i = 12; i < N; i++) $('rows').insertAdjacentHTML('beforeend', `<div class="row" id="row${i}" hidden><input type="date" id="d${i}" aria-label="Ngày đo lần ${i + 1}" aria-describedby="rows-err"><input type="text" id="v${i}" inputmode="text" aria-label="PSA lần ${i + 1}" aria-describedby="rows-err"></div>`);
+for (let i = 12; i < N; i++) $('them').insertAdjacentHTML('beforebegin', `<div class="row" id="row${i}" hidden><input type="date" id="d${i}" aria-label="Ngày đo lần ${i + 1}" aria-describedby="rows-err"><input type="text" id="v${i}" inputmode="text" aria-label="PSA lần ${i + 1}" aria-describedby="rows-err"></div>`);
 const oNgay = [...form.querySelectorAll('input[type=date]')].map(n => {
   const t = document.createElement('input'), box = document.createElement('span'), fmt = v => v ? dstr(dnum(v)) : '';
   Object.assign(t, {type: 'text', id: n.id + '-t', inputMode: 'numeric', placeholder: 'dd/mm/yyyy', autocomplete: 'off', defaultValue: fmt(n.defaultValue)}); t.value = fmt(n.value);
@@ -1126,6 +1127,7 @@ function koFu(o) {
 }
 
 /* Tab 3 */
+let dong = 0, dongHien = 4;                               // dong: số dòng bác sĩ đã mở thêm bằng nút +; dongHien: số dòng đang hiện
 function rows(op, k, ten) {
   let last = -1, err = ''; const pts = [];
   for (let i = 0; i < N; i++) {
@@ -1145,7 +1147,8 @@ function rows(op, k, ten) {
     d.setAttribute('aria-invalid', !!bad && (!vs || !ds ? !ds : !/số|nhạy/.test(bad))); v.setAttribute('aria-invalid', !!bad && !hong && (!vs || /số|nhạy/.test(bad)));
     err ||= bad;
   }
-  for (let i = 0; i < N; i++) $('row' + i).hidden = i > Math.max(3, last + 1);
+  const co = Math.min(N, Math.max(4, last + 2, dong)); for (let i = 0; i < N; i++) $('row' + i).hidden = i >= co;   // luôn chừa một dòng trống sau lần đo cuối
+  dongHien = co; $('them').hidden = co >= N;
   $('rows-err').textContent = err;
   return {pts: pts.sort((a, b) => a.t - b.t), err};
 }
@@ -1285,7 +1288,9 @@ form.addEventListener('submit', e => e.preventDefault());
 form.addEventListener('input', render);
 form.addEventListener('change', render);
 for (const b of form.querySelectorAll('[data-go]')) b.onclick = () => { tabTo(b.dataset.go); $('tab-' + b.dataset.go).focus(); };
+$('them').onclick = () => { dong = Math.min(N, dongHien + 1); render(); $('d' + (dong - 1) + '-t').focus(); };
 const clear = () => {
+  dong = 0;
   for (const e of form.querySelectorAll('input')) if (e.name !== 'tab') { if (e.type === 'radio') e.checked = 'none' in e.dataset; else e.value = ''; }
   render();
 };
@@ -1293,7 +1298,7 @@ $('clear').onclick = () => {
   clear(); (rad('tab') === 'fu' ? $('d0-t') : rad('tab') === 'post' ? $('tx-mo') : $('age')).focus();
 };
 $('to-ko').onclick = () => { $('tx-ko').checked = true; tabTo('post'); $('tx-ko').dispatchEvent(new Event('input', {bubbles: true})); $('tx-ko').focus(); };
-$('reset').onclick = () => { const k = rad('tab'); form.reset(); $('tab-' + k).checked = true; render(); };
+$('reset').onclick = () => { const k = rad('tab'); dong = 0; form.reset(); $('tab-' + k).checked = true; render(); };
 $('copy').onclick = async () => {
   const t = [...sum.map(x => x.replace(/ \[\d+(,\d+)*\]/g, '')), 'Công cụ hỗ trợ tham khảo. Nguồn: MSKCC, Soeterik, Briganti 2019, CAPRA-S, EAU 2026, NCCN 2026; chi tiết trên trang.'].join('\n');
   try { await navigator.clipboard.writeText(t); $('copied').textContent = 'Đã sao chép'; } catch { $('copied').textContent = 'Trình duyệt chưa cho sao chép'; }

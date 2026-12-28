@@ -29,7 +29,7 @@ Mỗi lần mở, trang hỏi bác sĩ có muốn lưu dữ liệu để theo d�
 - Nếu đang nhập dở mà gõ mã đã có hồ sơ, hoặc hồ sơ vừa được lưu thêm từ máy khác, trang ghép hai phần lại. Mục nào khác nhau thì hỏi bác sĩ dùng số nào.
 - Nếu một mã còn nhiều dòng do các bản trước để lại, trang lấy dòng mới nhất, bổ sung ô trống và các lần đo PSA còn thiếu từ các dòng cũ hơn. Các dòng cũ giữ nguyên.
 - Khi cập nhật, các cột bác sĩ tự thêm được giữ nguyên. Các cột của trang được ghi lại theo số liệu trên trang, nên cần sửa số liệu trên trang, không sửa trong bảng tính.
-- Nhập được tối đa 60 lần đo PSA cho một người bệnh.
+- Bảng PSA có nút "+" dưới dòng cuối để thêm lần đo, tối đa 60 lần cho một người bệnh. Mở hồ sơ cũ thì bảng tự có đủ dòng cho các lần đã lưu.
 - Có thể đổi thứ tự cột hoặc thêm cột riêng. Không đổi tên cột "Thời điểm lưu", "Mã người bệnh" và cột dữ liệu cuối.
 - Mã đăng nhập Google có hiệu lực khoảng 1 giờ và chỉ nằm trong bộ nhớ của trang. Khi hết hạn giữa chừng, số liệu đang nhập được giữ tạm trong thẻ trình duyệt để đăng nhập lại, rồi xóa ngay.
 - Nên dùng mã tự đặt, không ghi họ tên hay số căn cước. Cần có sự đồng ý của người bệnh trước khi lưu.
