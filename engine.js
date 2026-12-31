@@ -130,8 +130,11 @@ var RP = (() => {
     return ['low', 'favint', 'unfint', 'high', 'la'][eau({psa, gg, t, cn})];
   }
   // Điều trị sau mổ khi đã có giải phẫu bệnh (nguồn 5). psa1: 0 dưới 0,1; 1 từ 0,1; nodes: số hạch dương
-  function adjuvant({psa1, lni, nodes, pgg, epe, svi}) {
-    if (psa1) return 'persist';
+  // m1, cn: giai đoạn trước mổ trên hình ảnh quy ước; som: đo PSA trước tuần thứ 4; node: 'x' chưa nạo hạch
+  function adjuvant({psa1, lni, nodes, pgg, epe, svi, m1, cn, node, som}) {
+    if (m1) return 'm1';
+    if (psa1) return som ? 'som' : 'persist';
+    if (cn && node === 'x') return 'cnx';
     if (lni) return nodes <= 2 ? 'n1low' : 'n1high';
     return pgg >= 4 && (epe || svi) ? 'art' : 'watch';
   }
@@ -150,6 +153,13 @@ var RP = (() => {
     const end = pts[pts.length - 1].t, out = [];
     for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; if (p.v < .1 || end - p.t > 366) break; if (!out.length || out[0].t - p.t >= 28) out.unshift(p); }
     return out;
+  }
+  // Khi PSA có lúc giảm trong 12 tháng, một lần đo cao trước đó làm PSA-DT dài ra giả tạo. Chỉ dùng PSA-DT dài để xếp nguy cơ thấp
+  // khi các lần đo từ mức thấp nhất trở đi (ít nhất 3 lần) cũng cho PSA-DT trên 12 tháng
+  function dtDai(dp) {
+    let i = 0; dp.forEach((p, j) => { if (p.v <= dp[i].v) i = j; });
+    const len = dp.slice(i), d = len.length >= 3 ? psadt(len).months : null;
+    return d != null && d > 12 && d < Infinity;
   }
   // Nhóm nguy cơ tái phát sinh hóa EAU: 1 cao, 0 thấp, null chưa đủ dữ liệu. dt: tháng
   const bcrRisk = (dt, pgg) => pgg >= 4 || (dt != null && dt <= 12) ? 1 : dt == null ? null : 0;
@@ -179,7 +189,7 @@ var RP = (() => {
     const q = pts.slice(-4), low = Math.min(...pts.slice(0, -3).map(p => p.v));
     return q.every((p, i) => !i || (p.v > q[i - 1].v && p.t - q[i - 1].t >= 7)) && q.slice(1).filter(p => p.v >= 1.5 * low - 1e-9).length >= 2 && q[3].v > 2;
   }
-  return {preop, postop, capras, eau, psadt, srt5, lifeExpectancy, candidate, adjuvant, status, dtPoints, bcrRisk, nonop, phoenix, crpc,
+  return {preop, postop, capras, eau, psadt, srt5, lifeExpectancy, candidate, adjuvant, status, dtPoints, dtDai, bcrRisk, nonop, phoenix, crpc,
     nccn, epeSide, briganti19, bayes, afterPet, decCls, clinGen, decPost, petYield};
 })();
 if (typeof module !== 'undefined') module.exports = RP;

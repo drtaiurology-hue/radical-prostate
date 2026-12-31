@@ -67,7 +67,8 @@ Mỗi bác sĩ đăng nhập bằng tài khoản của mình và có bảng tín
 | `sw-hash.mjs` | Ghi lại mã kiểm tra tệp vào `sw.js`; chạy `node sw-hash.mjs` sau mỗi lần sửa |
 | `luu.js` | Hỏi lưu dữ liệu, đăng nhập Google, ghi và mở hồ sơ trong bảng tính |
 | `rieng-tu.html` | Quyền riêng tư và điều khoản sử dụng, có tóm tắt tiếng Anh |
-| `test.mjs` | 245 phép kiểm, chạy bằng `node test.mjs` |
+| `test.mjs` | 259 phép kiểm, chạy bằng `node test.mjs` |
+| `kiem-dinh/` | Sinh mọi tổ hợp tình huống bệnh trên trang thật và so với bảng tra viết độc lập từ EAU 2026; chạy bằng `node kiem-dinh/chay.js`, cần Playwright |
 | `ra-soat.mjs`, `RA-SOAT.md` | Công cụ, quy trình và sổ rà soát tài liệu tham khảo, 3 tháng một lần |
 | `mskcc-fixtures.json` | 13 ca giả định và kết quả từ máy tính chính thức của MSKCC, lấy ngày 27/12/2026 |
 

@@ -15,7 +15,7 @@ Không dùng bản thảo chưa bình duyệt, tóm tắt hội nghị, bài bì
 1. Chạy `node ra-soat.mjs`. Công cụ kiểm tài liệu đang dùng có bị rút hay đính chính không, EAU, NCCN và MSKCC có bản mới không, rồi liệt kê bài mới trên PubMed từ lần rà soát trước.
 2. Đọc từng bài đính chính và bài mới có liên quan. So mã đăng ký thử nghiệm (NCT) với bài đang dẫn, để không tính một thử nghiệm thành hai bằng chứng. Khi có bản EAU hoặc NCCN mới, đối chiếu từng khuyến cáo trang đang dẫn, kể cả mức mạnh hay yếu.
 3. Xếp mỗi thay đổi vào một trong hai nhóm dưới đây.
-4. Chạy `node sw-hash.mjs`, `node test.mjs`, mở trang kiểm cả ba phần Trước mổ, Điều trị và Tái khám.
+4. Chạy `node sw-hash.mjs`, `node test.mjs`, rồi `node kiem-dinh/chay.js` nếu có sửa kết luận, màu hay ngưỡng (cần Playwright, khoảng 10 phút); mở trang kiểm cả ba phần Trước mổ, Điều trị và Tái khám.
 5. Ghi vào Sổ rà soát ở cuối tệp này, đổi `RA_SOAT` trong `index.html`.
 
 ## Việc được tự cập nhật
@@ -40,3 +40,20 @@ Không dùng bản thảo chưa bình duyệt, tóm tắt hội nghị, bài bì
 - Bài mới từ 28/09/2026, chờ đọc toàn văn, chưa đưa vào trang:
   - Báo cáo đồng thuận APCCC 2026 về bệnh nguy cơ cao, tiến triển tại chỗ và tái phát sinh hóa. Eur Urol, 01/2027. PMID 42934071.
   - Đồng thuận ESTRO-EAU-EANM về PSMA PET-CT trong xạ trị. Lancet Oncol, 12/2026. PMID 43112873.
+
+## Sổ kiểm định
+
+### 31/12/2026
+
+Bác sĩ phụ trách yêu cầu kiểm mọi tổ hợp tình huống bệnh và sửa cho kết quả phù hợp. Đã chạy 964.352 tổ hợp trên trang thật (`kiem-dinh/`). Phần Trước mổ khớp bảng tra EAU 2026 ở mọi ca; các mâu thuẫn dưới đây đã sửa.
+
+- Đã mổ mà trước mổ có M1: trước đây có thể ghi “Chưa cần, theo dõi PSA”. Nay ghi “Bệnh di căn, cần điều trị toàn thân”, và Tái khám theo bệnh di căn.
+- cN1 chưa nạo hạch, PSMA PET trước mổ thấy hạch chậu hoặc nghi di căn xa: nay được nhắc ở phần Điều trị sau mổ.
+- PSA đo khi mổ chưa đủ 4 tuần: phần Điều trị nay ghi “Đo quá sớm, cần đo lại”, giống phần Tái khám.
+- PSA-DT kéo dài do một lần đo cao trước đó: không còn được dùng để xếp tái phát nguy cơ thấp. Công thức PSA-DT không đổi.
+- Tái khám khi không mổ: hướng không nằm trong khuyến cáo không còn hiện “Tiếp tục theo dõi” màu xanh.
+- Xạ trị không kèm ADT, hoặc thời gian ADT lệch khuyến cáo của nhóm nguy cơ: nay có cảnh báo.
+- Kỳ vọng sống dưới 10 năm: nhắc trước khi bàn xạ bổ trợ và xạ cứu vớt.
+- Số liệu nhập không khớp nhau: PI-RADS với vị trí u trên MRI, ISUP cao nhất với mẫu hệ thống, số tháng chưa tái phát với ngày mổ.
+
+Các mức nâng lên màu hồng do trang tự đặt, ghi ở mục Màu của kết luận trong `index.html`.

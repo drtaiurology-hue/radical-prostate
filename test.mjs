@@ -28,6 +28,11 @@ eq(C({psa: 6, gg: 1}), 'low'); eq(C({psa: 6, gg: 2}), 'favint'); eq(C({gg: 4}), 
 // Sau mổ
 const a0 = {psa1: 0, lni: 0, nodes: 0, pgg: 3, epe: 1, svi: 0}, A = o => RP.adjuvant({...a0, ...o});
 eq(A({}), 'watch'); eq(A({pgg: 4}), 'art'); eq(A({pgg: 5, epe: 0}), 'watch'); eq(A({pgg: 4, epe: 0, svi: 1}), 'art'); eq(A({lni: 1, nodes: 2}), 'n1low'); eq(A({lni: 1, nodes: 3}), 'n1high'); eq(A({psa1: 1, lni: 1, nodes: 3}), 'persist');
+// Di căn xa đã biết đứng trước mọi hướng sau mổ; PSA đo trước tuần thứ 4 chưa phải PSA tồn dư; cN1 chưa nạo hạch không được coi là pN0
+eq(A({m1: 1}), 'm1'); eq(A({m1: 1, psa1: 1}), 'm1'); eq(A({m1: 1, lni: 1, nodes: 1}), 'm1'); eq(A({psa1: 1, som: 1}), 'som'); eq(A({psa1: 0, som: 1}), 'watch'); eq(A({cn: 1, node: 'x'}), 'cnx'); eq(A({cn: 1, node: '0'}), 'watch'); eq(A({cn: 1, node: '1', lni: 1, nodes: 3}), 'n1high'); eq(A({cn: 1, node: 'x', psa1: 1}), 'persist');
+// PSA có lần giảm: chỉ xếp nguy cơ thấp khi từ mức thấp nhất trở đi còn đủ 3 lần đo và PSA-DT vẫn trên 12 tháng
+const G = (...v) => RP.dtDai(v.map(([t, x]) => ({t, v: x})));
+eq(G([0, .6], [180, .25], [300, .6]), false); eq(G([0, .6], [120, .2], [240, .3], [360, .45]), false); eq(G([0, .3], [120, .29], [240, .3], [360, .31]), true); eq(G([0, .2], [180, .22], [360, .24]), true); eq(G([0, .2], [180, .2], [360, .2]), false);
 // Diễn biến PSA, ngày mổ = 0
 const S = (...v) => RP.status(v.map(([t, x]) => ({t, v: x})), 0);
 eq(S(), 'none'); eq(S([42, 0]), 'clear'); eq(S([42, 0], [180, .02], [360, .04]), 'clear'); eq(S([42, .01], [180, .02], [360, .04]), 'ultra');
